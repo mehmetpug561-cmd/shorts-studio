@@ -155,15 +155,15 @@ def used_slugs() -> set[str]:
 def next_topic() -> str:
     """Next topic that has no video folder yet."""
     used = used_slugs()
+    for entry in _load_json_topics():
+        if slugify(entry.get("title", "")) not in used:
+            return entry["title"]
     for name in _load_txt_topics():
         if slugify(name) not in used:
             return name
     curated = _load_json_topics()
     if curated:
-        return curated[5]["title"]
-    for name in _load_txt_topics():
-        if slugify(name) not in used:
-            return name
+        return curated[0]["title"]
     if _load_txt_topics():
         return _load_txt_topics()[0]
     raise RuntimeError("Konu bulunamadı: topics.json veya topics.txt boş.")
@@ -172,7 +172,7 @@ def next_topic() -> str:
 def _extract_json(text: str) -> dict:
     text = (text or "").strip()
     if text.startswith("```"):
-        text = re.sub(r"^```(:json)?\s*", "", text)
+        text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text)
     start = text.find("{")
     end = text.rfind("}")
@@ -188,7 +188,7 @@ def _model_script(topic: str) -> Script:
     token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
     if not token:
         raise ScriptGenerationError(
-            "Model çağrı için GITHUB_TOKEN gerekli. GitHub Actions içinde secrets.GITHUB_TOKEN kullanın."
+            "Model çağrısı için GITHUB_TOKEN gerekli. GitHub Actions içinde secrets.GITHUB_TOKEN kullanın."
         )
 
     payload = {
@@ -201,31 +201,36 @@ def _model_script(topic: str) -> Script:
         ],
     }
     data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(GITHUB_MODELS_URL, data, {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {token}",
-        "X-GitHub-Api-Version": "2022-11-28",
-        "User-Agent": "shorts-studio",
-    })
+    request = urllib.request.Request(
+        GITHUB_MODELS_URL,
+        data=data,
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "shorts-studio/1.0",
+        },
+        method="POST",
+    )
     try:
-        with urllib.request.urlopen(req) as resp:
-            raw = resp.read().decode("utf-8")
-    except urllib.error.URLError as error:
-        body = ""
-        try:
-            body = error.read().recode("utf-8")
-        except Exception:
-            pass
-        raise ScriptGenerationError(J
-            "GitHub Models erish sirasinda hata: {error.code}"
-            + ("\n" + body if body else "")
-     )
+        with urllib.request.urlopen(request, timeout=90) as response:
+            raw = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        body = error.read().decode("utf-8", errors="replace")
+        raise ScriptGenerationError(
+            f"Model çağrısı başarısız (HTTP {error.code}): {body[:300]}"
+        )
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
+        raise ScriptGenerationError(f"Model çağrısı başarısız: {error}")
+
     try:
-        parsed = json.loads(raw)
-    except json.JSONDecodeError:
-        raise ScriptGenerationError("GitHub Models geçilsız cyvap döndürmedi.")
+        content = raw["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError):
+        raise ScriptGenerationError("Model yanıtı beklenen formatta değil.")
+
+    parsed = _extract_json(content)
     if parsed.get("ok") is False:
-        reason = str(parsed.get("reason") or "bu konuda yetereli bilgi üretilemedi").strip()
+        reason = str(parsed.get("reason") or "bu konuda yeterli bilgi üretilemedi").strip()
         raise InsufficientInfoError(reason)
 
     title = str(parsed.get("title") or topic).strip()
