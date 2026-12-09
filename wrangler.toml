@@ -1,0 +1,10 @@
+name = "shorts-studio-panel"
+main = "worker/index.js"
+compatibility_date = "2024-11-01"
+
+# Panel sunucusu (Cloudflare Worker). Tek tıkla kurulum için bu dosya kökte durur.
+# Gizli jeton: Worker → Settings → Variables → GITHUB_TOKEN (secret)
+[vars]
+GITHUB_OWNER = "mehmetpug561-cmd"
+GITHUB_REPO = "shorts-studio"
+PAGES_URL = "https://mehmetpug561-cmd.github.io/shorts-studio"
