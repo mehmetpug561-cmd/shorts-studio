@@ -30,21 +30,68 @@ def _clamp_range(duration: float, min_s: float, max_s: float) -> tuple[float, fl
     return min_s, max_s
 
 
+def _sentence_spans(words: list) -> list[tuple[float, float]]:
+    """Kelime zamanlarından cümle aralıklarını çıkar."""
+    spans: list[tuple[float, float]] = []
+    current: list = []
+    for word in words:
+        current.append(word)
+        text = str(word.text).strip()
+        if text.endswith((".", "!", "?", ":", ";")) or len(current) >= 12:
+            spans.append((float(current[0].start), float(current[-1].end)))
+            current = []
+    if current:
+        spans.append((float(current[0].start), float(current[-1].end)))
+    return spans
+
+
 def _snap_to_words(
     start: float, end: float, words: list, min_s: float, max_s: float
 ) -> tuple[float, float]:
-    """Cümle ortasında kesmemek için başlangıcı/bitişi kelimeye yasla."""
+    """Cümle ortasında kesmemek için başlangıcı/bitişi cümleye yasla.
+
+    Klip cümle başında başlar (konuşmadan 0,3 sn önce) ve cümle sonunda
+    biter (konuşmadan 0,5 sn sonra). Toplam süre hedef aralıkta kalır.
+    """
     if not words:
         return start, end
-    starts = [w.start for w in words]
-    ends = [w.end for w in words]
-    best_start = min(starts, key=lambda s: abs(s - start))
-    if abs(best_start - start) <= 2.0:
-        start = best_start
-    candidates = [e for e in ends if e - start >= min_s and e - start <= max_s]
-    if candidates:
-        end = min(candidates, key=lambda e: abs(e - end))
-    return start, end
+    spans = _sentence_spans(words)
+    if not spans:
+        return start, end
+    duration = float(words[-1].end) if hasattr(words[-1], "end") else end
+    # En yakın cümle başlangıcını bul.
+    start_span = min(spans, key=lambda span: abs(span[0] - start))
+    new_start = max(0.0, start_span[0] - 0.3)
+    # Hedef aralıkta kalan en uygun cümle sonunu bul.
+    best_end = None
+    best_diff = None
+    for span in spans:
+        if span[1] <= new_start:
+            continue
+        candidate_end = min(duration, span[1] + 0.5)
+        candidate_dur = candidate_end - new_start
+        if candidate_dur < min_s - 1e-6 or candidate_dur > max_s + 1e-6:
+            continue
+        diff = abs(candidate_end - end)
+        if best_diff is None or diff < best_diff:
+            best_diff = diff
+            best_end = candidate_end
+    if best_end is None:
+        # Aralıktan taşmayan en uzun cümleyi seç.
+        for span in spans:
+            if span[1] <= new_start:
+                continue
+            candidate_end = min(duration, span[1] + 0.5)
+            candidate_dur = candidate_end - new_start
+            if candidate_dur <= max_s + 1e-6 and candidate_dur > 0:
+                if best_end is None or candidate_dur > (best_end - new_start):
+                    best_end = candidate_end
+    if best_end is None:
+        best_end = min(duration, new_start + max_s)
+    # Alt sınıfa düşmesin.
+    if best_end - new_start < min_s:
+        best_end = min(duration, new_start + min_s)
+    return round(new_start, 2), round(best_end, 2)
 
 
 def pick(
@@ -56,6 +103,7 @@ def pick(
 ) -> list[Window]:
     duration = track.duration
     min_s, max_s = _clamp_range(duration, min_s, max_s)
+    step = track.step
     prefix = [0.0]
     for value in track.total:
         prefix.append(prefix[-1] + value)
@@ -79,7 +127,16 @@ def pick(
             if score > best_score:
                 best_score, best_end = score, t + length
             length += 1.0 if max_s - min_s > 20 else 0.5
-        candidates.append(Window(t, best_end, best_score))
+        # ses enerjisi ortalaması (sessiz yerleri elemek için)
+        audio_mean = 0.0
+        try:
+            chunk = track.audio[track.index(t):track.index(t + min_s) + 1]
+            audio_mean = sum(chunk) / len(chunk) if chunk else 0.0
+        except Exception:
+            audio_mean = 0.0
+        window = Window(t, best_end, best_score)
+        window._audio_mean = audio_mean  # type: ignore[attr-defined]
+        candidates.append(window)
         t += 1.0 if duration > 240 else 0.5
 
     # Açılış ve kapanış kartlarını dışarıda bırak.
@@ -88,17 +145,46 @@ def pick(
         w for w in candidates
         if w.start >= edge and w.end <= duration - edge
     ] or candidates
-    candidates.sort(key=lambda w: w.score, reverse=True)
+    # Sessiz bölgeleri elemeye çalış; yeterli aday yoksa tümünü kullan.
+    high_audio = [w for w in candidates if getattr(w, "_audio_mean", 0.0) >= 0.2]
+    if len(high_audio) >= count:
+        pool = high_audio
+    else:
+        pool = candidates
+    pool.sort(key=lambda w: w.score, reverse=True)
+
+    min_gap = max(min_s, 20.0)
+
+    def _too_close(window, chosen_list, gap):
+        for c in chosen_list:
+            if window.start < c.end + gap and window.end + gap > c.start:
+                return True
+            if abs(window.start - c.start) < gap:
+                return True
+        return False
+
     chosen: list[Window] = []
-    for window in candidates:
+    for window in pool:
         if len(chosen) >= count:
             break
         if window.end - window.start < min_s:
             continue
         if any(window.start < c.end and window.end > c.start for c in chosen):
             continue
+        if _too_close(window, chosen, min_gap):
+            continue
         chosen.append(window)
-    # Yeterli klip yoksa: gerekirse küçük çakışmaya izin ver.
+    # Yeterli klip yoksa: aralığı daralt.
+    if len(chosen) < count:
+        for window in pool:
+            if len(chosen) >= count:
+                break
+            if any(abs(window.start - c.start) < 1.0 for c in chosen):
+                continue
+            if any(window.start < c.end and window.end > c.start for c in chosen):
+                continue
+            chosen.append(window)
+    # Hâlâ eksikse: çakışmaya izin ver.
     if len(chosen) < count:
         for window in candidates:
             if len(chosen) >= count:
@@ -111,6 +197,9 @@ def pick(
     for window in sorted(chosen, key=lambda w: w.start)[:count]:
         start, end = _snap_to_words(window.start, window.end, words or [], min_s, max_s)
         reasons = []
+        span = end - start
+        if span <= 0:
+            span = min_s
         audio_part = sum(track.audio[track.index(start):track.index(end) + 1])
         video_part = sum(track.motion[track.index(start):track.index(end) + 1])
         if audio_part > 0 and video_part > 0:
