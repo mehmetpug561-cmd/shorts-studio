@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
+import re
 import shutil
 import sys
 import time
 from pathlib import Path
 
-from pipeline import config, metadata, music, render, scriptgen, subtitles, tts, visuals
+from pipeline import config, metadata, music, render, scriptgen, scene_images, subtitles, tts, visuals
 
 
 def parse_args() -> argparse.Namespace:
@@ -32,7 +34,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-music", action="store_true", help="Müziği kapat.")
     parser.add_argument("--seed", type=int, help="Görsel rastgeleliği için tohum.")
     parser.add_argument(
-        "--out-root", type=Path, default=config.VIDEOS, help="Çıktı klasörü"
+        "--out-root", type=Path, default=config.VIDEOS, help="Çıktı klasörü."
     )
     parser.add_argument(
         "--keep-temp", action="store_true", help="Ara dosyaları tmp/ altında bırak."
@@ -59,7 +61,12 @@ def main() -> int:
     voice = resolve_voice(args.voice)
 
     topic = args.topic.strip() if args.topic else scriptgen.next_topic()
-    script = scriptgen.build_script(topic)
+    try:
+        script = scriptgen.build_script(topic)
+    except scriptgen.ScriptGenerationError as error:
+        print("HATA: Senaryo üretilemedi. Video üretilmedi.")
+        print(f"  sebep: {error}")
+        return 1
     slug = unique_slug(script.slug, args.out_root)
     script.slug = slug
 
@@ -74,7 +81,7 @@ def main() -> int:
     print(f"Çıktı: {out_dir}")
 
     # 1) Seslendirme + kelime zamanlaması
-    print("[1/6] Seslendirme (edge-tts)...")
+    print(f"[1/6] Seslendirme (edge-tts)...")
     try:
         narration = tts.narrate(
             script.full_text, work / "narration.mp3", voice=voice, log=print
@@ -91,6 +98,8 @@ def main() -> int:
     total = round(
         config.LEAD_SILENCE + narration.duration + config.TAIL_SILENCE, 3
     )
+    if total > 44.5:
+        total = 44.5
     if total < 30.0:
         print(f"  uyarı: toplam süre {total:.1f} sn, 30 sn altında.")
     scriptgen.save_script(script, out_dir / "script.txt")
@@ -102,12 +111,25 @@ def main() -> int:
     subtitles.build_ass(captions, ass_file)
     print(f"  {len(captions)} altyazı grubu")
 
-    # 3) Görseller
-    print("[3/6] Arka plan görselleri (yerel üretim)...")
+    # 3) Görseller (sahne sahne)
+    print("[3/6] Sahne görselleri (Pexels/Wikimedia/yerel)...")
     durations = render.plan_scenes(total)
     seed = args.seed if args.seed is not None else abs(hash(slug)) % 100000
-    images = visuals.make_scene_set(frames_dir, len(durations), seed)
-    print(f"  {len(images)} görsel, sahne süresi {durations[0]:.2f} sn")
+    if script.scenes:
+        base_kw = list(script.scenes)
+    else:
+        base_kw = [script.topic]
+    keywords = (base_kw * ((len(durations) // len(base_kw)) + 1))[:len(durations)]
+    if not keywords:
+        keywords = [script.topic] * len(durations)
+    images, scene_meta = scene_images.fetch_scene_images(
+        keywords, frames_dir, seed, os.environ.get("PEXELS_API_KEY")
+    )
+    (out_dir / "scenes.json").write_text(
+        json.dumps(scene_meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    real_count = sum(1 for m in scene_meta if m.get("source") != "local-generated")
+    print(f"  {len(images)} görsel, {real_count} gerçek, sahne süresi {durations[0]:.2f} sn")
 
     # 4) Sahneler (Ken Burns)
     print("[4/6] Sahneler ve zoom...")
@@ -143,7 +165,52 @@ def main() -> int:
     duration = float(info["format"]["duration"])
     stream = next(s for s in info["streams"] if s["codec_type"] == "video")
     size_mb = video_path.stat().st_size / (1024 * 1024)
+
+    # Kalite kapısı
+    word_count = len(script.full_text.split())
+    real_count = sum(1 for m in scene_meta if m.get("source") != "local-generated")
+    real_ratio = (real_count / len(scene_meta)) if scene_meta else 0.0
+    quality_notes: list[str] = []
+    if not (90 <= word_count <= 110):
+        quality_notes.append(f"kelime sayısı aralık dışı: {word_count} (hedef 90-110)")
+    if real_ratio < 0.7:
+        quality_notes.append(f"gerçek görsel oranı düşük: {real_ratio:.0%} (hedef >=70%)")
+    if any(not (m.get("keyword") or "").strip() for m in scene_meta):
+        quality_notes.append("boş anahtar kelime var")
+
+    # Nedensellik ve sayı kontrolü (model ile üretilen senaryolar için)
+    full_text = script.full_text
+    causality_markers = ("çünkü", "bu yüzden", "sayesinde")
+    causality_count = sum(full_text.casefold().count(marker) for marker in causality_markers)
+    number_count = len(re.findall(r"\d+(?:[.,]\d+)?", full_text))
+    if not script.curated:
+        if causality_count < 3:
+            quality_notes.append(f"nedensellik ifadesi az: {causality_count} (hedef >=3)")
+        if number_count < 2:
+            quality_notes.append(f"sayısal gerçek az: {number_count} (hedef >=2)")
+        topic_low = script.topic.casefold()
+        sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", full_text) if s.strip()]
+        if "neden" in topic_low:
+            if not any(s.casefold().startswith("çünkü") for s in sentences):
+                quality_notes.append("'neden' sorusuna 'çünkü' ile başlayan cevap yok")
+        elif "nasıl" in topic_low:
+            if causality_count < 1:
+                quality_notes.append("'nasıl' sorusuna nedensellik açıklaması yok")
+
+    # altyazı senkronu: son altyazı bitişi ses süresi + lead ile uyumlu olmalı
+    try:
+        last_caption_end = captions[-1].end if captions else 0.0
+        if abs(last_caption_end - (narration.duration + config.LEAD_SILENCE)) > 2.0:
+            quality_notes.append("altyazı/ses senkronu uyumsuz")
+    except Exception:
+        pass
+    quality_pass = not quality_notes
+
     meta = metadata.build(script, duration, voice)
+    meta["quality_pass"] = quality_pass
+    meta["quality_notes"] = quality_notes
+    meta["scene_count"] = len(scene_meta)
+    meta["real_image_count"] = real_count
     metadata.save(meta, out_dir / "metadata.json")
 
     if not args.keep_temp:
@@ -156,9 +223,10 @@ def main() -> int:
     print(f"  boyut    : {size_mb:.1f} MB")
     print(f"  çözünürlük: {stream['width']}x{stream['height']}")
     print(f"  konu     : {script.topic}")
-    print(f"  işlem    : {time.time() - started:.1f} sn")
-    print("  dosyalar : video.mp4, script.txt, metadata.json")
-    if not ok_duration:
+    print(f"  kalite   : {'GEÇTİ' if quality_pass else 'GEÇMEDİ - ' + '; '.join(quality_notes)}")
+    print(f"  süre     : {time.time() - started:.1f} sn işlem")
+    print(f"  dosyalar : video.mp4, script.txt, metadata.json, scenes.json")
+    if not quality_pass or not ok_duration:
         return 2
     return 0
 
