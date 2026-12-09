@@ -22,6 +22,11 @@ def main() -> int:
                         help="En kısa klip (saniye).")
     parser.add_argument("--max", type=float, default=60.0, dest="max_s",
                         help="En uzun klip (saniye).")
+    parser.add_argument("--face", default="kapali",
+                        choices=["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"],
+                        help="Yüz kamerası bölgesi.")
+    parser.add_argument("--face-size", type=float, default=0.4, choices=[0.35, 0.4, 0.5],
+                        help="Yüz kamerası boyutu (ekran yüksekliğinin yüzdesi).")
     args = parser.parse_args()
 
     if not (1 <= args.min_s < args.max_s <= 600):
@@ -34,9 +39,12 @@ def main() -> int:
         return 2
 
     try:
+        face = None if args.face == "kapali" else args.face
         result = pipeline.make_clips(
             args.url, args.count, args.min_s, args.max_s, "cli",
             progress=lambda p, m: print(f"{p:5.1f}% {m}", flush=True),
+            face_region=face,
+            face_size=args.face_size,
         )
     except Exception as error:  # noqa: BLE001
         print(f"HATA: {error}")
