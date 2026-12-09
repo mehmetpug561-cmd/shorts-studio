@@ -16,12 +16,14 @@ FRIENDLY = {
 
 
 class KlipJob:
-    def __init__(self, url: str, count: int, min_s: float, max_s: float) -> None:
+    def __init__(self, url: str, count: int, min_s: float, max_s: float, face_region: str | None = None, face_size: float = 0.4) -> None:
         self.id = uuid.uuid4().hex[:10]
         self.url = url
         self.count = count
         self.min_s = min_s
         self.max_s = max_s
+        self.face_region = face_region
+        self.face_size = face_size
         self.status = "queued"
         self.percent = 0.0
         self.message = "Sırada."
@@ -56,8 +58,8 @@ class KlipManager:
         with self.lock:
             return any(j.status in ("queued", "running") for j in self.jobs.values())
 
-    def submit(self, url: str, count: int, min_s: float, max_s: float) -> KlipJob | None:
-        job = KlipJob(url, count, min_s, max_s)
+    def submit(self, url: str, count: int, min_s: float, max_s: float, face_region: str | None = None, face_size: float = 0.4) -> KlipJob | None:
+        job = KlipJob(url, count, min_s, max_s, face_region, face_size)
         try:
             self.queue.put_nowait(job)
         except queue.Full:
@@ -88,14 +90,19 @@ class KlipManager:
 
             try:
                 result = pipeline.make_clips(
-                    job.url, job.count, job.min_s, job.max_s, job.id, progress
+                    job.url, job.count, job.min_s, job.max_s, job.id, progress,
+                    face_region=job.face_region,
+                    face_size=job.face_size,
                 )
                 self._update(
                     job, status="done", percent=100, result=result,
                     message=result.get("whisper_note", "Bitti."), finished=time.time(),
                 )
             except Exception as error:  # noqa: BLE001
-                text = str(error).strip() or FRIENDLY.get(type(error).__name__, "Bilinmeyen hata.")
+                name = type(error).__name__
+                text = str(error).strip() or FRIENDLY.get(name, "Bilinmeyen hata.")
+                if not text:
+                    text = "İşlem başarısız oldu."
                 self._update(
                     job, status="error", message="İşlem başarısız.",
                     error=text[:500], finished=time.time(),
