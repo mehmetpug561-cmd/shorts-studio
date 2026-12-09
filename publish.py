@@ -63,21 +63,25 @@ def copy_files(source: Path, target: Path, patterns: list[str]) -> list[Path]:
     return copied
 
 
-def prune_videos(site: Path) -> None:
+def prune_videos(site: Path, keep: str) -> None:
+    """Yeni klasör her zaman kalır; yalnız eskiler silinir."""
     root = site / "videos"
     if not root.is_dir():
         return
-    folders = sorted((p for p in root.iterdir() if p.is_dir()), key=lambda p: p.name, reverse=True)
-    for old in folders[MAX_VIDEOS:]:
+    folders = [p for p in root.iterdir() if p.is_dir() and p.name != keep]
+    folders.sort(key=lambda p: p.name, reverse=True)
+    for old in folders[max(0, MAX_VIDEOS - 1):]:
         shutil.rmtree(old, ignore_errors=True)
 
 
-def prune_clips(site: Path) -> None:
+def prune_clips(site: Path, keep: str) -> None:
+    """Yeni klasör her zaman kalır; yalnız eskiler silinir."""
     root = site / "klipler"
     if not root.is_dir():
         return
-    folders = sorted((p for p in root.iterdir() if p.is_dir()), key=lambda p: p.name, reverse=True)
-    for old in folders[MAX_CLIP_RUNS:]:
+    folders = [p for p in root.iterdir() if p.is_dir() and p.name != keep]
+    folders.sort(key=lambda p: p.name, reverse=True)
+    for old in folders[max(0, MAX_CLIP_RUNS - 1):]:
         shutil.rmtree(old, ignore_errors=True)
 
 
@@ -572,14 +576,14 @@ def main() -> int:
             return 1
         target = site / "videos" / f"{stamp}-{slug}"
         copied = copy_files(source, target, ["video.mp4", "script.txt", "metadata.json"])
-        prune_videos(site)
+        prune_videos(site, target.name)
     else:
         target = site / "klipler" / f"{stamp}-{slug}"
         copied = copy_files(source, target, ["*.mp4", "*.txt", "info.json"])
         if not any(p.suffix == ".mp4" for p in copied):
             print(f"HATA: klip mp4 yok: {source}")
             return 1
-        prune_clips(site)
+        prune_clips(site, target.name)
 
     (site / "index.html").write_text(build_index(site), encoding="utf-8")
     size = sum(p.stat().st_size for p in copied) / (1024 * 1024)
