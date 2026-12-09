@@ -1,0 +1,122 @@
+name: Kanal izle
+
+# Saatte bir çalışır. Kanalın RSS'inde yeni video varsa 3 klip keser ve yayınlar.
+# Ayarlar: config.json → watch.enabled, watch.channel_id.
+# Elle çalıştırma: Actions → "Kanal izle" → Run workflow.
+# YouTube'a yükleme varsayılan kapalıdır: kimlik dosyaları yoksa atlanır.
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+    inputs:
+      channel_id:
+        description: "Kanal kimliği (boşsa config.json)"
+        required: false
+        default: ""
+        type: string
+      force_on:
+        description: "Kapalıysa da çalıştır"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Install subtitle font
+        run: bash setup.sh --font-only
+
+      - name: Check channel
+        id: check
+        env:
+          WATCH_CHANNEL_ID: ${{ inputs.channel_id }}
+          WATCH_ENABLED: ${{ inputs.force_on && '1' || '' }}
+        run: python3 watch.py check
+
+      - name: Stop when there is no new video
+        if: steps.check.outputs.new != 'true'
+        run: echo "Yeni video yok. Çıkılıyor."
+
+      - name: Cut clips
+        if: steps.check.outputs.new == 'true'
+        run: |
+          python3 make_clips.py \
+            --url "${{ steps.check.outputs.url }}" \
+            --count 3 \
+            --min 15 \
+            --max 60
+
+      - name: Upload to YouTube (optional)
+        if: steps.check.outputs.new == 'true'
+        run: |
+          python3 youtube_upload.py \
+            --video "$(ls -1dt output/*/clip_01.mp4 | head -1)" \
+            --title "${{ steps.check.outputs.title }}" \
+            --tags "shorts"
+
+      - name: Publish to GitHub Pages
+        if: steps.check.outputs.new == 'true'
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads "$REPO_URL" gh-pages > /dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "$REPO_URL" site
+          else
+            mkdir site
+            git -C site init -q -b gh-pages
+            git -C site remote add origin "$REPO_URL"
+          fi
+          out_dir="$(ls -1dt output/*/ | head -1)"
+          python3 publish.py --site site --kind clip --source "${out_dir%/}"
+          cd site
+          git add -A
+          git commit -m "Kanal klipleri: ${out_dir%/}" || echo "değişiklik yok"
+          git push origin gh-pages
+
+      - name: Mark video as processed
+        if: steps.check.outputs.new == 'true'
+        run: |
+          set -euo pipefail
+          python3 watch.py mark \
+            --video-id "${{ steps.check.outputs.video_id }}" \
+            --title "${{ steps.check.outputs.title }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add state.json
+          git commit -m "İşlenen video: ${{ steps.check.outputs.video_id }}" || echo "değişiklik yok"
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main
+
+      - name: Upload clips
+        if: steps.check.outputs.new == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kanal-klipleri
+          path: output/**
+          if-no-files-found: warn
+          retention-days: 7
