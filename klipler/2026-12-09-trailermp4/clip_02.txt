@@ -1,0 +1,11 @@
+Klip: clip_02.mp4
+Başlangıç: 33.50 sn
+Bitiş: 43.50 sn
+Süre: 10.00 sn
+Puan: 0.1383
+Neden seçildi: ses enerjisi yüksek
+Kanca yazısı: İZLE
+Altyazı: yok
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

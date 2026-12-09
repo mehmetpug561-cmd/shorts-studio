@@ -1,0 +1,44 @@
+{
+  "source_url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+  "source_duration": 52.21,
+  "clip_count": 2,
+  "requested_min": 10.0,
+  "requested_max": 30.0,
+  "created_at": "2026-12-09T11:14:23",
+  "whisper_note": "Whisper yok: altyazı ve konuşma analizi atlandı.",
+  "clips": [
+    {
+      "index": 1,
+      "file": "clip_01.mp4",
+      "note": "clip_01.txt",
+      "start": 23.5,
+      "end": 33.5,
+      "duration": 10.0,
+      "score": 0.5098,
+      "reasons": [
+        "ses enerjisi yüksek"
+      ],
+      "hook": "İZLE",
+      "size_mb": 4.21,
+      "url": "/output/trailermp4/clip_01.mp4",
+      "download_url": "/download-output/trailermp4/clip_01.mp4"
+    },
+    {
+      "index": 2,
+      "file": "clip_02.mp4",
+      "note": "clip_02.txt",
+      "start": 33.5,
+      "end": 43.5,
+      "duration": 10.0,
+      "score": 0.1383,
+      "reasons": [
+        "ses enerjisi yüksek"
+      ],
+      "hook": "İZLE",
+      "size_mb": 2.83,
+      "url": "/output/trailermp4/clip_02.mp4",
+      "download_url": "/download-output/trailermp4/clip_02.mp4"
+    }
+  ],
+  "elapsed_seconds": 11.1
+}
