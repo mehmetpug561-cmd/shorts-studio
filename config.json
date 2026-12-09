@@ -1,10 +1,12 @@
 {
   "watch": {
     "enabled": true,
-    "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"
+    "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ",
+    "channel_handle": "@etic4t",
+    "channel_name": "Etic4t"
   },
   "api": {
-    "worker_url": ""
+    "worker_url": "https://shorts-studio.mehmetpug561.workers.dev"
   },
   "youtube": {
     "enabled": false
