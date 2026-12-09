@@ -1,1 +1,14 @@
-<°s‹D
+name: K
+on: [workflow_dispatch]
+jobs:
+  c:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1
+      - run: pip install -r requirements.txt -q
+      - run: bash setup.sh --font-only
+      - run: python3 make_clips.py --url "https://litter.catbox.moe/25lraxmhkmlh8lql.mp4" --count 2 --min 10 --max 30 --face sol-ust --face-size 0.4 2>&1 | tail -30
