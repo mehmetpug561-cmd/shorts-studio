@@ -1,0 +1,67 @@
+name: Klip kes
+
+# GitHub → Actions → "Klip kes" → Run workflow.
+# Video linki, klip sayısı ve süre aralığı girilir.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Video linki (herkese açık)"
+        required: true
+        type: string
+      count:
+        description: "Klip sayısı"
+        required: true
+        default: "4"
+        type: choice
+        options: ["1", "2", "4", "6", "10", "25"]
+      start:
+        description: "Klip başlangıç süresi (saniye)"
+        required: true
+        default: "10"
+        type: string
+      end:
+        description: "Klip bitiş süresi (saniye)"
+        required: true
+        default: "60"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  cut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Install subtitle font
+        run: bash setup.sh --font-only
+
+      - name: Cut clips
+        run: |
+          python3 make_clips.py \
+            --url "${{ inputs.url }}" \
+            --count "${{ inputs.count }}" \
+            --min "${{ inputs.start }}" \
+            --max "${{ inputs.end }}"
+
+      - name: Upload clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: klipler
+          path: output/**
+          if-no-files-found: error
+          retention-days: 14

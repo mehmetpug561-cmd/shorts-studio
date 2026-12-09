@@ -1,0 +1,53 @@
+name: Shorts video üret
+
+# GitHub → Actions → "Shorts video üret" → Run workflow.
+# Konu boş bırakılırsa sıradaki konu seçilir.
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Konu (boşsa sıradaki konu)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Install subtitle font
+        run: bash setup.sh --font-only
+
+      - name: Produce video
+        run: |
+          if [ -n "${{ inputs.topic }}" ]; then
+            python make_video.py --topic "${{ inputs.topic }}"
+          else
+            python make_video.py
+          fi
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-video
+          path: |
+            videos/**
+          if-no-files-found: error
+          retention-days: 14
