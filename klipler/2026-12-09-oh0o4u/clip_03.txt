@@ -1,8 +1,8 @@
 Klip: clip_03.mp4
-Başlangıç: 917.00 sn
-Bitiş: 939.00 sn
-Süre: 22.00 sn
-Puan: 0.4935
+Başlangıç: 914.00 sn
+Bitiş: 944.00 sn
+Süre: 30.00 sn
+Puan: 0.4845
 Neden seçildi: sahne değişimi ve hareket yoğun
 Kanca yazısı: Oh0O4U
 Altyazı: yok

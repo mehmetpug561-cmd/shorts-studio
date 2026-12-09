@@ -1,8 +1,8 @@
 Klip: clip_02.mp4
-Başlangıç: 533.00 sn
-Bitiş: 553.00 sn
-Süre: 20.00 sn
-Puan: 0.4838
+Başlangıç: 516.00 sn
+Bitiş: 552.00 sn
+Süre: 36.00 sn
+Puan: 0.4794
 Neden seçildi: ses enerjisi yüksek
 Kanca yazısı: Oh0O4U
 Altyazı: yok
