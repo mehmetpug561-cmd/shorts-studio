@@ -1,14 +1,104 @@
-name: K
-on: [workflow_dispatch]
+name: Klip kes
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Doğrudan video dosyası linki (mp4/webm). YouTube linki çalışmaz."
+        required: true
+        default: "https://media.w3.org/2010/05/sintel/trailer.mp4"
+        type: string
+      count:
+        description: "Klip sayısı"
+        required: true
+        default: "4"
+        type: choice
+        options: ["1", "2", "4", "6", "10", "25"]
+      start:
+        description: "Klip başlangıç süresi (saniye)"
+        required: true
+        default: "10"
+        type: string
+      end:
+        description: "Klip bitiş süresi (saniye)"
+        required: true
+        default: "60"
+        type: string
+      face:
+        description: "Yüz kamerası bölgesi"
+        required: true
+        default: "kapali"
+        type: choice
+        options: ["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"]
+      face_size:
+        description: "Yüz kamerası boyutu"
+        required: true
+        default: "0.4"
+        type: choice
+        options: ["0.35", "0.4", "0.5"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
-  c:
+  cut:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null 2>&1
-      - run: pip install -r requirements.txt -q
-      - run: bash setup.sh --font-only
-      - run: python3 make_clips.py --url "https://litter.catbox.moe/25lraxmhkmlh8lql.mp4" --count 2 --min 10 --max 30 --face sol-ust --face-size 0.4 2>&1 | tail -30
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Install subtitle font
+        run: bash setup.sh --font-only
+
+      - name: Cut clips
+        run: |
+          python3 make_clips.py \
+            --url "${{ inputs.url }}" \
+            --count "${{ inputs.count }}" \
+            --min "${{ inputs.start }}" \
+            --max "${{ inputs.end }}" \
+            --face "${{ inputs.face }}" \
+            --face-size "${{ inputs.face_size }}"
+
+      - name: Publish to GitHub Pages
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads "$REPO_URL" gh-pages > /dev/null 2>&1; then
+            git clone --depth 1 --branch gh-pages "$REPO_URL" site
+          else
+            mkdir site
+            git -C site init -q -b gh-pages
+            git -C site remote add origin "$REPO_URL"
+          fi
+          out_dir="$(ls -1dt output/*/ | head -1)"
+          python3 publish.py --site site --kind clip --source "${out_dir%/}"
+          cd site
+          git add -A
+          git commit -m "Klipler yayında: ${out_dir%/}" || echo "değişiklik yok"
+          git push origin gh-pages
+
+      - name: Upload clips
+        uses: actions/upload-artifact@v4
+        with:
+          name: klipler
+          path: output/**
+          if-no-files-found: error
+          retention-days: 14
