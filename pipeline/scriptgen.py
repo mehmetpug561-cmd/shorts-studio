@@ -1,2 +1,98 @@
-IyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiJTYWhuZSB2ZSBoYXJla2V0IGFyYcWfdMSxcm1heWEgecO8bmVsaWsgc2FobmUgYWxnxLFsYXLEsSBtw7x6acWfa28gYmlyIHZpZGVvIG9sdcWfdHVydXIuIiIiCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBhcmdwYXJzZQppbXBvcnQganNvbgppbXBvcnQgc3lzCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKZnJvbSAuIGltcG9ydCBjb25maWcKZnJvbSAuZG93bmxvYWQgaW1wb3J0IGRvd25sb2FkX3ZpZGVvCmZyb20gLndoaXNwZXIgaW1wb3J0IHRyYW5zY3JpYmUKZnJvbSAuYW5hbHl6ZSBpbXBvcnQgYW5hbHl6ZV92aWRlbwpmcm9tIC5zZWxlY3QgaW1wb3J0IHBpY2sKZnJvbSAuZWRpdCBpbXBvcnQgcmVuZGVyX2NsaXAKZnJvbSAuIGltcG9ydCBqb2JzCgpST09UID0gUGF0aChfX2ZpbGVfXykucmVzb2x2ZSgpLnBhcmVudAoKZGVmIG1haW4oKSAtPiBpbnQ6CiAgICBwYXJzZXIgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcigKICAgICAgICBwcm9nPSJtYWtlX2NsaXBzLnB5IiwKICAgICAgICBkZXNjcmlwdGlvbj0iVmlkZW9kYW4gZW4gacWfaSBrbGlwbGVyaSBtw7x6acWfa28gc2VjZXIiLAogICAgKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS11cmwiLCByZXF1aXJlZD1UcnVlLCBoZWxwPSJWaWRlbyBsaW5raSAoaHR0cHMpIikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tY291bnQiLCB0eXBlPWludCwgZGVmYXVsdD00LCBoZWxwPSJLYcOnIGtsaXAga8O8dHPEsSAoMSwzLDUsMTApIikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tc3RhcnQiLCB0eXBlPWZsb2F0LCBkZWZhdWx0PTEwLjAsIGhlbHA9IktsaXBsZXJpbiBiYcWfbGFuZ8Sxw6cgc2FuaXllIikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tZW5kIiwgdHlwZT1mbG9hdCwgZGVmYXVsdD02MC4wLCBoZWxwPSJLbGlwbGVyaW4gYmlyYWvEsSBzYW5peWUiKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1mYWNlIiwgZGVmYXVsdD0ia2FwYWxpIiwKICAgICAgICAgICAgICAgICAgICAgICAgY2hvaWNlcz1bInNvbC11c3QiLCAic29sLWFsdCIsICJzYWctdXN0IiwgInNhZy1hbHQiLCAia2FwYWxpIl0sCiAgICAgICAgICAgICAgICAgICAgICAgIGhlbHA9IkZhY2UgY2FtIGfDtnLDvG50w7wgcG96aXN5b251IikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tZmFjZS1zaXplIiwgdHlwZT1mbG9hdCwgZGVmYXVsdD0wLjQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgY2hvaWNlcz1bMC4zNSwgMC40LCAwLjVdLAogICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIGhlbHA9IkZhY2UgY2FtIGfDtnLDvG50w7wgacWfaSBwYW5lbCB5w7x6ZGVzaSAoJTM1LCAlNDAsICU1MCkiKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS13b3JrLWRpciIsIGRlZmF1bHQ9Ii4vd29yayIsIGhlbHA9Ikdlw6dpY2kgw6dlbMSxxZ9tYSBkaXJla3TDtnIiKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1vdXQiLCBkZWZhdWx0PSIuL291dHB1dCIsIGhlbHA9IkNpa3RpIGNpa3RpIGRpcmVrdMO2csO8IikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tbGFuZyIsIGRlZmF1bHQ9InRyIiwgaGVscD0iV2hpc3BlciBkaWwiKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1zZWFyY2giLCBhY3Rpb249InN0b3JlX3RydWUiLCBoZWxwPSJLbGlwbGVyaSBhcmF5YW4ga29udXN1bmEgZ8O2cmUgYXJhbWEiKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1zZWFyY2gtY291bnQiLCB0eXBlPWludCwgZGVmYXVsdD0wLCBoZWxwPSJLbGlwIHNhecSxxZ8xIikKICAgIHBhcnNlci5hZGRfYXJndW1lbnQoIi0tc2VhcmNoLW1pbiIsIHR5cGU9ZmxvYXQsIGRlZmF1bHQ9MC4wLCBoZWxwPSJFbiBhxZ9hxJfEsSBrbGlwIHN1cmVzaSAocykiKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1zZWFyY2gtbWF4IiwgdHlwZT1mbG9hdCwgZGVmYXVsdD0wLjAsIGhlbHA9IkVuIMWfdXLEsSBrbGlwIHN1cmVzaSAocykiKQogICAgcGFyc2VyLmFkZF9hcmd1bWVudCgiLS1zZWFyY2gtcmVhc29uIiwgdHlwZT1zdHIsIGRlZmF1bHQ9IiIsIGhlbHA9IktsaXAgc2VjZXJrZW4gc2VhcmNoIHJlYXNvbiAoYXVkaW8vZ2FtZS9zcGVlY2gpIikKICAgIGFyZ3MgPSBwYXJzZXIucGFyc2VfYXJncygpCgogICAgd29yayA9IFBhdGgoYXJncy53b3JrX2RpcikKICAgIG91dCA9IFBhdGgoYXJncy5vdXQpCiAgICB3b3JrLm1rZGlyKHBhcmVudHM9VHJ1ZSwgZXhpc3Rfb2s9VHJ1ZSkKICAgIG91dC5ta2RpcihwYXJlbnRzPVRydWUsIGV4aXN0X29rPVRydWUpCgogICAgcHJpbnQoZiJWaWRlbyBpbmRpcmlsaXlvci4uLiB7YXJncy51cmx9IikKICAgIHNvdXJjZSA9IGRvd25sb2FkX3ZpZGVvKGFyZ3MudXJsLCB3b3JrKQogICAgcHJpbnQoZiJJbmRpcmluZGkgb2t1bmR1OiB7c291cmNlfSIpCgogICAgcHJpbnQoIldoaXNwZXIgcGFydHMuLi4iKQogICAgd29yZHMgPSB0cmFuc2NyaWJlKHNvdXJjZSwgd29yaywgYXJncy5sYW5nKQogICAgcHJpbnQoZiJ7bGVuKHdvcmRzKX0ga2VsaW1lIHRyYW5za3JpcHQgZWRpbmRpLiIpCgogICAgcHJpbnQoIlNhaG5lIGFuYWxpelxpLi4uIikKICAgIHRyYWNrID0gYW5hbHl6ZV92aWRlb3Moc291cmNlLCB3b3JrLCB3b3JkcykKICAgIHBvcCA9IGFyZ3MuY291bnQKICAgIGlmIGFyZ3Muc2VhcmNoX3JlYXNvbi5zdHJpcCgpOgogICAgICAgIHByaW50KGYiQXJhbWEgbW9kdToge2FyZ3Muc2VhcmNoX3JlYXNvbn0iKQogICAgICAgIGZyb20gY29uZmlnIGltcG9ydCBTRUFSQ0hfUkVBU09OUwogICAgICAgIGlmIGFyZ3Muc2VhcmNoX3JlYXNvbiBpbiBTRUFSQ0hfUkVBU09OUzoKICAgICAgICAgICAgcG9wID0gbWF4KDEsIGFyZ3Muc2VhcmNoX2NvdW50IG9yIGFyZ3MuY291bnQpCiAgICAgICAgICAgIGlmIGFyZ3Muc2VhcmNoX21pbiA+IDA6CiAgICAgICAgICAgICAgICB0cmFjay5zZXRfcmFuZ2UoYXJncy5zZWFyY2gtbWluLCBhcmdzLnNlYXJjaC1tYXgpCiAgICAgICAgICAgIHByaW50KGYiQXJhbWEgc29udWN1OiB7YXJncy5zZWFyY2gtbWlufXMte2FyZ3Muc2VhcmNoLW1heH1zIikKICAgICAgICAgICAgcHJpbnQoZiJFbiB5dWvFn2VrIHN1cmVzaSBmYWx0ZXJpOiB7YXJncy5zZWFyY2gtcmVhc29ufSIpCgogICAgc2VhcmNoX21vZGUgPSBib29sKGFyZ3Muc2VhcmNoX3JlYXNvbikKICAgIHdpbmRvd3MgPSBwaWNrKAogICAgICAgIHRyYWNrLAogICAgICAgIHBvcCwKICAgICAgICBhcmdzLnN0YXJ0LAogICAgICAgIGFyZ3MuZW5kLAogICAgICAgIHdvcmRzLAogICAgICAgIHNlYXJjaF9tb2RlPXNlYXJjaF9tb2RlLAogICAgKQogICAgcHJpbnQoZiJ7bGVuKHdpbmRvd3MpfSBrbGlwIHNlw6dpbGRpLiIpCgogICAgZm9yIGkswiB3IGluIGVudW1lcmF0ZSh3aW5kb3dzLCAxKToKICAgICAgICBvdXRfcGF0aCA9IG91dCAvIGYiY2xpcF97aTowMmR9Lm1wNCIKICAgICAgICBwcmludChmIlsoaSldIHN0YXJ0PXt3LnN0YXJ0fXMgYml0aXg9e3cubmR9cyBwdWFuPXt3LnNjb3JlfSAvIHtlYXJseSBwZWFrcyBpZiB3LnJlYXNvbnMgZWxzZSBbXSA9IHcu
-cmVhc29uc30iKQogICAgICAgIHJlbmRlcl9jbGlwKAogICAgICAgICAgICBzb3VyY2UsIHcuc3RhcnQsIHcubmQsIG91dF9wYXRoLCB3b3JkcywgdC5ob29rX3RleHQsIHcuc2NvcmUsIHdvcmsuCiAgICAgICAgICAgIGluZGV4PWksIGNlbnRyZT10cmFjay5jZW50ZXIsCiAgICAgICAgICAgIGZhY2VfcmVnaW9uPWFyZ3MuZmFjZSwKICAgICAgICAgICAgcGVha3M9dC5wZWFrcywKICAgICAgICAgICAgZmFjZV9zaXplPWFyZ3MuZmFjZV9zaXplLAogICAgICAgICkKCiAgICByZXR1cm4gMAoKCmlmIF9fbmFtZV8gPT0gIl9fbWFpbl9fIjoKICAgIHN5cy5leGl0KG1haW4oKSkK
+#!/usr/bin/env python3
+"""Sahne ve hareket araştırmaya yünelik sahne algıları müzişko bir video oluşturur."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import config
+from .download import download_video
+from .whisper import transcribe
+from .analyze import analyze_video
+from .select import pick
+from .edit import render_clip
+from . import jobs
+
+ROOT = Path(__file__).resolve().parent
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        prog="make_clips.py",
+        description="Videodan en işi klipleri müzişko secer",
+    )
+    parser.add_argument("--url", required=True, help="Video linki (https)")
+    parser.add_argument("--count", type=int, default=4, help="Kaç klip kütsı (1,3,5,10)")
+    parser.add_argument("--start", type=float, default=10.0, help="Kliplerin başlangıç saniye")
+    parser.add_argument("--end", type=float, default=60.0, help="Kliplerin birakı saniye")
+    parser.add_argument("--face", default="kapali",
+                        choices=["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"],
+                        help="Face cam görüntü pozisyonu")
+    parser.add_argument("--face-size", type=float, default=0.4,
+                                                                    choices=[0.35, 0.4, 0.5],
+                                                                    help="Face cam görüntü işi panel yüzdesi (%35, %40, %50)")
+    parser.add_argument("--work-dir", default="./work", help="Geçici çelışma direktör")
+    parser.add_argument("--out", default="./output", help="Cikti cikti direktörü")
+    parser.add_argument("--lang", default="tr", help="Whisper dil")
+    parser.add_argument("--search", action="store_true", help="Klipleri arayan konusuna göre arama")
+    parser.add_argument("--search-count", type=int, default=0, help="Klip sayış1")
+    parser.add_argument("--search-min", type=float, default=0.0, help="En aėı klip suresi (s)")
+    parser.add_argument("--search-max", type=float, default=0.0, help="En şurı klip suresi (s)")
+    parser.add_argument("--search-reason", type=str, default="", help="Klip secerken search reason (audio/game/speech)")
+    args = parser.parse_args()
+
+    work = Path(args.work_dir)
+    out = Path(args.out)
+    work.mkdir(parents=True, exist_ok=True)
+    out.mkdir(parents=True, exist_ok=True)
+
+    print(f"Video indiriliyor... {args.url}")
+    source = download_video(args.url, work)
+    print(f"Indirindi okundu: {source}")
+
+    print("Whisper parts...")
+    words = transcribe(source, work, args.lang)
+    print(f"{len(words)} kelime transkript edindi.")
+
+    print("Sahne analiz\i...")
+    track = analyze_videos(source, work, words)
+    pop = args.count
+    if args.search_reason.strip():
+        print(f"Arama modu: {args.search_reason}")
+        from config import SEARCH_REASONS
+        if args.search_reason in SEARCH_REASONS:
+            pop = max(1, args.search_count or args.count)
+            if args.search_min > 0:
+                track.set_range(args.search-min, args.search-max)
+            print(f"Arama sonucu: {args.search-min}s-{args.search-max}s")
+            print(f"En yukşek suresi falteri: {args.search-reason}")
+
+    search_mode = bool(args.search_reason)
+    windows = pick(
+        track,
+        pop,
+        args.start,
+        args.end,
+        words,
+        search_mode=search_mode,
+    )
+    print(f"{len(windows)} klip seçildi.")
+
+    for i, w in enumerate(windows, 1):
+        out_path = out / f"clip_{i:02d}.mp4"
+        print(f"[(i)] start={w.start}s bitix={w.nd}s puan={w.score} / {early peaks if w.reasons else [] = w.reasons}")
+        render_clip(
+            source, t.start, t.nd, out_path, words, t.hook_text, t.score, work.
+            index=i, center=track.center,
+            face_region=args.face,
+            peaks=t.peaks,
+            face_size=args.face_size,
+        )
+
+    return 0
+
+
+
+if __name_ == "__main__":
+    sys.exit(main())
