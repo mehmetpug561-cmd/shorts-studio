@@ -8,7 +8,7 @@ Her gün 09:00'da (İstanbul) otomatik bir video üretilir ve yayınlanır.
 
 **Kalıcı sayfa:** https://mehmetpug561-cmd.github.io/shorts-studio/
 
-Bu sürüm YouTube'a yükleme yapmaz (yükleme kodu hazır ama kapalı). Yayın GitHub Pages üzerindedir ve ücretsizdir.
+Bu sürüm YouTube'a yükleme yapmaz. Yayın GitHub Pages üzerindedir ve ücretsizdir.
 
 ## Neler gerekir
 
@@ -37,8 +37,8 @@ pip install -r requirements.txt
 ./setup.sh          # ffmpeg yoksa indirir, pip paketlerini kurar
 ```
 
-Paketler: `edge-tts` (seslendirme), `Pillow` (görsel ve yazı), `yt-dlp`
-(video indirme). Klip Kesici için ayrıca `ffmpeg` ve `ffprobe` gerekir.
+Paketler: `edge-tts` (seslendirme), `Pillow` (görsel ve yazı).
+Klip Kesici için ayrıca `ffmpeg` ve `ffprobe` gerekir.
 İsteğe bağlı: `faster-whisper` (altyazı).
 
 `setup.sh` çalıştırmak zorunlu değildir; ffmpeg PATH'te ise gerek yoktur.
@@ -101,6 +101,14 @@ Uç noktalar: `POST /api/jobs` (`{"topic": "..."}`), `GET /api/jobs/<id>`,
 
 Var olan bir videodan en çekici yerleri bulup dikey klip keser.
 
+Yalnızca **doğrudan video dosyası linki** çalışır: mp4, webm, mov veya m4v.
+Link tarayıcıda açılınca video oynamalı. YouTube linki desteklenmez; öyle bir
+link yapıştırılırsa indirme denenmez ve tek satır uyarı yazılır.
+
+Çalışan örnek link: `https://media.w3.org/2010/05/sintel/trailer.mp4`
+
+İndirme tek denemedir. Link çalışmazsa iş tek satır hata ile durur.
+
 Sayfa: `http://<makine>:8000/klip` (üstteki "Klip Kesici" bağlantısı).
 
 Ayarlar:
@@ -151,15 +159,14 @@ model indirilir (internet gerekir).
 
 - **Sadece hakkına sahip olduğun videoları işle.** İndirdiğin videoyu
   paylaşmadan önce kullanım iznini kontrol et.
-- YouTube bazen veri merkezi IP'lerinden indirmeye izin vermez
-  ("Sign in to confirm you're not a bot"). Ev internetinde genelde çalışır.
-  Gerekirse `yt-dlp --cookies-from-browser firefox <link>` ile çerez verilebilir.
-- Link herkese açık olmalı. Giriş isteyen siteler desteklenmez.
+- Link herkese açık olmalı ve doğrudan dosya olmalı. Giriş isteyen siteler ve
+  YouTube sayfaları desteklenmez.
+- Dosya en çok 800 MB olabilir.
 
 ### Klip kesici komut satırı
 
 ```bash
-python3 make_clips.py --url "https://..." --count 2 --min 10 --max 60
+python3 make_clips.py --url "https://media.w3.org/2010/05/sintel/trailer.mp4" --count 2 --min 10 --max 60
 ```
 
 ### Klip kes: GitHub Actions
@@ -168,15 +175,17 @@ python3 make_clips.py --url "https://..." --count 2 --min 10 --max 60
 
 1. `https://github.com/<kullanıcı>/shorts-studio/actions/workflows/make-clips.yml`
 2. **Run workflow** düğmesine bas.
-3. Video linkini yapıştır, klip sayısını ve süre aralığını seç.
+3. Doğrudan video dosyası linkini yapıştır, klip sayısını ve süre aralığını seç.
+   Örnek: `https://media.w3.org/2010/05/sintel/trailer.mp4`
 4. İş bitince **klipler** artifact'ını indir. İçinde `clip_01.mp4`... ve
    `clips.zip` vardır.
 
-Klipler kalıcı sayfada da yayınlanır ("Son klipler" bölümü). Yalnızca son
-çalışmanın klipleri tutulur; önceki çalışmaların klipleri silinir.
+Klipler kalıcı sayfada da yayınlanır (`.../shorts-studio/#clip` sayfasının altında
+"Yayındaki klipler" bölümü). Yalnızca son çalışmanın klipleri tutulur; önceki
+çalışmaların klipleri silinir.
 
-Not: GitHub sunucularından YouTube indirmesi bazen engellenir. Video linki
-herkese açık olmalı.
+Not: Yalnızca doğrudan video dosyası linki çalışır. YouTube linki verilirse iş
+indirme denemeden tek satır uyarı ile durur.
 
 ## Günlük otomatik üretim ve kalıcı sayfa
 
@@ -207,9 +216,6 @@ senaryo bağlantısı vardır. Koyu tema dikey ekran için tasarlandı.
    seçilir; konu yazarsanız konu sırası değişmez.
 3. Haber e-postası gelince sayfayı açın. Video en üstte olur.
 
-İndirme için beklemek istemezseniz, iş bitince **shorts-video** artifact'ını da
-indirebilirsiniz (14 gün saklanır).
-
 ### Yayın boyutu
 
 - Videolar: en yeni 30 video tutulur, daha eskiler `gh-pages` dalından silinir.
@@ -239,8 +245,8 @@ klipler yine görünür ve oynatılır.
 
 Sunucu varken panel ne yapar:
 
-- **Klip kes:** video linki, klip sayısı (1/2/4/6/10/25), süre aralığı seçilir;
-  **Tamam** düğmesi iş akışını başlatır.
+- **Klip kes:** doğrudan video dosyası linki, klip sayısı (1/2/4/6/10/25), süre
+  aralığı seçilir; **Tamam** düğmesi iş akışını başlatır. Durum sayfada yazar.
 - **Video üret:** konu yazılır, **Tamam** düğmesi günlük video işini başlatır.
 - **Kanal izle:** **Şimdi kontrol et** düğmesi kanalı hemen kontrol eder.
 
@@ -253,8 +259,10 @@ Jeton sadece Worker içinde durur. Sayfaya yazılmaz.
 1. Kanalın RSS beslemesini okur (`youtube.com/feeds/videos.xml`).
 2. Son işlenen video kimliğini `state.json` ile karşılaştırır.
 3. Yeni video yoksa hiçbir şey yapmaz ve çıkar.
-4. Yeni video varsa videoyu indirir, 3 klip keser, sayfaya yayınlar.
-5. İşlenen video kimliğini `state.json` dosyasına yazar. Aynı video ikinci kez işlenmez.
+4. Yeni video varsa yalnız **kaydeder**: başlık ve link iş özetinde görünür,
+   video `state.json` dosyasına işlendi olarak yazılır.
+5. Klip üretmez ve indirme denemez. **İndirme kapalı, doğrudan link gerekli**
+   notu düşer. Bu yüzden iş hiçbir zaman kırmızıya düşmez.
 
 Açmak için iki adım (telefondan):
 
@@ -267,9 +275,10 @@ Açmak için iki adım (telefondan):
 Kanal kimliğini bulmak: kanal sayfasında **Paylaş → Kanalı kopyala** ya da
 kanal adresindeki `channel/UC...` bölümü. `@ad` biçimi çalışmaz.
 
-Not: GitHub sunucuları YouTube'dan video indirmeyi bazen engeller
-("Sign in to confirm you're not a bot"). Engel olursa iş akışı hata verir ve
-`state.json` değişmez. Video bir sonraki saatte tekrar denenir.
+Klip kesmek için videoyu doğrudan dosya linki olarak bulman gerekir (mp4/webm).
+O linki **Klip kes** sekmesine yapıştır.
+
+Not: Kanal izleme indirme yapmaz. Bu yüzden her saat hata yağmuru olmaz.
 
 ## YouTube'a yükleme (varsayılan kapalı)
 
@@ -349,6 +358,8 @@ fontu bulması için otomatik yazılır.
 - **Videoda altyazı görünmüyor** – `assets/fonts/ArchivoBlack-Regular.ttf`
   dosyasının var olduğundan emin olun.
 - **Süre 30 saniyenin altında** – `topics.json` kaydına bir cümle ekleyin.
+- **"YouTube linki desteklenmiyor"** – YouTube sayfası yerine doğrudan video
+  dosyası linki kullan. Örnek: `https://media.w3.org/2010/05/sintel/trailer.mp4`
 
 ## Lisans notu
 
