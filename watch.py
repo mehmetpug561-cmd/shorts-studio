@@ -2,12 +2,14 @@
 """Kanal izleme.
 
 YouTube kanal RSS'ini okur ve son işlenen videodan yeni bir video var mı bakar.
+Bu sürüm indirme yapmaz: yeni video yalnız kaydedilir.
 
     python3 watch.py check     # yeni video var mı (JSON yazar, GitHub çıktısı da yazar)
     python3 watch.py mark --video-id ID --title "Başlık"   # videoyu işlendi sayar
 
 Ayarlar config.json içinde: watch.enabled, watch.channel_id.
 Ortam değişkenleri ayarı geçersiz kılar: WATCH_ENABLED=1/0, WATCH_CHANNEL_ID.
+Boş ortam değişkeni ayarı geçersiz kılmaz.
 """
 from __future__ import annotations
 
@@ -52,8 +54,9 @@ def settings() -> tuple[bool, str]:
     watch = config.get("watch", {}) if isinstance(config, dict) else {}
     enabled = bool(watch.get("enabled", False))
     channel = str(watch.get("channel_id", "") or "").strip()
-    if "WATCH_ENABLED" in os.environ:
-        enabled = os.environ["WATCH_ENABLED"].strip() in ("1", "true", "on", "yes")
+    override = os.environ.get("WATCH_ENABLED", "").strip()
+    if override:
+        enabled = override in ("1", "true", "on", "yes")
     if os.environ.get("WATCH_CHANNEL_ID", "").strip():
         channel = os.environ["WATCH_CHANNEL_ID"].strip()
     return enabled, channel
@@ -121,6 +124,7 @@ def check() -> int:
 
     newest = fresh[0]
     print(f"Yeni video: {newest['title']} ({newest['video_id']})")
+    print("İndirme kapalı, doğrudan link gerekli.")
     write_outputs(
         {
             "new": "true",
