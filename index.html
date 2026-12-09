@@ -82,7 +82,12 @@
     <div class="card"><div class="body">
       <h2>Klip kes</h2>
       <label for="clip-url">Video linki</label>
-      <input id="clip-url" type="text" placeholder="https://..." inputmode="url">
+      <input id="clip-url" type="text" placeholder="https://ornek.com/video.mp4" inputmode="url">
+      <p class="hint">YouTube linki değil, doğrudan video dosyası linki yapıştır.</p>
+      <p class="hint">Çalışan örnek: https://media.w3.org/2010/05/sintel/trailer.mp4</p>
+      <div class="chips">
+        <button class="chip" id="clip-example" type="button">Örnek linki yaz</button>
+      </div>
       <label>Klip sayısı</label>
       <div class="chips" id="clip-count">
         <button class="chip" data-value="1">1</button>
@@ -115,22 +120,22 @@
     <p class="hint">Yalnızca son klip çalışması yayında kalır.</p>
     
       <article class="card">
-        <video src="klipler/2026-12-09-trailermp4/clip_01.mp4" controls playsinline preload="metadata"></video>
+        <video src="klipler/2026-12-09-trailer/clip_01.mp4" controls playsinline preload="metadata"></video>
         <div class="body">
           <h3>Klip 01</h3>
-          <p class="meta">10.0 sn · 4.22 MB · 9 Aralık 2026</p>
+          <p class="meta">10.0 sn · 4.21 MB · 9 Aralık 2026</p>
           <div class="links">
-            <a class="button" href="klipler/2026-12-09-trailermp4/clip_01.mp4" download>Klibi indir</a>
+            <a class="button" href="klipler/2026-12-09-trailer/clip_01.mp4" download>Klibi indir</a>
           </div>
         </div>
       </article>
       <article class="card">
-        <video src="klipler/2026-12-09-trailermp4/clip_02.mp4" controls playsinline preload="metadata"></video>
+        <video src="klipler/2026-12-09-trailer/clip_02.mp4" controls playsinline preload="metadata"></video>
         <div class="body">
           <h3>Klip 02</h3>
           <p class="meta">10.0 sn · 2.83 MB · 9 Aralık 2026</p>
           <div class="links">
-            <a class="button" href="klipler/2026-12-09-trailermp4/clip_02.mp4" download>Klibi indir</a>
+            <a class="button" href="klipler/2026-12-09-trailer/clip_02.mp4" download>Klibi indir</a>
           </div>
         </div>
       </article>
@@ -139,8 +144,8 @@
   <section class="panel" id="watch" hidden>
     <div class="card"><div class="body">
       <h2>Kanal izle</h2>
-      <p class="hint">Kanalın yeni videosu varsa otomatik 3 klip kesilir. Saatte bir kontrol edilir.</p>
-      <p class="meta">Kanal izleme kapalı.</p>
+      <p class="hint">Kanal saatte bir kontrol edilir. Yeni video bulunursa yalnız kaydedilir; indirme kapalıdır. Klip için doğrudan video linki gerekir.</p>
+      <p class="meta">Kanal izleme açık. Yeni video yalnız kaydedilir, indirme kapalı. Kanal: UCJJMvEnTWsITUvH_K1fycIQ.</p>
       <div class="links">
         <button class="button" id="watch-start">Şimdi kontrol et</button>
       </div>
@@ -167,7 +172,7 @@
 
   <footer>GitHub Pages üzerinde yayınlanır. Videolar her gün otomatik üretilir.</footer>
 </div>
-<script>window.PANEL = {"worker": "", "watch": {"enabled": false, "channel_id": ""}, "videos": ["videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4"], "clips": ["klipler/2026-12-09-trailermp4/clip_01.mp4", "klipler/2026-12-09-trailermp4/clip_02.mp4"]};</script>
+<script>window.PANEL = {"worker": "", "watch": {"enabled": true, "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"}, "videos": ["videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4"], "clips": ["klipler/2026-12-09-trailer/clip_01.mp4", "klipler/2026-12-09-trailer/clip_02.mp4"]};</script>
 <script>
 const P = window.PANEL || { worker: "", videos: [], clips: [] };
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -216,6 +221,20 @@ $$('#clip-length .chip').forEach((chip) => chip.addEventListener('click', () => 
   clipState.max = Number($('#max').value || 0);
 }));
 applyPreset('10-60');
+
+const EXAMPLE_URL = 'https://media.w3.org/2010/05/sintel/trailer.mp4';
+const YT_MSG = 'YouTube linki desteklenmiyor. Doğrudan video dosyası linki kullan. Örnek: ' + EXAMPLE_URL;
+const YT_HOSTS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com'];
+function isYoutubeLink(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return YT_HOSTS.some((name) => host === name || host.endsWith('.' + name));
+  } catch (e) { return false; }
+}
+$('#clip-example').addEventListener('click', () => {
+  $('#clip-url').value = EXAMPLE_URL;
+  note($('#clip-note'), 'Örnek link yazıldı. Tamam düğmesine bas.', 'ok');
+});
 
 async function call(path, body) {
   const res = await fetch(P.worker.replace(/\/$/, '') + path, {
@@ -277,9 +296,10 @@ function showClips(run) {
 
 $('#clip-start').addEventListener('click', async () => {
   const box = $('#clip-note');
-  if (serverMissing(box)) return;
   const url = $('#clip-url').value.trim();
   if (!/^https?:\/\/\S+$/i.test(url)) { note(box, 'Video linki geçersiz. http ile başlayan bir link yazın.', 'warn'); return; }
+  if (isYoutubeLink(url)) { note(box, YT_MSG, 'warn'); return; }
+  if (serverMissing(box)) return;
   const min = Number(clipState.min);
   const max = Number(clipState.max);
   if (!(min >= 0 && max > min && max <= 600)) { note(box, 'Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı.', 'warn'); return; }
