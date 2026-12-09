@@ -1,0 +1,9 @@
+name = "shorts-studio-panel"
+main = "index.js"
+compatibility_date = "2024-11-01"
+
+# Değişkenler: `wrangler secret put GITHUB_TOKEN` ile jetonu gizli olarak yazın.
+[vars]
+GITHUB_OWNER = "mehmetpug561-cmd"
+GITHUB_REPO = "shorts-studio"
+PAGES_URL = "https://mehmetpug561-cmd.github.io/shorts-studio"
