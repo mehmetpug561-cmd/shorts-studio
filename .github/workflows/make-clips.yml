@@ -29,6 +29,18 @@ on:
         required: true
         default: "60"
         type: string
+      face:
+        description: "Yüz kamerası bölgesi"
+        required: true
+        default: "kapali"
+        type: choice
+        options: ["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"]
+      face_size:
+        description: "Yüz kamerası boyutu"
+        required: true
+        default: "0.4"
+        type: choice
+        options: ["0.35", "0.4", "0.5"]
 
 permissions:
   contents: write
@@ -63,7 +75,9 @@ jobs:
             --url "${{ inputs.url }}" \
             --count "${{ inputs.count }}" \
             --min "${{ inputs.start }}" \
-            --max "${{ inputs.end }}"
+            --max "${{ inputs.end }}" \
+            --face "${{ inputs.face }}" \
+            --face-size "${{ inputs.face_size }}"
 
       - name: Publish to GitHub Pages
         env:

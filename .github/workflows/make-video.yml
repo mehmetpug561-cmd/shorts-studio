@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 concurrency:
   group: publish
@@ -55,6 +56,8 @@ jobs:
           fi
 
       - name: Produce video
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python make_video.py --topic "${{ steps.topic.outputs.name }}"
 
       - name: Mark topic as used
