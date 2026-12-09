@@ -8,7 +8,7 @@ Her gün 09:00'da (İstanbul) otomatik bir video üretilir ve yayınlanır.
 
 **Kalıcı sayfa:** https://mehmetpug561-cmd.github.io/shorts-studio/
 
-Bu sürüm YouTube'a yükleme yapmaz. Yayın GitHub Pages üzerindedir ve ücretsizdir.
+Bu sürüm YouTube'a yükleme yapmaz (yükleme kodu hazır ama kapalı). Yayın GitHub Pages üzerindedir ve ücretsizdir.
 
 ## Neler gerekir
 
@@ -166,7 +166,7 @@ python3 make_clips.py --url "https://..." --count 2 --min 10 --max 60
 
 `.github/workflows/make-clips.yml` aynı işi telefondan yapar:
 
-1. `https://github.com/mehmetpug561-cmd/shorts-studio/actions/workflows/make-clips.yml`
+1. `https://github.com/<kullanıcı>/shorts-studio/actions/workflows/make-clips.yml`
 2. **Run workflow** düğmesine bas.
 3. Video linkini yapıştır, klip sayısını ve süre aralığını seç.
 4. İş bitince **klipler** artifact'ını indir. İçinde `clip_01.mp4`... ve
@@ -205,7 +205,7 @@ senaryo bağlantısı vardır. Koyu tema dikey ekran için tasarlandı.
    adresini açın.
 2. **Run workflow** düğmesine basın. Konu alanını boş bırakırsanız sıradaki konu
    seçilir; konu yazarsanız konu sırası değişmez.
-3. İş bitince sayfayı açın. Video en üstte olur.
+3. Haber e-postası gelince sayfayı açın. Video en üstte olur.
 
 İndirme için beklemek istemezseniz, iş bitince **shorts-video** artifact'ını da
 indirebilirsiniz (14 gün saklanır).
@@ -224,6 +224,64 @@ python3 publish.py --site site --kind clip  --source output/<slug>
 ```
 
 `site/` klasörünü `gh-pages` dalına gönderirseniz sayfa güncellenir.
+
+## Panel (tek sayfa)
+
+Kalıcı sayfada dört sekme var: **Video üret**, **Klip kes**, **Kanal izle**,
+**Videolar**. Telefondan açılır.
+
+Düğmelerin çalışması için küçük bir sunucu gerekir: Cloudflare Worker
+(ücretsiz). Kurulum adımları `worker/README.md` içinde. Sunucu adresi
+`config.json` içindeki `api.worker_url` alanında durur.
+
+Sunucu yoksa panel çökmez. "Sunucu bağlı değil" yazar. Yayınlanan videolar ve
+klipler yine görünür ve oynatılır.
+
+Sunucu varken panel ne yapar:
+
+- **Klip kes:** video linki, klip sayısı (1/2/4/6/10/25), süre aralığı seçilir;
+  **Tamam** düğmesi iş akışını başlatır.
+- **Video üret:** konu yazılır, **Tamam** düğmesi günlük video işini başlatır.
+- **Kanal izle:** **Şimdi kontrol et** düğmesi kanalı hemen kontrol eder.
+
+Jeton sadece Worker içinde durur. Sayfaya yazılmaz.
+
+## Kanal izleme (saatte bir)
+
+İş akışı `.github/workflows/watch-channel.yml` saatte bir çalışır.
+
+1. Kanalın RSS beslemesini okur (`youtube.com/feeds/videos.xml`).
+2. Son işlenen video kimliğini `state.json` ile karşılaştırır.
+3. Yeni video yoksa hiçbir şey yapmaz ve çıkar.
+4. Yeni video varsa videoyu indirir, 3 klip keser, sayfaya yayınlar.
+5. İşlenen video kimliğini `state.json` dosyasına yazar. Aynı video ikinci kez işlenmez.
+
+Açmak için iki adım (telefondan):
+
+1. GitHub'da `config.json` dosyasını aç, kalem düğmesine bas.
+   `"channel_id": ""` satırına kanal kimliğini yaz. Örnek:
+   `"channel_id": "UCLA_DiR1FfKNvjuUpBHmylQ"`. Aynı dosyada
+   `"enabled": true` yap. Commit et.
+2. İstersen hemen dene: Actions → **Kanal izle** → **Run workflow** → Run workflow.
+
+Kanal kimliğini bulmak: kanal sayfasında **Paylaş → Kanalı kopyala** ya da
+kanal adresindeki `channel/UC...` bölümü. `@ad` biçimi çalışmaz.
+
+Not: GitHub sunucuları YouTube'dan video indirmeyi bazen engeller
+("Sign in to confirm you're not a bot"). Engel olursa iş akışı hata verir ve
+`state.json` değişmez. Video bir sonraki saatte tekrar denenir.
+
+## YouTube'a yükleme (varsayılan kapalı)
+
+Yükleme adımı `youtube_upload.py` içinde hazır ama kapalıdır. Kimlik dosyaları
+yoksa adım hiçbir şey yapmaz ve "YouTube bağlı değil" yazar.
+
+- `youtube/client_secret.json` (Google Cloud OAuth istemcisi)
+- `youtube/token.json` (izin verilmiş kullanıcı jetonu)
+
+İki dosya da `youtube/` klasöründe ve `.gitignore` içinde. Kimlik yoksa hiçbir
+video yüklenmez. Yükleme başlık, açıklama, etiket ve `#Shorts` ekler;
+gizlilik `public` olur.
 
 ## Çıktılar
 
