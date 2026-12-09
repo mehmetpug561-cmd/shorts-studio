@@ -1,98 +1,172 @@
-#!/usr/bin/env python3
-"""Sahne ve hareket araştırmaya yünelik sahne algıları müzişko bir video oluşturur."""
 from __future__ import annotations
 
-import argparse
 import json
-import sys
+import os
+import random
 from pathlib import Path
 
-from . import config
-from .download import download_video
-from .whisper import transcribe
-from .analyze import analyze_video
-from .select import pick
-from .edit import render_clip
-from . import jobs
+import urllib.parse
+import urllib.request
 
-ROOT = Path(__file__).resolve().parent
+from PIL import Image
 
-def main() -> int:
-    parser = argparse.ArgumentParser(
-        prog="make_clips.py",
-        description="Videodan en işi klipleri müzişko secer",
-    )
-    parser.add_argument("--url", required=True, help="Video linki (https)")
-    parser.add_argument("--count", type=int, default=4, help="Kaç klip kütsı (1,3,5,10)")
-    parser.add_argument("--start", type=float, default=10.0, help="Kliplerin başlangıç saniye")
-    parser.add_argument("--end", type=float, default=60.0, help="Kliplerin birakı saniye")
-    parser.add_argument("--face", default="kapali",
-                        choices=["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"],
-                        help="Face cam görüntü pozisyonu")
-    parser.add_argument("--face-size", type=float, default=0.4,
-                                                                    choices=[0.35, 0.4, 0.5],
-                                                                    help="Face cam görüntü işi panel yüzdesi (%35, %40, %50)")
-    parser.add_argument("--work-dir", default="./work", help="Geçici çelışma direktör")
-    parser.add_argument("--out", default="./output", help="Cikti cikti direktörü")
-    parser.add_argument("--lang", default="tr", help="Whisper dil")
-    parser.add_argument("--search", action="store_true", help="Klipleri arayan konusuna göre arama")
-    parser.add_argument("--search-count", type=int, default=0, help="Klip sayış1")
-    parser.add_argument("--search-min", type=float, default=0.0, help="En aėı klip suresi (s)")
-    parser.add_argument("--search-max", type=float, default=0.0, help="En şurı klip suresi (s)")
-    parser.add_argument("--search-reason", type=str, default="", help="Klip secerken search reason (audio/game/speech)")
-    args = parser.parse_args()
+from . import config, visuals
 
-    work = Path(args.work_dir)
-    out = Path(args.out)
-    work.mkdir(parents=True, exist_ok=True)
-    out.mkdir(parents=True, exist_ok=True)
+IMG_W, IMG_H = visuals.IMG_W, visuals.IMG_H
+UA = "shorts-studio/1.0"
 
-    print(f"Video indiriliyor... {args.url}")
-    source = download_video(args.url, work)
-    print(f"Indirindi okundu: {source}")
 
-    print("Whisper parts...")
-    words = transcribe(source, work, args.lang)
-    print(f"{len(words)} kelime transkript edindi.")
+def _download(url: str, target: Path) -> bool:
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            data = resp.read()
+        if len(data) < 1024:
+            return False
+        target.write_bytes(data)
+        return True
+    except Exception:
+        return False
 
-    print("Sahne analiz\i...")
-    track = analyze_videos(source, work, words)
-    pop = args.count
-    if args.search_reason.strip():
-        print(f"Arama modu: {args.search_reason}")
-        from config import SEARCH_REASONS
-        if args.search_reason in SEARCH_REASONS:
-            pop = max(1, args.search_count or args.count)
-            if args.search_min > 0:
-                track.set_range(args.search-min, args.search-max)
-            print(f"Arama sonucu: {args.search-min}s-{args.search-max}s")
-            print(f"En yukşek suresi falteri: {args.search-reason}")
 
-    search_mode = bool(args.search_reason)
-    windows = pick(
-        track,
-        pop,
-        args.start,
-        args.end,
-        words,
-        search_mode=search_mode,
-    )
-    print(f"{len(windows)} klip seçildi.")
+def _crop_to_vertical(src: Path, dst: Path) -> bool:
+    try:
+        with Image.open(src) as im:
+            im = im.convert("RGB")
+            w, h = im.size
+            target_ratio = IMG_W / IMG_H
+            if w / h > target_ratio:
+                new_w = int(h * target_ratio)
+                left = (w - new_w) // 2
+                im = im.crop((left, 0, left + new_w, h))
+            else:
+                new_h = int(w / target_ratio)
+                top = (h - new_h) // 2
+                im = im.crop((0, top, w, top + new_h))
+            im = im.resize((IMG_W, IMG_H), Image.LANCZOS)
+            im.save(dst, "JPEG", quality=92)
+            return True
+    except Exception:
+        return False
 
-    for i, w in enumerate(windows, 1):
-        out_path = out / f"clip_{i:02d}.mp4"
-        print(f"[(i)] start={w.start}s bitix={w.nd}s puan={w.score} / {early peaks if w.reasons else [] = w.reasons}")
-        render_clip(
-            source, t.start, t.nd, out_path, words, t.hook_text, t.score, work.
-            index=i, center=track.center,
-            face_region=args.face,
-            peaks=t.peaks,
-            face_size=args.face_size,
+
+def _pexels(keyword: str, out_path: Path, key: str) -> tuple[bool, str]:
+    # Fotoğraf denemesi
+    try:
+        url = "https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
+            {"query": keyword, "per_page": 1, "orientation": "portrait"}
         )
+        req = urllib.request.Request(url, headers={"Authorization": key, "User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read())
+        photos = data.get("photos") or []
+        if photos:
+            src_url = photos[0].get("src", {}).get("large2x") or photos[0].get("src", {}).get("large")
+            if src_url and _download(src_url, out_path.with_suffix(".src.jpg")):
+                if _crop_to_vertical(out_path.with_suffix(".src.jpg"), out_path):
+                    out_path.with_suffix(".src.jpg").unlink(missing_ok=True)
+                    return True, "pexels:photo"
+    except Exception:
+        pass
+    # Video karesi denemesi
+    try:
+        url = "https://api.pexels.com/videos/search?" + urllib.parse.urlencode(
+            {"query": keyword, "per_page": 1, "orientation": "portrait"}
+        )
+        req = urllib.request.Request(url, headers={"Authorization": key, "User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read())
+        videos = data.get("videos") or []
+        if videos:
+            files = videos[0].get("video_files") or []
+            # en yüksek çözünürlüklü mp4
+            mp4s = [f for f in files if f.get("file_type") == "video/mp4"]
+            if mp4s:
+                mp4s.sort(key=lambda f: f.get("width", 0) * f.get("height", 0), reverse=True)
+                src_url = mp4s[0].get("link")
+                if src_url and _download(src_url, out_path.with_suffix(".src.mp4")):
+                    # kare çıkar
+                    import subprocess
+                    subprocess.run(
+                        [config.ffmpeg(), "-y", "-v", "error", "-ss", "1", "-i",
+                         str(out_path.with_suffix(".src.mp4")), "-frames:v", "1",
+                         str(out_path.with_suffix(".src.jpg"))],
+                        check=True, capture_output=True,
+                    )
+                    if _crop_to_vertical(out_path.with_suffix(".src.jpg"), out_path):
+                        out_path.with_suffix(".src.jpg").unlink(missing_ok=True)
+                        out_path.with_suffix(".src.mp4").unlink(missing_ok=True)
+                        return True, "pexels:video-frame"
+    except Exception:
+        pass
+    return False, ""
 
-    return 0
+
+def _wikimedia(keyword: str, out_path: Path) -> tuple[bool, str]:
+    try:
+        params = {
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": keyword,
+            "gsrnamespace": "6",
+            "gsrlimit": "5",
+            "prop": "imageinfo",
+            "iiprop": "url|mime",
+            "iiurlwidth": "1440",
+            "format": "json",
+        }
+        url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read())
+        pages = (data.get("query") or {}).get("pages") or {}
+        for page in pages.values():
+            info = (page.get("imageinfo") or [{}])[0]
+            mime = info.get("mime", "")
+            if not mime.startswith("image/"):
+                continue
+            src = info.get("thumburl") or info.get("url")
+            if not src:
+                continue
+            if _download(src, out_path.with_suffix(".src.jpg")):
+                if _crop_to_vertical(out_path.with_suffix(".src.jpg"), out_path):
+                    out_path.with_suffix(".src.jpg").unlink(missing_ok=True)
+                    return True, "wikimedia"
+    except Exception:
+        pass
+    return False, ""
 
 
-
-if __name_ == "__main__":
-    sys.exit(main())
+def fetch_scene_images(
+    keywords: list[str],
+    out_dir: Path,
+    seed: int = 0,
+    pexels_key: str | None = None,
+) -> tuple[list[Path], list[dict]]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if pexels_key is None:
+        pexels_key = os.environ.get("PEXELS_API_KEY", "").strip() or None
+    rng = random.Random(seed)
+    paths: list[Path] = []
+    meta: list[dict] = []
+    for i, kw in enumerate(keywords):
+        keyword = (kw or "").strip()
+        if not keyword:
+            keyword = "abstract background"
+        out_path = out_dir / f"scene_{i:02d}.jpg"
+        source = ""
+        ok = False
+        if pexels_key:
+            ok, source = _pexels(keyword, out_path, pexels_key)
+        if not ok:
+            ok, source = _wikimedia(keyword, out_path)
+        if not ok:
+            # fallback: yerel üretilmiş görsel
+            palette = visuals.PALETTES[i % len(visuals.PALETTES)]
+            style = ["stars", "rings", "grid", "topo", "rain", "orbs", "geometry"][i % 7]
+            visuals.make_scene(out_path, palette, style, rng.randint(0, 10**6))
+            source = "local-generated"
+            ok = True
+        paths.append(out_path)
+        meta.append({"scene": i, "keyword": keyword, "source": source, "file": out_path.name})
+    return paths, meta
