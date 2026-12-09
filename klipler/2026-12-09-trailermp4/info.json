@@ -4,7 +4,7 @@
   "clip_count": 2,
   "requested_min": 10.0,
   "requested_max": 30.0,
-  "created_at": "2026-12-09T11:14:23",
+  "created_at": "2026-12-09T12:04:26",
   "whisper_note": "Whisper yok: altyazı ve konuşma analizi atlandı.",
   "clips": [
     {
@@ -19,7 +19,7 @@
         "ses enerjisi yüksek"
       ],
       "hook": "İZLE",
-      "size_mb": 4.21,
+      "size_mb": 4.22,
       "url": "/output/trailermp4/clip_01.mp4",
       "download_url": "/download-output/trailermp4/clip_01.mp4"
     },
@@ -40,5 +40,5 @@
       "download_url": "/download-output/trailermp4/clip_02.mp4"
     }
   ],
-  "elapsed_seconds": 11.1
+  "elapsed_seconds": 14.3
 }
