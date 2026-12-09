@@ -13,3 +13,7 @@ assets/fonts.conf
 *.mp4
 *.mp3
 *.wav
+
+# YouTube kimlikleri (yerelde kalır)
+youtube/client_secret.json
+youtube/token.json
