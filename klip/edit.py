@@ -1,7 +1,6 @@
 """Dikey klip üretimi: bölünmüş ekran, zoom, kanca yazısı, altyazı, ses normalize."""
 from __future__ import annotations
 
-import math
 from pathlib import Path
 
 from PIL import ImageFont
@@ -139,4 +138,119 @@ def _content_rect(source: Path) -> tuple[int, int, int, int, int, int]:
         ry = max(0, min(ry, src_h - rh))
     else:
         rw, rh, rx, ry = src_w, src_h, 0, 0
-    ret
+    return src_w, src_h, rw, rh, rx, ry
+
+
+def _gameplay_crop(rw: int, rh: int, centre: float) -> tuple[int, int, int, int]:
+    """9:16 kırpma (content rect içinde), merkez hareketine göre."""
+    target = 9 / 16
+    if rw / rh > target:
+        crop_h = rh
+        crop_w = int(rh * target) // 2 * 2
+        crop_x = int(min(max(centre * rw - crop_w / 2, 0), rw - crop_w))
+        crop_y = 0
+    else:
+        crop_w = rw
+        crop_h = int(rw / target) // 2 * 2
+        crop_x = 0
+        crop_y = int((rh - crop_h) / 2)
+    return crop_w, crop_h, crop_x, crop_y
+
+
+def _face_crop(rw: int, rh: int, position: str, panel_h: int) -> tuple[int, int, int, int]:
+    """Yüz kamerası bölgesi (content rect içinde): (w, h, x, y)."""
+    aspect = config.WIDTH / max(1, panel_h)
+    fh = max(64, rh // 3)
+    fw = min(int(fh * aspect), rw)
+    fh = min(fh, rh)
+    if position == "sol-alt":
+        fx, fy = 0, rh - fh
+    elif position == "sag-ust":
+        fx, fy = rw - fw, 0
+    elif position == "sag-alt":
+        fx, fy = rw - fw, rh - fh
+    else:
+        fx, fy = 0, 0
+    fx = max(0, min(fx, rw - fw))
+    fy = max(0, min(fy, rh - fh))
+    return fw, fh, fx, fy
+
+
+def render_clip(
+    source: Path,
+    start: float,
+    end: float,
+    out: Path,
+    words: list[Word],
+    hook: str,
+    centre: float,
+    work_dir: Path,
+    index: int,
+    content_rect: tuple[int, int, int, int] | None = None,
+    face_region: str | None = None,
+    peaks: list[float] | None = None,
+    face_size: float = 0.4,
+) -> None:
+    """Bir klibi dikey (1080x1920) üretir. İsteğe bağlı üstte yüz kamerası paneli."""
+    peaks = peaks or []
+    duration = max(0.5, end - start)
+    ass_file = work_dir / f"clip_{index:02d}.ass"
+    build_ass(ass_file, start, end, words, hook)
+
+    src_w, src_h, rw, rh, rx, ry = _content_rect(source)
+    if content_rect:
+        crw, crh, crx, cry = content_rect
+        rw = min(int(crw), src_w)
+        rh = min(int(crh), src_h)
+        rx = max(0, min(int(crx), src_w - rw))
+        ry = max(0, min(int(cry), src_h - rh))
+
+    cw, ch, cx, cy = _gameplay_crop(rw, rh, centre)
+    zoom = 1.06
+    zw = int(config.WIDTH * zoom) // 2 * 2
+    zh = int(config.HEIGHT * zoom) // 2 * 2
+
+    graph = (
+        f"[0:v]crop={rw}:{rh}:{rx}:{ry},"
+        f"crop={cw}:{ch}:{cx}:{cy},"
+        f"scale={zw}:{zh}:flags=lanczos,setsar=1,"
+        f"crop={config.WIDTH}:{config.HEIGHT}:"
+        "x=(in_w-out_w)/2+sin(t*0.35)*10:y=(in_h-out_h)/2+cos(t*0.28)*12,"
+        "unsharp=5:5:0.5:5:5:0.0[bg]"
+    )
+
+    if face_region in FACE_POSITIONS:
+        panel = int(config.HEIGHT * float(face_size)) // 2 * 2
+        panel = max(240, min(panel, config.HEIGHT // 2))
+        fw, fh, fx, fy = _face_crop(rw, rh, face_region, panel)
+        graph += (
+            f";[0:v]crop={fw}:{fh}:{fx + rx}:{fy + ry},setsar=1,"
+            f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
+            f"crop={config.WIDTH}:{panel},unsharp=5:5:1.0:5:5:0.0[face]"
+        )
+        graph += ";[bg][face]overlay=0:0:shortest=0[stacked]"
+        base = "[stacked]"
+    else:
+        base = "[bg]"
+
+    graph += f";{base}ass=filename={ass_file}:fontsdir={config.FONTS},format=yuv420p[vout]"
+
+    fade_out = max(0.0, duration - 0.4)
+    af = (
+        f"loudnorm=I=-16:TP=-1.5:LRA=11,"
+        f"afade=t=in:st=0:d=0.15,afade=t=out:st={fade_out:.2f}:d=0.35"
+    )
+    config.run(
+        [
+            config.ffmpeg(), "-y", "-v", "error",
+            "-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", str(source),
+            "-filter_complex", graph, "-map", "[vout]", "-map", "0:a?",
+            "-af", af,
+            "-r", str(config.FPS),
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+            "-pix_fmt", "yuv420p", "-profile:v", "high",
+            "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+            "-movflags", "+faststart",
+            str(out),
+        ]
+    )
