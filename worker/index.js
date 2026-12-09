@@ -9,6 +9,7 @@
 //   PANEL_KEY    = (isteğe bağlı) panelden gelen basit anahtar
 
 const API = "https://api.github.com";
+const EXAMPLE_URL = "https://media.w3.org/2010/05/sintel/trailer.mp4";
 
 function cors(origin) {
   return {
@@ -75,7 +76,23 @@ async function start(env, body, request) {
   } else {
     const url = String(body.url || "").trim();
     if (!/^https?:\/\/\S+$/i.test(url)) {
-      return json({ error: "Video linki geçersiz. http ile başlayan bir link yazın." }, 400, env, request);
+      return json({ error: "Video linki geçersiz. http ile başlayan bir link yazın. Örnek: " + EXAMPLE_URL }, 400, env, request);
+    }
+    let host = "";
+    try {
+      host = new URL(url).hostname.toLowerCase();
+    } catch (_) {
+      host = "";
+    }
+    const isYoutube = ["youtube.com", "youtu.be", "youtube-nocookie.com"]
+      .some((name) => host === name || host.endsWith("." + name));
+    if (isYoutube) {
+      return json(
+        { error: "YouTube linki desteklenmiyor. Doğrudan video dosyası linki kullan. Örnek: " + EXAMPLE_URL },
+        400,
+        env,
+        request,
+      );
     }
     const count = COUNT_CHOICES.includes(num(body.count, 4)) ? num(body.count, 4) : 4;
     let startS = num(body.start, 10);
