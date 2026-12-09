@@ -1,266 +1,1 @@
-"""Dikey klip √ºretimi: b√∂l√ºnm√º≈ü ekran, zoom, kanca yazƒ±sƒ±, altyazƒ±, ses normalize."""
-from __future__ import annotations
-
-import math
-from pathlib import Path
-
-from PIL import ImageFont
-
-from . import config
-from .whisper import Word
-
-ACCENT = "&H004AD5FF&"
-MAX_CAPTION_WORDS = 3
-MAX_LINE_WIDTH = 940
-FACE_POSITIONS = ("sol-ust", "sol-alt", "sag-ust", "sag-alt")
-
-
-def _font(size: int) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(config.FONT_FILE), size)
-
-
-def turkish_upper(text: str) -> str:
-    return text.replace("i", "ƒ∞").replace("ƒ±", "I").upper()
-
-
-def _ts(seconds: float) -> str:
-    seconds = max(0.0, seconds)
-    minutes, secs = divmod(seconds, 60)
-    hours, rest = divmod(minutes, 60)
-    return f"{int(hours)}:{int(rest):02d}:{secs:05.2f}"
-
-
-def _escape(text: str) -> str:
-    return text.replace("\\", "").replace("{", "(").replace("}", ")")
-
-
-def caption_groups(words: list[Word], start: float, end: float) -> list[list[Word]]:
-    clip_words = [w for w in words if w.start >= start - 0.2 and w.end <= end + 0.2]
-    groups: list[list[Word]] = []
-    current: list[Word] = []
-    for word in clip_words:
-        current.append(word)
-        ends_sentence = word.text.rstrip("\"'‚Äù‚Äô)").endswith((".", "!", "?", ":"))
-        if ends_sentence or len(current) >= MAX_CAPTION_WORDS:
-            groups.append(current)
-            current = []
-    if current:
-        groups.append(current)
-    return groups
-
-
-def _wrap(text: str, size: int) -> tuple[int, str]:
-    words = text.split()
-    width = _font(size).getlength(text)
-    if width <= MAX_LINE_WIDTH or len(words) < 2:
-        fitted = size if width <= MAX_LINE_WIDTH else max(
-            int(size * MAX_LINE_WIDTH / max(width, 1)), 50
-        )
-        return fitted, _escape(text)
-    mid = (len(words) + 1) // 2
-    first, second = " ".join(words[:mid]), " ".join(words[mid:])
-    widest = max(_font(size).getlength(first), _font(size).getlength(second))
-    fitted = size if widest <= MAX_LINE_WIDTH else max(
-        int(size * MAX_LINE_WIDTH / widest), 50
-    )
-    return fitted, f"{_escape(first)}\\N{_escape(second)}"
-
-
-def build_ass(
-    path: Path,
-    start: float,
-    end: float,
-    words: list[Word],
-    hook: str,
-) -> None:
-    duration = max(0.5, end - start)
-    hook_end = min(duration, 3.6)
-    hook_size, hook_body = _wrap(turkish_upper(hook), 96)
-    header = f"""[Script Info]
-ScriptType: v4.00+
-PlayResX: {config.WIDTH}
-PlayResY: {config.HEIGHT}
-WrapStyle: 2
-ScaledBorderAndShadow: yes
-YCbCr Matrix: TV.709
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Hook,Archivo Black,96,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,8,0,8,60,60,300,1
-Style: Sub,Archivo Black,86,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,50,50,430,1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-"""
-    events = [
-        f"Dialogue: 0,{_ts(0)},{_ts(hook_end)},Hook,,0,0,0,,{{\\fs{hook_size}}}"
-        f"{{\\1c{ACCENT}}}{hook_body}{{\\1c&H00FFFFFF&}}\n"
-    ]
-    for group in caption_groups(words, start, end):
-        begin = max(0.0, group[0].start - start)
-        finish = min(duration, group[-1].end - start + 0.25)
-        if finish <= begin:
-            continue
-        text = " ".join(_escape(w.text) for w in group)
-        size, body = _wrap(text, 86)
-        events.append(
-            f"Dialogue: 0,{_ts(begin)},{_ts(finish)},Sub,,0,0,0,,{{\\fs{size}}}{body}\n"
-        )
-    path.write_text(header + "".join(events), encoding="utf-8")
-
-
-def _content_rect(source: Path) -> tuple[int, int, int, int, int, int]:
-    """Siyah bantlarƒ± bul; d√∂ner (src_w, src_h, rect_w, rect_h, rect_x, rect_y)."""
-    import subprocess
-
-    info = config.probe(source)
-    video = next(s for s in info["streams"] if s["codec_type"] == "video")
-    src_w, src_h = int(video["width"]), int(video["height"])
-    process = subprocess.run(
-        [config.ffmpeg(), "-hide_banner", "-ss", "2", "-t", "20", "-i", str(source),
-         "-vf", "cropdetect=24:16:0", "-f", "null", "-"],
-        capture_output=True, text=True,
-    )
-    best = None
-    for line in process.stderr.splitlines():
-        if "crop=" in line:
-            try:
-                spec = line.split("crop=")[-1].split()[0]
-                w, h, x, y = (int(v) for v in spec.split(":"))
-                if w > 0 and h > 0:
-                    best = (w, h, x, y)
-            except ValueError:
-                continue
-    if best:
-        rw, rh, rx, ry = best
-        rw = min(rw, src_w)
-        rh = min(rh, src_h)
-        rx = max(0, min(rx, src_w - rw))
-        ry = max(0, min(ry, src_h - rh))
-    else:
-        rw, rh, rx, ry = src_w, src_h, 0, 0
-    return src_w, src_h, rw, rh, rx, ry
-
-
-def _gameplay_crop(rw: int, rh: int, centre: float) -> tuple[int, int, int, int]:
-    """Merkez hareketine g√∂re dikey 9:16 kƒ±rpma (content rect i√ßinde)."""
-    target = 9 / 16
-    if rw / rh > target:
-        crop_h = rh
-        crop_w = int(rh * target) // 2 * 2
-        crop_x = int(min(max(centre * rw - crop_w / 2, 0), rw - crop_w))
-        crop_y = 0
-    else:
-        crop_w = rw
-        crop_h = int(rw / target) // 2 * 2
-        crop_x = 0
-        crop_y = int((rh - crop_h) / 2)
-    return crop_w, crop_h, crop_x, crop_y
-
-
-def _face_crop(
-    rw: int, rh: int, position: str, face_panel_h: int
-) -> tuple[int, int, int, int]:
-    """Y√ºz kamerasƒ± b√∂lgesi (content rect i√ßinde): (w, h, x, y).
-
-    En-boy oranƒ± hedef pane oranƒ± korunur; gerdirme yapƒ±lmaz.
-    """
-    panel_aspect = config.WIDTH / max(1, face_panel_h)
-    fh = max(64, rh // 3)
-    fw = int(fh * panel_aspect)
-    fw = min(fw, rw)
-    fh = min(fh, rh)
-    if fw <= 0 or fh <= 0:
-        return rw, rh, 0, 0
-    if position == "sol-ust":
-        fx, fy = 0, 0
-    elif position == "sol-alt":
-        fx, fy = 0, rh - fh
-    elif position == "sag-ust":
-        fx, fy = rw - fw, 0
-    elif position == "sag-alt":
-        fx, fy = rw - fw, rh - fh
-    else:
-        fx, fy = 0, 0
-    fx = max(0, min(fx, rw - fw))
-    fy = max(0, min(fy, rh - fh))
-    return fw, fh, fx, fy
-
-
-def render_clip(
-    source: Path,
-    start: float,
-    end: float,
-    out: Path,
-    words: list[Word],
-    hook: str,
-    centre: float,
-    work_dir: Path,
-    index: int,
-    content_rect: tuple[int, int, int, int] | None = None,
-    face_region: str | None = None,
-    peaks: list[float] | None = None,
-    face_size: float = 0.4,
-) -> None:
-    peaks = peaks or []
-    duration = max(0.5, end - start)
-    ass_file = work_dir / f"clip_{index:02d}.ass"
-    build_ass(ass_file, start, end, words, hook)
-
-    src_w, src_h, rw, rh, rx, ry = _content_rect(source)
-    # content_rect parametresi varsa onu kullan
-    if content_rect:
-        crw, crh, crx, cry = content_rect
-        rw, rh, rx, ry = min(crw, src_w), min(crh, src_h), max(0, min(crx, src_w - crw)), max(0, min(cry, src_h - crh))
-
-  gl, gh, gx, gy = _gameplay_crop(rw, rkããàÇÇÇàòXŸW‹ôY⁄[€àH
-òXŸW‹ôY⁄[€à‹ààäKú›ö\
-
-Kõ›Ÿ\ä
-Bà\ŸWŸòXŸHHòXŸW‹ôY⁄[€à[àêP—W‘‘“US”î¬Çà»pÔà[ô[Hõﬁ]]H
-Z‹ò[àpÔ‹ŸZ€q'⁄[ö[àpÔô\⁄JBàòXŸW‹⁄^ôHHZ[äçKX^
-åÕKõÿ]
-òXŸW‹⁄^ôH‹àç
-JJBàòXŸW⁄H[ù
-€€ôöYÀíRQ“
-àòXŸW‹⁄^ôJBàÿ[YW⁄H€€ôöYÀíRQ“HòXŸW⁄Çà»Z»pÌõõ0Ô[àò^õH	LMHõ€€H
-]ô[YH[⁄ Bàõ€€WŸ^àHàõZ[äKåMKKå
-ÃåMJä€ã Ÿ\ò][€éãåŸüJûÿ€€ôöYÀëîﬂJJJHÇÇàòYW€›]‹›\ùHX^
-å\ò][€àHåäBàòYW€›]Ÿ\àHZ[äåã\ò][€à»äHYà\ò][€ààç[ŸHåBÇà»ò\ŸH›ôX[H
-LNLå
-H0Ôô][ZBàYà\ŸWŸòXŸNÇàùÀöûûHHŸòXŸWÿ‹õ‹
-ùÀöòXŸW‹ôY⁄[€ãòXŸW⁄
-BàòXŸWÿXú◊ﬁHû
-»ûàòXŸWÿXú◊ﬁHHûH
-»ûBàÿ[YWÿXú◊ﬁHû
-»ﬁàÿ[YWÿXú◊ﬁHHûH
-»ﬁBÇà»pÔéà€›ô\àô^XH[àò^õH	LML∞ÔpÔYH
-»⁄^XZ€›K[òﬁõ‹ÀYöYàŸ\⁄⁄[õqg›\õYBàòXŸWÿ€›ô\àHX^
-€€ôöYÀï“Q»X^
-Kù KòXŸW⁄»X^
-Kö
-JBàYàòXŸWÿ€›ô\àHKçNÇàòXŸWŸö[\àH
-ààñÃùóX‹õ‹^ŸùﬂNûŸöNûŸòXŸWÿXú◊ﬁNûŸòXŸWÿXú◊ﬁ_KÇààúÿÿ[O^ÿ€€ôöYÀï“QNûŸòXŸW⁄Nôõ‹òŸW€‹öY⁄[ò[ÿ\‹X›‹ò][œZ[ò‹ôX\ŸNôõY‹œ[[òﬁõ‹ÀÇààò‹õ‹^ÿ€€ôöYÀï“QNûŸòXŸW⁄K[ú⁄\úMNçNåçéçNçNåŸòXŸWN»Çà
-Bà[ŸNÇàòXŸWŸö[\àH
-ààñÃùóX‹õ‹^ŸùﬂNûŸöNûŸòXŸWÿXú◊ﬁNûŸòXŸWÿXú◊ﬁ_KÇààúÿÿ[O]ù[ò Z
-åKçKÃäJåéùù[ò Z
-åKçKÃäJåéôõY‹œ[[òﬁõ‹ÀÇààù[ú⁄\úMNçNåçéçNçNåÇààúY^ÿ€€ôöYÀï“QNûŸòXŸW⁄Nä›ÀZ] KÃéä⁄ZZ
-KÃéòõX⁄÷ŸòXŸWN»Çà
-Bà»ﬁ][éà€›ô\ã[àò^õH	LMHZ»pÌõõ0Ôõ€€K⁄^XZõÒg€Z»[⁄¬àÿ[YWŸö[\àH
-ààñÃùóX‹õ‹^‹ùﬂNû‹öNû‹ûNû‹û_K‹õ‹^Ÿ›ﬂNûŸ⁄NûŸﬁNûŸﬁ_KÇààúÿÿ[O^ÿ€€ôöYÀï“QNûŸÿ[YW⁄Nôõ‹òŸW€‹öY⁄[ò[ÿ\‹X›‹ò][œZ[ò‹ôX\ŸNôõY‹œ[[òﬁõ‹ÀÇààò‹õ‹^ÿ€€ôöYÀï“QNûŸÿ[YW⁄KÇààûõ€€\[è^èIﬁﬁõ€€WŸ^üIŒûI⁄]ÀÃãJ]Àﬁõ€€KÃäIŒûOI⁄ZÃãJZﬁõ€€KÃäIŒôLNúœ^ÿ€€ôöYÀï“Q^Ÿÿ[YW⁄Nôúœ^ÿ€€ôöYÀëîﬂVŸÿ[YWN»Çà
-Bàö[\óÿ€€\^H
-àòXŸWŸö[\à
-»ÿ[YWŸö[\à
-¬ààñŸòXŸWVŸÿ[YW]ú›X⁄œZ[ú]œLãò]ÿõﬁ^LûO^ŸòXŸW⁄H_Nùœ^ÿ€€ôöYÀï“QNöLéò€€‹èXõX⁄ŒùYö[ÿò\ŸWN»Çà
-Bà[ŸNÇàö[\óÿ€€\^H
-ààñÃùóX‹õ‹^‹ùﬂNû‹öNû‹ûNû‹û_K‹õ‹^Ÿ›ﬂNûŸ⁄NûŸﬁNûŸﬁ_KÇààúÿÿ[O^ÿ€€ôöYÀï“QNûÿ€€ôöYÀíRQ“Nôõ‹òŸW€‹öY⁄[ò[ÿ\‹X›‹ò][œZ[ò‹ôX\ŸNôõY‹œ[[òﬁõ‹ÀÇààò‹õ‹^ÿ€€ôöYÀï“QNûÿ€€ôöYÀíRQ“KÇààûõ€€\[è^èIﬁﬁõ€€WŸ^üIŒûI⁄]ÀÃãJ]Àﬁõ€€KÃäIŒûOI⁄ZÃãJZﬁõ€€KÃäIŒôLNúœ^ÿ€€ôöYÀï“Q^ÿ€€ôöYÀíRQ“Nôúœ^ÿ€€ôöYÀëîﬂVÿò\ŸWN»Çà
-BÇàZ[H
-ààñÿò\ŸWX\‹œYö[[ò[YO^ÿ\‹◊Ÿö[_Nôõ€ùŸ\è^ÿ€€ôöYÀëì”ïﬂV‹›XóN»Çààñ‹›XóYòYO]Z[éú›LôLåãòYO][›]ú›^ŸòYW€›]‹›\ùãåôüNô^ŸòYW€›]Ÿ\éãåôüKõ‹õX]^]]çå€›]HÇà
-Bàö[\óÿ€€\^
-œHZ[ÇàYàH
-ààõ›Yõ‹õOROKLMéïKLKçNìêOLLKÇààòYòYO]Z[éú›LôLåMKYòYO][›]ú›^€X^
-å\ò][€àHåÕJNãåôüNôLåÕHÇà
-Bà€€ôöYÀúù[äà¬à€€ôöYÀôôõ\Y 
-Kã^Hãã]àãô\úõ‹àãàã\‹»ãàû‹›\ùãåŸüHãã]ãàûŸ\ò][€éãåŸüHããZHã›ä€›\òŸJKàãYö[\óÿ€€\^ãö[\óÿ€€\^àã[X\ãñ€›]Hãã[X\ãåòO»ãàã\àã›ä€€ôöYÀëî KàãXŒùàãõXûççãã\ô\Ÿ]ãùô\ûYò\›ããX‹ôàãååHãàã\^Ÿõ]ãû]]çåãã\õŸö[NùàãöY⁄ãàãXŒòHãòXX»ããXéòHãåMå»ããX\àãçãàãXYàãYãàã[[›ôõY‹»ãäŸò\››\ùãà›ä›]
-KàBà
-B
+IiIiRGlrZXkga2xpcCDDvHJldGltaTogYsO2bMO8bm3DvMWfIGVrcmFuLCB6b29tLCBrYW5jYSB5YXrEsXPEsSwgYWx0eWF6xLEsIHNlcyBub3JtYWxpemUuIiIiCmZyb20gX19mdXR1cmVfXyBpbXBvcnQgYW5ub3RhdGlvbnMKCmltcG9ydCBtYXRoCmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKZnJvbSBQSUwgaW1wb3J0IEltYWdlRm9udAoKZnJvbSAuIGltcG9ydCBjb25maWcKZnJvbSAud2hpc3BlciBpbXBvcnQgV29yZAoKQUNDRU5UID0gIiZIMDA0QUQ1RkYmIgpNQVhfQ0FQVElPTl9XT1JEUyA9IDMKTUFYX0xJTkVfV0lEVEggPSA5NDAKRkFDRV9QT1NJVElPTlMgPSAoInNvbC11c3QiLCAic29sLWFsdCIsICJzYWctdXN0IiwgInNhZy1hbHQiKQoKCmRlZiBfZm9udChzaXplOiBpbnQpIC0+IEltYWdlRm9udC5GcmVlVHlwZUZvbnQ6CiAgICByZXR1cm4gSW1hZ2VGb250LnRydWV0eXBlKHN0cihjb25maWcuRk9OVF9GSUxFKSwgc2l6ZSkKCgpkZWYgdHVya2lzaF91cHBlcih0ZXh0OiBzdHIpIC0+IHN0cjoKICAgIHJldHVybiB0ZXh0LnJlcGxhY2UoImkiLCAixLAiKS5yZXBsYWNlKCLEsSIsICJJIikudXBwZXIoKQoKCmRlZiBfdHMoc2Vjb25kczogZmxvYXQpIC0+IHN0cjoKICAgIHNlY29uZHMgPSBtYXgoMC4wLCBzZWNvbmRzKQogICAgbWludXRlcywgc2VjcyA9IGRpdm1vZChzZWNvbmRzLCA2MCkKICAgIGhvdXJzLCByZXN0ID0gZGl2bW9kKG1pbnV0ZXMsIDYwKQogICAgcmV0dXJuIGYie2ludChob3Vycyl9OntpbnQocmVzdCk6MDJkfTp7c2VjczowNS4yZn0iCgoKZGVmIF9lc2NhcGUodGV4dDogc3RyKSAtPiBzdHI6CiAgICByZXR1cm4gdGV4dC5yZXBsYWNlKCJcXCIsICIiKS5yZXBsYWNlKCJ7IiwgIigiKS5yZXBsYWNlKCJ9IiwgIikiKQoKCmRlZiBjYXB0aW9uX2dyb3Vwcyh3b3JkczogbGlzdFtXb3JkXSwgc3RhcnQ6IGZsb2F0LCBlbmQ6IGZsb2F0KSAtPiBsaXN0W2xpc3RbV29yZF1dOgogICAgY2xpcF93b3JkcyA9IFt3IGZvciB3IGluIHdvcmRzIGlmIHcuc3RhcnQgPj0gc3RhcnQgLSAwLjIgYW5kIHcuZW5kIDw9IGVuZCArIDAuMl0KICAgIGdyb3VwczogbGlzdFtsaXN0W1dvcmRdXSA9IFtdCiAgICBjdXJyZW50OiBsaXN0W1dvcmRdID0gW10KICAgIGZvciB3b3JkIGluIGNsaXBfd29yZHM6CiAgICAgICAgY3VycmVudC5hcHBlbmQod29yZCkKICAgICAgICBlbmRzX3NlbnRlbmNlID0gd29yZC50ZXh0LnJzdHJpcCgiXCIn4oCd4oCZKSIpLmVuZHN3aXRoKCgiLiIsICIhIiwgIj8iLCAiOiIpKQogICAgICAgIGlmIGVuZHNfc2VudGVuY2Ugb3IgbGVuKGN1cnJlbnQpID49IE1BWF9DQVBUSU9OX1dPUkRTOgogICAgICAgICAgICBncm91cHMuYXBwZW5kKGN1cnJlbnQpCiAgICAgICAgICAgIGN1cnJlbnQgPSBbXQogICAgaWYgY3VycmVudDoKICAgICAgICBncm91cHMuYXBwZW5kKGN1cnJlbnQpCiAgICByZXR1cm4gZ3JvdXBzCgoKZGVmIF93cmFwKHRleHQ6IHN0ciwgc2l6ZTogaW50KSAtPiB0dXBsZVtpbnQsIHN0cl06CiAgICB3b3JkcyA9IHRleHQuc3BsaXQoKQogICAgd2lkdGggPSBfZm9udChzaXplKS5nZXRsZW5ndGgodGV4dCkKICAgIGlmIHdpZHRoIDw9IE1BWF9MSU5FX1dJRFRIIG9yIGxlbih3b3JkcykgPCAyOgogICAgICAgIGZpdHRlZCA9IHNpemUgaWYgd2lkdGggPD0gTUFYX0xJTkVfV0lEVEggZWxzZSBtYXgoCiAgICAgICAgICAgIGludChzaXplICogTUFYX0xJTkVfV0lEVEggLyBtYXgod2lkdGgsIDEpKSwgNTAKICAgICAgICApCiAgICAgICAgcmV0dXJuIGZpdHRlZCwgX2VzY2FwZSh0ZXh0KQogICAgbWlkID0gKGxlbih3b3JkcykgKyAxKSAvLyAyCiAgICBmaXJzdCwgc2Vjb25kID0gIiAiLmpvaW4od29yZHNbOm1pZF0pLCAiICIuam9pbih3b3Jkc1ttaWQ6XSkKICAgIHdpZGVzdCA9IG1heChfZm9udChzaXplKS5nZXRsZW5ndGgoZmlyc3QpLCBfZm9udChzaXplKS5nZXRsZW5ndGgoc2Vjb25kKSkKICAgIGZpdHRlZCA9IHNpemUgaWYgd2lkZXN0IDw9IE1BWF9MSU5FX1dJRFRIIGVsc2UgbWF4KAogICAgICAgIGludChzaXplICogTUFYX0xJTkVfV0lEVEggLyB3aWRlc3QpLCA1MAogICAgKQogICAgcmV0dXJuIGZpdHRlZCwgZiJ7X2VzY2FwZShmaXJzdCl9XFxOe19lc2NhcGUoc2Vjb25kKX0iCgoKZGVmIGJ1aWxkX2FzcygKICAgIHBhdGg6IFBhdGgsCiAgICBzdGFydDogZmxvYXQsCiAgICBlbmQ6IGZsb2F0LAogICAgd29yZHM6IGxpc3RbV29yZF0sCiAgICBob29rOiBzdHIsCikgLT4gTm9uZToKICAgIGR1cmF0aW9uID0gbWF4KDAuNSwgZW5kIC0gc3RhcnQpCiAgICBob29rX2VuZCA9IG1pbihkdXJhdGlvbiwgMy42KQogICAgaG9va19zaXplLCBob29rX2JvZHkgPSBfd3JhcCh0dXJraXNoX3VwcGVyKGhvb2spLCA5NikKICAgIGhlYWRlciA9IGYiIiJbU2NyaXB0IEluZm9dClNjcmlwdFR5cGU6IHY0LjAwKwpQbGF5UmVzWDoge2NvbmZpZy5XSURUSH0KUGxheVJlc1k6IHtjb25maWcuSEVJR0hUfQpXcmFwU3R5bGU6IDIKU2NhbGVkQm9yZGVyQW5kU2hhZG93OiB5ZXMKWUNiQ3IgTWF0cml4OiBUVi43MDkKCltWNCsgU3R5bGVzXQpGb3JtYXQ6IE5hbWUsIEZvbnRuYW1lLCBGb250c2l6ZSwgUHJpbWFyeUNvbG91ciwgU2Vjb25kYXJ5Q29sb3VyLCBPdXRsaW5lQ29sb3VyLCBCYWNrQ29sb3VyLCBCb2xkLCBJdGFsaWMsIFVuZGVybGluZSwgU3RyaWtlT3V0LCBTY2FsZVgsIFNjYWxlWSwgU3BhY2luZywgQW5nbGUsIEJvcmRlclN0eWxlLCBPdXRsaW5lLCBTaGFkb3csIEFsaWdubWVudCwgTWFyZ2luTCwgTWFyZ2luUiwgTWFyZ2luViwgRW5jb2RpbmcKU3R5bGU6IEhvb2ssQXJjaGl2byBCbGFjayw5NiwmSDAwRkZGRkZGLCZIMDBGRkZGRkYsJkgwMDA2MDgxMiwmSDAwMDAwMDAwLDAsMCwwLDAsMTAwLDEwMCwwLDAsMSw4LDAsOCw2MCw2MCwzMDAsMQpTdHlsZTogU3ViLEFyY2hpdm8gQmxhY2ssODYsJkgwMEZGRkZGRiwmSDAwRkZGRkZGLCZIMDAwNjA4MTIsJkgwMDAwMDAwMCwwLDAsMCwwLDEwMCwxMDAsMCwwLDEsNywwLDIsNTAsNTAsNDMwLDEKCltFdmVudHNdCkZvcm1hdDogTGF5ZXIsIFN0YXJ0LCBFbmQsIFN0eWxlLCBOYW1lLCBNYXJnaW5MLCBNYXJnaW5SLCBNYXJnaW5WLCBFZmZlY3QsIFRleHQKIiIiCiAgICBldmVudHMgPSBbCiAgICAgICAgZiJEaWFsb2d1ZTogMCx7X3RzKDApfSx7X3RzKGhvb2tfZW5kKX0sSG9vaywsMCwwLDAsLHt7XFxmc3tob29rX3NpemV9fX0iCiAgICAgICAgZiJ7e1xcMWN7QUNDRU5UfX19e2hvb2tfYm9keX17e1xcMWMmSDAwRkZGRkZGJn19XG4iCiAgICBdCiAgICBmb3IgZ3JvdXAgaW4gY2FwdGlvbl9ncm91cHMod29yZHMsIHN0YXJ0LCBlbmQpOgogICAgICAgIGJlZ2luID0gbWF4KDAuMCwgZ3JvdXBbMF0uc3RhcnQgLSBzdGFydCkKICAgICAgICBmaW5pc2ggPSBtaW4oZHVyYXRpb24sIGdyb3VwWy0xXS5lbmQgLSBzdGFydCArIDAuMjUpCiAgICAgICAgaWYgZmluaXNoIDw9IGJlZ2luOgogICAgICAgICAgICBjb250aW51ZQogICAgICAgIHRleHQgPSAiICIuam9pbihfZXNjYXBlKHcudGV4dCkgZm9yIHcgaW4gZ3JvdXApCiAgICAgICAgc2l6ZSwgYm9keSA9IF93cmFwKHRleHQsIDg2KQogICAgICAgIGV2ZW50cy5hcHBlbmQoCiAgICAgICAgICAgIGYiRGlhbG9ndWU6IDAse190cyhiZWdpbil9LHtfdHMoZmluaXNoKX0sU3ViLCwwLDAsMCwse3tcXGZze3NpemV9fX17Ym9keX1cbiIKICAgICAgICApCiAgICBwYXRoLndyaXRlX3RleHQoaGVhZGVyICsgIiIuam9pbihldmVudHMpLCBlbmNvZGluZz0idXRmLTgiKQoKCmRlZiBfY29udGVudF9yZWN0KHNvdXJjZTogUGF0aCkgLT4gdHVwbGVbaW50LCBpbnQsIGludCwgaW50LCBpbnQsIGludF06CiAgICAiIiJTaXlhaCBiYW50bGFyxLEgYnVsOyBkw7ZuZXIgKHNyY193LCBzcmNfaCwgcmVjdF93LCByZWN0X2gsIHJlY3RfeCwgcmVjdF95KS4iIiIKICAgIGltcG9ydCBzdWJwcm9jZXNzCgogICAgaW5mbyA9IGNvbmZpZy5wcm9iZShzb3VyY2UpCiAgICB2aWRlbyA9IG5leHQocyBmb3IgcyBpbiBpbmZvWyJzdHJlYW1zIl0gaWYgc1siY29kZWNfdHlwZSJdID09ICJ2aWRlbyIpCiAgICBzcmNfdywgc3JjX2ggPSBpbnQodmlkZW9bIndpZHRoIl0pLCBpbnQodmlkZW9bImhlaWdodCJdKQogICAgcHJvY2VzcyA9IHN1YnByb2Nlc3MucnVuKAogICAgICAgIFtjb25maWcuZmZtcGVnKCksICItaGlkZV9iYW5uZXIiLCAiLXNzIiwgIjIiLCAiLXQiLCAiMjAiLCAiLWkiLCBzdHIoc291cmNlKSwKICAgICAgICAgIi12ZiIsICJjcm9wZGV0ZWN0PTI0OjE2OjAiLCAiLWYiLCAibnVsbCIsICItIl0sCiAgICAgICAgY2FwdHVyZV9vdXRwdXQ9VHJ1ZSwgdGV4dD1UcnVlLAogICAgKQogICAgYmVzdCA9IE5vbmUKICAgIGZvciBsaW5lIGluIHByb2Nlc3Muc3RkZXJyLnNwbGl0bGluZXMoKToKICAgICAgICBpZiAiY3JvcD0iIGluIGxpbmU6CiAgICAgICAgICAgIHRyeToKICAgICAgICAgICAgICAgIHNwZWMgPSBsaW5lLnNwbGl0KCJjcm9wPSIpWy0xXS5zcGxpdCgpWzBdCiAgICAgICAgICAgICAgICB3LCBoLCB4LCB5ID0gKGludCh2KSBmb3IgdiBpbiBzcGVjLnNwbGl0KCI6IikpCiAgICAgICAgICAgICAgICBpZiB3ID4gMCBhbmQgaCA+IDA6CiAgICAgICAgICAgICAgICAgICAgYmVzdCA9ICh3LCBoLCB4LCB5KQogICAgICAgICAgICBleGNlcHQgVmFsdWVFcnJvcjoKICAgICAgICAgICAgICAgIGNvbnRpbnVlCiAgICBpZiBiZXN0OgogICAgICAgIHJ3LCByaCwgcngsIHJ5ID0gYmVzdAogICAgICAgIHJ3ID0gbWluKHJ3LCBzcmNfdykKICAgICAgICByaCA9IG1pbihyaCwgc3JjX2gpCiAgICAgICAgcnggPSBtYXgoMCwgbWluKHJ4LCBzcmNfdyAtIHJ3KSkKICAgICAgICByeSA9IG1heCgwLCBtaW4ocnksIHNyY19oIC0gcmgpKQogICAgZWxzZToKICAgICAgICBydywgcmgsIHJ4LCByeSA9IHNyY193LCBzcmNfaCwgMCwgMAogICAgcmV0dXJuIHNyY193LCBzcmNfaCwgcncsIHJoLCByeCwgcnkKCgpkZWYgX2dhbWVwbGF5X2Nyb3Aocnc6IGludCwgcmg6IGludCwgY2VudHJlOiBmbG9hdCkgLT4gdHVwbGVbaW50LCBpbnQsIGludCwgaW50XToKICAgICIiIk1lcmtleiBoYXJla2V0aW5lIGfDtnJlIGRpa2V5IDk6MTYga8SxcnBtYSAoY29udGVudCByZWN0IGnDp2luZGUpLiIiIgogICAgdGFyZ2V0ID0gOSAvIDE2CiAgICBpZiBydyAvIHJoID4gdGFyZ2V0OgogICAgICAgIGNyb3BfaCA9IHJoCiAgICAgICAgY3JvcF93ID0gaW50KHJoICogdGFyZ2V0KSAvLyAyICogMgogICAgICAgIGNyb3BfeCA9IGludChtaW4obWF4KGNlbnRyZSAqIHJ3IC0gY3JvcF93IC8gMiwgMCksIHJ3IC0gY3JvcF93KSkKICAgICAgICBjcm9wX3kgPSAwCiAgICBlbHNlOgogICAgICAgIGNyb3BfdyA9IHJ3CiAgICAgICAgY3JvcF9oID0gaW50KHJ3IC8gdGFyZ2V0KSAvLyAyICogMgogICAgICAgIGNyb3BfeCA9IDAKICAgICAgICBjcm9wX3kgPSBpbnQoKHJoIC0gY3JvcF9oKSAvIDIpCiAgICByZXR1cm4gY3JvcF93LCBjcm9wX2gsIGNyb3BfeCwgY3JvcF95CgoKZGVmIF9mYWNlX2Nyb3AoCiAgICBydzogaW50LCByaDogaW50LCBwb3NpdGlvbjogc3RyLCBmYWNlX3BhbmVsX2g6IGludAopIC0+IHR1cGxlW2ludCwgaW50LCBpbnQsIGludF06CiAgICAiIiJZw7x6IGthbWVyYXPEsSBiw7ZsZ2VzaSAoY29udGVudCByZWN0IGnDp2luZGUpOiAodywgaCwgeCwgeSkuCgogICAgRW4tYm95IG9yYW7EsSBoZWRlZiBwYW5lIG9yYW7EsSBrb3J1bnVyOyBnZXJkaXJtZSB5YXDEsWxtYXouCiAgICAiIiIKICAgIHBhbmVsX2FzcGVjdCA9IGNvbmZpZy5XSURUSCAvIG1heCgxLCBmYWNlX3BhbmVsX2gpCiAgICBmaCA9IG1heCg2NCwgcmggLy8gMykKICAgIGZ3ID0gaW50KGZoICogcGFuZWxfYXNwZWN0KQogICAgZncgPSBtaW4oZncsIHJ3KQogICAgZmggPSBtaW4oZmgsIHJoKQogICAgaWYgZncgPD0gMCBvciBmaCA8PSAwOgogICAgICAgIHJldHVybiBydywgcmgsIDAsIDAKICAgIGlmIHBvc2l0aW9uID09ICJzb2wtdXN0IjoKICAgICAgICBmeCwgZnkgPSAwLCAwCiAgICBlbGlmIHBvc2l0aW9uID09ICJzb2wtYWx0IjoKICAgICAgICBmeCwgZnkgPSAwLCByaCAtIGZoCiAgICBlbGlmIHBvc2l0aW9uID09ICJzYWctdXN0IjoKICAgICAgICBmeCwgZnkgPSBydyAtIGZ3LCAwCiAgICBlbGlmIHBvc2l0aW9uID09ICJzYWctYWx0IjoKICAgICAgICBmeCwgZnkgPSBydyAtIGZ3LCByaCAtIGZoCiAgICBlbHNlOgogICAgICAgIGZ4LCBmeSA9IDAsIDAKICAgIGZ4ID0gbWF4KDAsIG1pbihmeCwgcncgLSBmdykpCiAgICBmeSA9IG1heCgwLCBtaW4oZnksIHJoIC0gZmgpKQogICAgcmV0dXJuIGZ3LCBmaCwgZngsIGZ5CgoKZGVmIHJlbmRlcl9jbGlwKAogICAgc291cmNlOiBQYXRoLAogICAgc3RhcnQ6IGZsb2F0LAogICAgZW5kOiBmbG9hdCwKICAgIG91dDogUGF0aCwKICAgIHdvcmRzOiBsaXN0W1dvcmRdLAogICAgaG9vazogc3RyLAogICAgY2VudHJlOiBmbG9hdCwKICAgIHdvcmtfZGlyOiBQYXRoLAogICAgaW5kZXg6IGludCwKICAgIGNvbnRlbnRfcmVjdDogdHVwbGVbaW50LCBpbnQsIGludCwgaW50XSB8IE5vbmUgPSBOb25lLAogICAgZmFjZV9yZWdpb246IHN0ciB8IE5vbmUgPSBOb25lLAogICAgcGVha3M6IGxpc3RbZmxvYXRdIHwgTm9uZSA9IE5vbmUsCiAgICBmYWNlX3NpemU6IGZsb2F0ID0gMC40LAopIC0+IE5vbmU6CiAgICBwZWFrcyA9IHBlYWtzIG9yIFtdCiAgICBkdXJhdGlvbiA9IG1heCgwLjUsIGVuZCAtIHN0YXJ0KQogICAgYXNzX2ZpbGUgPSB3b3JrX2RpciAvIGYiY2xpcF97aW5kZXg6MDJkfS5hc3MiCiAgICBidWlsZF9hc3MoYXNzX2ZpbGUsIHN0YXJ0LCBlbmQsIHdvcmRzLCBob29rKQoKICAgIHNyY193LCBzcmNfaCwgcncsIHJoLCByeCwgcnkgPSBfY29udGVudF9yZWN0KHNvdXJjZSkKICAgICMgY29udGVudF9yZWN0IHBhcmFtZXRyZXNpIHZhcnNhIG9udSBrdWxsYW4KICAgIGlmIGNvbnRlbnRfcmVjdDoKICAgICAgICBjcncsIGNyaCwgY3J4LCBjcnkgPSBjb250ZW50X3JlY3QKICAgICAgICBydywgcmgsIHJ4LCByeSA9IG1pbihjcncsIHNyY193KSwgbWluKGNyaCwgc3JjX2gpLCBtYXgoMCwgbWluKGNyeCwgc3JjX3cgLSBjcncpKSwgbWF4KDAsIG1pbihjcnksIHNyY19oIC0gY3JoKSkKCiAgZ2wsIGdoLCBneCwgZ3kgPSBfZ2FtZXBsYXlfY3JvcChydywgcmsLCAuLi4iCgoKICAgIGZhY2VfcmVnaW9uID0gKGZhY2VfcmVnaW9uIG9yICIiKS5zdHJpcCgpLmxvd2VyKCkKICAgIHVzZV9mYWNlID0gZmFjZV9yZWdpb24gaW4gRkFDRV9QT1NJVElPTlMKCiAgICAjIFnDvHogcGFuZWxpIGJveXV0dSAoZWtyYW4gecO8a3Nla2xpxJ9pbmluIHnDvHpkZXNpKQogICAgZmFjZV9zaXplID0gbWluKDAuNSwgbWF4KDAuMzUsIGZsb2F0KGZhY2Vfc2l6ZSBvciAwLjQpKSkKICAgIGZhY2VfaCA9IGludChjb25maWcuSEVJR0hUICogZmFjZV9zaXplKQogICAgZ2FtZV9oID0gY29uZmlnLkhFSUdIVCAtIGZhY2VfaAoKICAgICMgVGVrIHnDtm5sw7wsIGVuIGZhemxhICUxNSB6b29tICh0aXRyZW1lIHlvaykKICAgIHpvb21fZXhwciA9IGYibWluKDEuMTUsMS4wKzAuMTUqKG9uLyh7ZHVyYXRpb246LjNmfSp7Y29uZmlnLkZQU30pKSkiCgogICAgZmFkZV9vdXRfc3RhcnQgPSBtYXgoMC4wLCBkdXJhdGlvbiAtIDAuMikKICAgIGZhZGVfb3V0X2R1ciA9IG1pbigwLjIsIGR1cmF0aW9uIC8gMikgaWYgZHVyYXRpb24gPiAwLjQgZWxzZSAwLjEKCiAgICAjIEJhc2Ugc3RyZWFtICgxMDgweDE5MjApIMO8cmV0aW1pCiAgICBpZiB1c2VfZmFjZToKICAgICAgICBmdywgZmgsIGZ4LCBmeSA9IF9mYWNlX2Nyb3AocncsIHJoLCBmYWNlX3JlZ2lvbiwgZmFjZV9oKQogICAgICAgIGZhY2VfYWJzX3ggPSByeCArIGZ4CiAgICAgICAgZmFjZV9hYnNfeSA9IHJ5ICsgZnkKICAgICAgICBnYW1lX2Fic194ID0gcnggKyBneAogICAgICAgIGdhbWVfYWJzX3kgPSByeSArIGd5CgogICAgICAgICMgWcO8ejogY292ZXIgdmV5YSBlbiBmYXpsYSAlMTUwIGLDvHnDvHRtZSArIHNpeWFoIGRvbGd1LCBMYW5jem9zLCBoYWZpZiBrZXNraW5sZcWfdGlybWUKICAgICAgICBmYWNlX2NvdmVyID0gbWF4KGNvbmZpZy5XSURUSCAvIG1heCgxLCBmdyksIGZhY2VfaCAvIG1heCgxLCBmaCkpCiAgICAgICAgaWYgZmFjZV9jb3ZlciA8PSAxLjU6CiAgICAgICAgICAgIGZhY2VfZmlsdGVyID0gKAogICAgICAgICAgICAgICAgZiJbMDp2XWNyb3A9e2Z3fTp7Zmh9OntmYWNlX2Fic194fTp7ZmFjZV9hYnNfeX0sIgogICAgICAgICAgICAgICAgZiJzY2FsZT17Y29uZmlnLldJRFRIfTp7ZmFjZV9ofTpmb3JjZV9vcmlnaW5hbF9hc3BlY3RfcmF0aW89aW5jcmVhc2U6ZmxhZ3M9bGFuY3pvcywiCiAgICAgICAgICAgICAgICBmImNyb3A9e2NvbmZpZy5XSURUSH06e2ZhY2VfaH0sdW5zaGFycD01OjU6MC42OjU6NTowW2ZhY2VdOyIKICAgICAgICAgICAgKQogICAgICAgIGVsc2U6CiAgICAgICAgICAgIGZhY2VfZmlsdGVyID0gKAogICAgICAgICAgICAgICAgZiJbMDp2XWNyb3A9e2Z3fTp7Zmh9OntmYWNlX2Fic194fTp7ZmFjZV9hYnNfeX0sIgogICAgICAgICAgICAgICAgZiJzY2FsZT10cnVuYyhpaCoxLjUvMikqMjp0cnVuYyhpaCoxLjUvMikqMjpmbGFncz1sYW5jem9zLCIKICAgICAgICAgICAgICAgIGYidW5zaGFycD01OjU6MC42OjU6NTowLCIKICAgICAgICAgICAgICAgIGYicGFkPXtjb25maWcuV0lEVEh9OntmYWNlX2h9Oihvdy1pdykvMjoob2gtaWgpLzI6YmxhY2tbZmFjZV07IgogICAgICAgICAgICApCiAgICAgICAgIyBPeXVuOiBjb3ZlciwgZW4gZmF6bGEgJTE1IHRlayB5w7ZubMO8IHpvb20sIHNpeWFoIGJvxZ9sdWsgeW9rCiAgICAgICAgZ2FtZV9maWx0ZXIgPSAoCiAgICAgICAgICAgIGYiWzA6dl1jcm9wPXtyd306e3JofTp7cnh9OntyeX0sY3JvcD17Z3d9OntnaH06e2d4fTp7Z3l9LCIKICAgICAgICAgICAgZiJzY2FsZT17Y29uZmlnLldJRFRIfTp7Z2FtZV9ofTpmb3JjZV9vcmlnaW5hbF9hc3BlY3RfcmF0aW89aW5jcmVhc2U6ZmxhZ3M9bGFuY3pvcywiCiAgICAgICAgICAgIGYiY3JvcD17Y29uZmlnLldJRFRIfTp7Z2FtZV9ofSwiCiAgICAgICAgICAgIGYiem9vbXBhbj16PSd7em9vbV9leHByfSc6eD0naXcvMi0oaXcvem9vbS8yKSc6eT0naWgvMi0oaWgvem9vbS8yKSc6ZD0xOnM9e2NvbmZpZy5XSURUSH14e2dhbWVfaH06ZnBzPXtjb25maWcuRlBTfVtnYW1lXTsiCiAgICAgICAgKQogICAgICAgIGZpbHRlcl9jb21wbGV4ID0gKAogICAgICAgICAgICBmYWNlX2ZpbHRlciArIGdhbWVfZmlsdGVyICsKICAgICAgICAgICAgZiJbZmFjZV1bZ2FtZV12c3RhY2s9aW5wdXRzPTIsZHJhd2JveD14PTA6eT17ZmFjZV9oIC0gMX06dz17Y29uZmlnLldJRFRIfTpoPTI6Y29sb3I9YmxhY2s6dD1maWxsW2Jhc2VdOyIKICAgICAgICApCiAgICBlbHNlOgogICAgICAgIGZpbHRlcl9jb21wbGV4ID0gKAogICAgICAgICAgICBmIlswOnZdY3JvcD17cnd9OntyaH06e3J4fTp7cnl9LGNyb3A9e2d3fTp7Z2h9OntneH06e2d5fSwiCiAgICAgICAgICAgIGYic2NhbGU9e2NvbmZpZy5XSURUSH06e2NvbmZpZy5IRUlHSFR9OmZvcmNlX29yaWdpbmFsX2FzcGVjdF9yYXRpbz1pbmNyZWFzZTpmbGFncz1sYW5jem9zLCIKICAgICAgICAgICAgZiJjcm9wPXtjb25maWcuV0lEVEh9Ontjb25maWcuSEVJR0hUfSwiCiAgICAgICAgICAgIGYiem9vbXBhbj16PSd7em9vbV9leHByfSc6eD0naXcvMi0oaXcvem9vbS8yKSc6eT0naWgvMi0oaWgvem9vbS8yKSc6ZD0xOnM9e2NvbmZpZy5XSURUSH14e2NvbmZpZy5IRUlHSFR9OmZwcz17Y29uZmlnLkZQU31bYmFzZV07IgogICAgICAgICkKCiAgICB0YWlsID0gKAogICAgICAgIGYiW2Jhc2VdYXNzPWZpbGVuYW1lPXthc3NfZmlsZX06Zm9udHNkaXI9e2NvbmZpZy5GT05UU31bc3ViXTsiCiAgICAgICAgZiJbc3ViXWZhZGU9dD1pbjpzdD0wOmQ9MC4yLGZhZGU9dD1vdXQ6c3Q9e2ZhZGVfb3V0X3N0YXJ0Oi4yZn06ZD17ZmFkZV9vdXRfZHVyOi4yZn0sZm9ybWF0PXl1djQyMHBbb3V0XSIKICAgICkKICAgIGZpbHRlcl9jb21wbGV4ICs9IHRhaWwKCiAgICBhZiA9ICgKICAgICAgICBmImxvdWRub3JtPUk9LTE2OlRQPS0xLjU6TFJBPTExLCIKICAgICAgICBmImFmYWRlPXQ9aW46c3Q9MDpkPTAuMTUsYWZhZGU9dD1vdXQ6c3Q9e21heCgwLjAsIGR1cmF0aW9uIC0gMC4zNSk6LjJmfTpkPTAuMzUiCiAgICApCiAgICBjb25maWcucnVuKAogICAgICAgIFsKICAgICAgICAgICAgY29uZmlnLmZmbXBlZygpLCAiLXkiLCAiLXYiLCAiZXJyb3IiLAogICAgICAgICAgICAiLXNzIiwgZiJ7c3RhcnQ6LjNmfSIsICItdCIsIGYie2R1cmF0aW9uOi4zZn0iLCAiLWkiLCBzdHIoc291cmNlKSwKICAgICAgICAgICAgIi1maWx0ZXJfY29tcGxleCIsIGZpbHRlcl9jb21wbGV4LAogICAgICAgICAgICAiLW1hcCIsICJbb3V0XSIsICItbWFwIiwgIjA6YT8iLAogICAgICAgICAgICAiLXIiLCBzdHIoY29uZmlnLkZQUyksCiAgICAgICAgICAgICItYzp2IiwgImxpYngyNjQiLCAiLXByZXNldCIsICJ2ZXJ5ZmFzdCIsICItY3JmIiwgIjIxIiwKICAgICAgICAgICAgIi1waXhfZm10IiwgInl1djQyMHAiLCAiLXByb2ZpbGU6diIsICJoaWdoIiwKICAgICAgICAgICAgIi1jOmEiLCAiYWFjIiwgIi1iOmEiLCAiMTYwayIsICItYXIiLCAiNDgwMDAiLAogICAgICAgICAgICAiLWFmIiwgYWYsCiAgICAgICAgICAgICItbW92ZmxhZ3MiLCAiK2Zhc3RzdGFydCIsCiAgICAgICAgICAgIHN0cihvdXQpLAogICAgICAgIF0KICAgICkK
