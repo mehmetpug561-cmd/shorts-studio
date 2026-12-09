@@ -1,0 +1,105 @@
+"""Klip işleri: tek işçi iş parçacığı, tek bekleyen istek."""
+from __future__ import annotations
+
+import queue
+import threading
+import time
+import traceback
+import uuid
+
+from . import pipeline
+
+FRIENDLY = {
+    "DownloadError": "Video indirilemedi. Link herkese açık mı?",
+    "TimeoutError": "İşlem çok uzun sürdü. Daha kısa bir video deneyin.",
+}
+
+
+class KlipJob:
+    def __init__(self, url: str, count: int, min_s: float, max_s: float) -> None:
+        self.id = uuid.uuid4().hex[:10]
+        self.url = url
+        self.count = count
+        self.min_s = min_s
+        self.max_s = max_s
+        self.status = "queued"
+        self.percent = 0.0
+        self.message = "Sırada."
+        self.result: dict | None = None
+        self.error: str | None = None
+        self.created = time.time()
+        self.finished: float | None = None
+        self.log: list[str] = []
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "status": self.status,
+            "percent": round(self.percent, 1),
+            "message": self.message,
+            "error": self.error,
+            "result": self.result if self.status == "done" else None,
+            "elapsed": round((self.finished or time.time()) - self.created, 1),
+            "count": self.count,
+        }
+
+
+class KlipManager:
+    def __init__(self) -> None:
+        self.jobs: dict[str, KlipJob] = {}
+        self.order: list[str] = []
+        self.lock = threading.Lock()
+        self.queue: queue.Queue[KlipJob] = queue.Queue(maxsize=1)
+        threading.Thread(target=self._loop, daemon=True).start()
+
+    def busy(self) -> bool:
+        with self.lock:
+            return any(j.status in ("queued", "running") for j in self.jobs.values())
+
+    def submit(self, url: str, count: int, min_s: float, max_s: float) -> KlipJob | None:
+        job = KlipJob(url, count, min_s, max_s)
+        try:
+            self.queue.put_nowait(job)
+        except queue.Full:
+            return None
+        with self.lock:
+            self.jobs[job.id] = job
+            self.order.append(job.id)
+            while len(self.order) > 10:
+                self.jobs.pop(self.order.pop(0), None)
+        return job
+
+    def get(self, job_id: str) -> KlipJob | None:
+        with self.lock:
+            return self.jobs.get(job_id)
+
+    def _update(self, job: KlipJob, **fields) -> None:
+        with self.lock:
+            for key, value in fields.items():
+                setattr(job, key, value)
+
+    def _loop(self) -> None:
+        while True:
+            job = self.queue.get()
+            self._update(job, status="running", message="Başladı.", percent=1)
+
+            def progress(percent: float, message: str) -> None:
+                self._update(job, percent=max(0.0, min(100.0, percent)), message=message)
+
+            try:
+                result = pipeline.make_clips(
+                    job.url, job.count, job.min_s, job.max_s, job.id, progress
+                )
+                self._update(
+                    job, status="done", percent=100, result=result,
+                    message=result.get("whisper_note", "Bitti."), finished=time.time(),
+                )
+            except Exception as error:  # noqa: BLE001
+                text = str(error).strip() or FRIENDLY.get(type(error).__name__, "Bilinmeyen hata.")
+                self._update(
+                    job, status="error", message="İşlem başarısız.",
+                    error=text[:500], finished=time.time(),
+                )
+                job.log.append(traceback.format_exc())
+            finally:
+                self.queue.task_done()
