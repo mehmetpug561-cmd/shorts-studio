@@ -2,19 +2,21 @@
 """Klip kesici komut satırı aracı.
 
 Örnek:
-    python3 make_clips.py --url "https://..." --count 2 --min 10 --max 60
+    python3 make_clips.py --url "https://media.w3.org/2010/05/sintel/trailer.mp4" --count 2
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 
+from klip import download as download_mod
 from klip import pipeline
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Videodan dikey klipler keser.")
-    parser.add_argument("--url", required=True, help="Herkese açık video linki.")
+    parser.add_argument("--url", required=True, help="Doğrudan video dosyası linki (mp4/webm).")
     parser.add_argument("--count", type=int, default=4, choices=[1, 2, 3, 4, 6, 10, 25])
     parser.add_argument("--min", type=float, default=10.0, dest="min_s",
                         help="En kısa klip (saniye).")
@@ -24,6 +26,11 @@ def main() -> int:
 
     if not (1 <= args.min_s < args.max_s <= 600):
         print("HATA: Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı.")
+        return 2
+
+    problem = download_mod.validate(args.url)
+    if problem:
+        print(problem)
         return 2
 
     try:

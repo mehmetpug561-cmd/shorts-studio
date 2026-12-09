@@ -1,15 +1,17 @@
 name: Klip kes
 
 # GitHub → Actions → "Klip kes" → Run workflow.
-# Video linki, klip sayısı ve süre aralığı girilir.
+# Doğrudan video dosyası linki (mp4/webm), klip sayısı ve süre aralığı girilir.
+# YouTube linki desteklenmez.
 # Klipler gh-pages dalına yayınlanır; yalnızca son çalışma tutulur.
 
 on:
   workflow_dispatch:
     inputs:
       url:
-        description: "Video linki (herkese açık)"
+        description: "Doğrudan video dosyası linki (mp4/webm). YouTube linki çalışmaz."
         required: true
+        default: "https://media.w3.org/2010/05/sintel/trailer.mp4"
         type: string
       count:
         description: "Klip sayısı"

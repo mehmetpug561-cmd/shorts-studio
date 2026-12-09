@@ -1,9 +1,7 @@
 {
   "watch": {
     "enabled": true,
-    "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ",
-    "channel_handle": "@etic4t",
-    "channel_name": "Etic4t"
+    "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"
   },
   "api": {
     "worker_url": ""

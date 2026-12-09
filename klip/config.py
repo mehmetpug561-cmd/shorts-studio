@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -37,13 +36,6 @@ def ffmpeg() -> str:
 
 def ffprobe() -> str:
     return pipeline_config.ffprobe()
-
-
-def yt_dlp() -> list[str]:
-    exe = shutil.which("yt-dlp")
-    if exe:
-        return [exe]
-    return [sys.executable, "-m", "yt_dlp"]
 
 
 def run(cmd: list[str], timeout: int = 3600) -> subprocess.CompletedProcess:
