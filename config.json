@@ -1,0 +1,12 @@
+{
+  "watch": {
+    "enabled": false,
+    "channel_id": ""
+  },
+  "api": {
+    "worker_url": ""
+  },
+  "youtube": {
+    "enabled": false
+  }
+}
