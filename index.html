@@ -110,30 +110,10 @@
         <input id="min" type="number" min="0" max="590" value="10" inputmode="numeric" placeholder="Alt sn">
         <input id="max" type="number" min="1" max="600" value="60" inputmode="numeric" placeholder="Üst sn">
       </div>
-      <label>Yüz kamerası</label>
-      <div class="chips" id="face-region">
-        <button class="chip" data-value="sol-ust">Sol üst</button>
-        <button class="chip" data-value="sol-alt">Sol alt</button>
-        <button class="chip" data-value="sag-ust">Sağ üst</button>
-        <button class="chip" data-value="sag-alt">Sağ alt</button>
-        <button class="chip active" data-value="kapali">Kapalı</button>
-      </div>
-      <label>Yüz kamerası boyutu</label>
-      <div class="chips" id="face-size">
-        <button class="chip" data-value="0.35">%35</button>
-        <button class="chip active" data-value="0.4">%40</button>
-        <button class="chip" data-value="0.5">%50</button>
-      </div>
       <div class="links" style="margin-top:16px">
         <button class="button" id="clip-start">Tamam</button>
       </div>
       <div class="note" id="clip-note">Hazır.</div>
-      <div id="clip-progress" hidden>
-        <div class="hint" id="clip-progress-text">Hazırlanıyor...</div>
-        <div style="height:8px;background:#0f131c;border-radius:8px;overflow:hidden;margin:8px 0 4px">
-          <div id="clip-progress-bar" style="height:100%;width:0%;background:var(--accent);transition:width .4s"></div>
-        </div>
-      </div>
       <div id="clip-result"></div>
     </div></div>
     <h2>Yayındaki klipler</h2>
@@ -143,22 +123,20 @@
         <video src="klipler/2026-12-09-25lraxmhkmlh8lql/clip_01.mp4" controls playsinline preload="metadata"></video>
         <div class="body">
           <h3>Klip 01</h3>
-          <p class="meta">10.0 sn · 2.51 MB · 9 Aralık 2026</p>
+          <p class="meta">10.0 sn · 2.7 MB · 9 Aralık 2026</p>
           <div class="links">
             <a class="button" href="klipler/2026-12-09-25lraxmhkmlh8lql/clip_01.mp4" download>Klibi indir</a>
           </div>
-          <p class="meta" style="color:var(--warn)">Altyazı: Whisper yok: altyazı ve konuşma analizi atlandı.</p>
         </div>
       </article>
       <article class="card">
         <video src="klipler/2026-12-09-25lraxmhkmlh8lql/clip_02.mp4" controls playsinline preload="metadata"></video>
         <div class="body">
           <h3>Klip 02</h3>
-          <p class="meta">10.0 sn · 3.47 MB · 9 Aralık 2026</p>
+          <p class="meta">10.0 sn · 2.08 MB · 9 Aralık 2026</p>
           <div class="links">
             <a class="button" href="klipler/2026-12-09-25lraxmhkmlh8lql/clip_02.mp4" download>Klibi indir</a>
           </div>
-          <p class="meta" style="color:var(--warn)">Altyazı: Whisper yok: altyazı ve konuşma analizi atlandı.</p>
         </div>
       </article>
   </section>
@@ -167,7 +145,7 @@
     <div class="card"><div class="body">
       <h2>Kanal izle</h2>
       <p class="hint">Kanal saatte bir kontrol edilir. Yeni video bulunursa yalnız kaydedilir; indirme kapalıdır. Klip için doğrudan video linki gerekir.</p>
-      <p class="meta">Kanal izleme açık. Yeni video yalnız kaydedilir, indirme kapalı. Kanal: UCJJMvEnTWsITUvH_K1fycIQ.</p>
+      <p class="meta">Kanal izleme açık. Yeni video yalnız kaydedilir, indirme kapalı. Kanal: UCJJMvEnTWsITUvH_K1fycIQ. Son işlenen video: Harbiden Yes BBS #bmw.</p>
       <div class="links">
         <button class="button" id="watch-start">Şimdi kontrol et</button>
       </div>
@@ -177,13 +155,57 @@
 
   <section class="panel" id="videos" hidden>
     <h2>Videolar</h2>
-    <p class="hint">En yeni video en üstte. Toplam 0 video.</p>
+    <p class="hint">En yeni video en üstte. Toplam 4 video.</p>
     
+      <article class="card">
+        <video src="videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/video.mp4" controls playsinline preload="metadata"></video>
+        <div class="body">
+          <h3>Yamaha MT 09 Neden bu kadar çok seviliyor hakkında az bilinen gerçekler</h3>
+          <p class="meta">9 Aralık 2026 · 39 sn · 12.7 MB</p>
+          <div class="links">
+            <a class="button" href="videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/video.mp4" download>Videoyu indir</a>
+            <a class="link" href="videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/script.txt" download>Senaryo</a>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <video src="videos/2026-12-09-selam-neden-verilir/video.mp4" controls playsinline preload="metadata"></video>
+        <div class="body">
+          <h3>selam neden verilir hakkında az bilinen gerçekler</h3>
+          <p class="meta">9 Aralık 2026 · 34 sn · 11.4 MB</p>
+          <div class="links">
+            <a class="button" href="videos/2026-12-09-selam-neden-verilir/video.mp4" download>Videoyu indir</a>
+            <a class="link" href="videos/2026-12-09-selam-neden-verilir/script.txt" download>Senaryo</a>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <video src="videos/2026-12-09-gemiler-nasil-batmadan-yuzer/video.mp4" controls playsinline preload="metadata"></video>
+        <div class="body">
+          <h3>gemiler nasıl batmadan yüzer hakkında az bilinen gerçekler</h3>
+          <p class="meta">9 Aralık 2026 · 35 sn · 12.1 MB</p>
+          <div class="links">
+            <a class="button" href="videos/2026-12-09-gemiler-nasil-batmadan-yuzer/video.mp4" download>Videoyu indir</a>
+            <a class="link" href="videos/2026-12-09-gemiler-nasil-batmadan-yuzer/script.txt" download>Senaryo</a>
+          </div>
+        </div>
+      </article>
+      <article class="card">
+        <video src="videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4" controls playsinline preload="metadata"></video>
+        <div class="body">
+          <h3>Bermuda Şeytan Üçgeni&#x27;nin gerçek sırrı</h3>
+          <p class="meta">9 Aralık 2026 · 39 sn · 13.1 MB</p>
+          <div class="links">
+            <a class="button" href="videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4" download>Videoyu indir</a>
+            <a class="link" href="videos/2026-12-09-bermuda-seytan-ucgeni/script.txt" download>Senaryo</a>
+          </div>
+        </div>
+      </article>
   </section>
 
   <footer>GitHub Pages üzerinde yayınlanır. Videolar her gün otomatik üretilir.</footer>
 </div>
-<script>window.PANEL = {"worker": "https://shorts-studio.mehmetpug561.workers.dev", "watch": {"enabled": true, "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"}, "videos": [], "clips": ["klipler/2026-12-09-25lraxmhkmlh8lql/clip_01.mp4", "klipler/2026-12-09-25lraxmhkmlh8lql/clip_02.mp4"]};</script>
+<script>window.PANEL = {"worker": "https://shorts-studio.mehmetpug561.workers.dev", "watch": {"enabled": true, "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"}, "videos": ["videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/video.mp4", "videos/2026-12-09-selam-neden-verilir/video.mp4", "videos/2026-12-09-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4"], "clips": ["klipler/2026-12-09-25lraxmhkmlh8lql/clip_01.mp4", "klipler/2026-12-09-25lraxmhkmlh8lql/clip_02.mp4"]};</script>
 <script>
 const P = window.PANEL || { worker: "", videos: [], clips: [] };
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -204,7 +226,6 @@ function note(box, text, kind) {
 }
 
 const clipState = { count: 4, mode: '10-60', min: 10, max: 60 };
-const faceState = { value: 'kapali', size: 0.4 };
 
 $$('#clip-count .chip').forEach((chip) => chip.addEventListener('click', () => {
   $$('#clip-count .chip').forEach((c) => c.classList.toggle('active', c === chip));
@@ -233,14 +254,6 @@ $$('#clip-length .chip').forEach((chip) => chip.addEventListener('click', () => 
   clipState.max = Number($('#max').value || 0);
 }));
 applyPreset('10-60');
-$$('#face-region .chip').forEach((chip) => chip.addEventListener('click', () => {
-  $$('#face-region .chip').forEach((c) => c.classList.toggle('active', c === chip));
-  faceState.value = chip.dataset.value;
-}));
-$$('#face-size .chip').forEach((chip) => chip.addEventListener('click', () => {
-  $$('#face-size .chip').forEach((c) => c.classList.toggle('active', c === chip));
-  faceState.size = Number(chip.dataset.value);
-}));
 
 const EXAMPLE_URL = 'https://media.w3.org/2010/05/sintel/trailer.mp4';
 const YT_MSG = 'YouTube linki desteklenmiyor. Doğrudan video dosyası linki kullan. Örnek: ' + EXAMPLE_URL;
@@ -327,32 +340,9 @@ $('#clip-start').addEventListener('click', async () => {
   button.disabled = true;
   note(box, 'Gönderiliyor...', '');
   try {
-    await call('/start', { kind: 'clip', url, count: clipState.count, start: min, end: max, face: faceState.value, face_size: faceState.size });
+    await call('/start', { kind: 'clip', url, count: clipState.count, start: min, end: max });
     note(box, 'İş başladı. Klip sayısı ' + clipState.count + ', süre ' + min + '-' + max + ' sn.', 'ok');
-    const prog = $('#clip-progress');
-    const bar = $('#clip-progress-bar');
-    const txt = $('#clip-progress-text');
-    prog.hidden = false;
-    bar.style.width = '0%';
-    txt.textContent = 'Hazırlanıyor...';
-    for (let i = 0; i < 360; i += 1) {
-      let data;
-      try { data = await call('/progress'); } catch (e) { txt.textContent = 'Durum alınamadı: ' + e.message; await sleep(5000); continue; }
-      const pct = Math.max(0, Math.min(100, Number(data.percent || 0)));
-      bar.style.width = pct + '%';
-      txt.textContent = (data.message || 'Çalışıyor') + ' · %' + pct;
-      if (pct >= 100) {
-        note(box, 'Bitti. Sonuç yayında.', 'ok');
-        setTimeout(() => { location.reload(); }, 4000);
-        break;
-      }
-      if (data.run && data.run.conclusion && data.run.conclusion !== 'success') {
-        note(box, 'Çalışma ' + data.run.conclusion + '. ' + (data.run.url || ''), 'err');
-        break;
-      }
-      await sleep(5000);
-    }
-    showClips(null);
+    await poll(box, 'clip', showClips);
   } catch (e) {
     note(box, 'Başlatılamadı: ' + e.message, 'err');
   } finally {
