@@ -1,6 +1,7 @@
 """Video indirme (yt-dlp)."""
 from __future__ import annotations
 
+import os
 import re
 import shutil
 from pathlib import Path
@@ -34,8 +35,12 @@ def download(url: str, work_dir: Path, progress) -> tuple[Path, str]:
         "-f", "bv*[ext=mp4][height<=1080]+ba[ext=m4a]/b[ext=mp4]/bv*+ba/b",
         "-o", out_tpl,
         "--print", "after_move:%(filepath)s",
-        url,
     ]
+    # İsteğe bağlı çerez dosyası (YouTube bot kontrolü için).
+    cookies = os.environ.get("YTDLP_COOKIES", "").strip()
+    if cookies and Path(cookies).is_file():
+        cmd += ["--cookies", cookies]
+    cmd.append(url)
     process = __import__("subprocess").Popen(
         cmd, stdout=__import__("subprocess").PIPE,
         stderr=__import__("subprocess").STDOUT, text=True, bufsize=1,
