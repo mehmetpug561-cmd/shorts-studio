@@ -282,6 +282,20 @@ $$('#clip-length .chip').forEach((chip) => chip.addEventListener('click', () => 
 }));
 applyPreset('10-60');
 
+const EXAMPLE_URL = 'https://media.w3.org/2010/05/sintel/trailer.mp4';
+const YT_MSG = 'YouTube linki desteklenmiyor. Doğrudan video dosyası linki kullan. Örnek: ' + EXAMPLE_URL;
+const YT_HOSTS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com'];
+function isYoutubeLink(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return YT_HOSTS.some((name) => host === name || host.endsWith('.' + name));
+  } catch (e) { return false; }
+}
+$('#clip-example').addEventListener('click', () => {
+  $('#clip-url').value = EXAMPLE_URL;
+  note($('#clip-note'), 'Örnek link yazıldı. Tamam düğmesine bas.', 'ok');
+});
+
 async function call(path, body) {
   const res = await fetch(P.worker.replace(/\\/$/, '') + path, {
     method: body ? 'POST' : 'GET',
@@ -342,9 +356,10 @@ function showClips(run) {
 
 $('#clip-start').addEventListener('click', async () => {
   const box = $('#clip-note');
-  if (serverMissing(box)) return;
   const url = $('#clip-url').value.trim();
   if (!/^https?:\\/\\/\\S+$/i.test(url)) { note(box, 'Video linki geçersiz. http ile başlayan bir link yazın.', 'warn'); return; }
+  if (isYoutubeLink(url)) { note(box, YT_MSG, 'warn'); return; }
+  if (serverMissing(box)) return;
   const min = Number(clipState.min);
   const max = Number(clipState.max);
   if (!(min >= 0 && max > min && max <= 600)) { note(box, 'Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı.', 'warn'); return; }
@@ -435,7 +450,12 @@ TEMPLATE = """<!DOCTYPE html>
     <div class="card"><div class="body">
       <h2>Klip kes</h2>
       <label for="clip-url">Video linki</label>
-      <input id="clip-url" type="text" placeholder="https://..." inputmode="url">
+      <input id="clip-url" type="text" placeholder="https://ornek.com/video.mp4" inputmode="url">
+      <p class="hint">YouTube linki değil, doğrudan video dosyası linki yapıştır.</p>
+      <p class="hint">Çalışan örnek: https://media.w3.org/2010/05/sintel/trailer.mp4</p>
+      <div class="chips">
+        <button class="chip" id="clip-example" type="button">Örnek linki yaz</button>
+      </div>
       <label>Klip sayısı</label>
       <div class="chips" id="clip-count">
         <button class="chip" data-value="1">1</button>
@@ -472,7 +492,7 @@ TEMPLATE = """<!DOCTYPE html>
   <section class="panel" id="watch" hidden>
     <div class="card"><div class="body">
       <h2>Kanal izle</h2>
-      <p class="hint">Kanalın yeni videosu varsa otomatik 3 klip kesilir. Saatte bir kontrol edilir.</p>
+      <p class="hint">Kanal saatte bir kontrol edilir. Yeni video bulunursa yalnız kaydedilir; indirme kapalıdır. Klip için doğrudan video linki gerekir.</p>
       <p class="meta">__WATCH_INFO__</p>
       <div class="links">
         <button class="button" id="watch-start">Şimdi kontrol et</button>
@@ -505,7 +525,7 @@ def build_index(site: Path) -> str:
     runs = clip_entries(site)
 
     if watch.get("enabled"):
-        watch_info = "Kanal izleme açık."
+        watch_info = "Kanal izleme açık. Yeni video yalnız kaydedilir, indirme kapalı."
     else:
         watch_info = "Kanal izleme kapalı."
     channel = str(watch.get("channel_id", "") or "").strip()
