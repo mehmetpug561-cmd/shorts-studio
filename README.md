@@ -1,18 +1,20 @@
 # Türkçe Shorts Üretim Hattı
 
 Bu araç tek komutla dikey (1080x1920) bir YouTube Shorts videosu üretir:
-senaryo, Türkçe seslendirme, altyazı, arka plan görselleri, hafif müzik ve tek
-bir mp4 dosyası. Ayrıca bir video linkinden en çekici yerleri bulup dikey
-klip kesen bir araç vardır.
+senaryo, Türkçe seslendirme, kelime kelime altyazı, arka plan görselleri,
+hafif müzik ve tek bir mp4 dosyası.
 
-Bu sürüm **sadece üretim** yapar. YouTube'a yükleme, OAuth veya zamanlama yoktur.
+Her gün 09:00'da (İstanbul) otomatik bir video üretilir ve yayınlanır.
+
+**Kalıcı sayfa:** https://mehmetpug561-cmd.github.io/shorts-studio/
+
+Bu sürüm YouTube'a yükleme yapmaz. Yayın GitHub Pages üzerindedir ve ücretsizdir.
 
 ## Neler gerekir
 
 - Python 3.10 veya daha yeni
 - `ffmpeg` ve `ffprobe`
-- İnternet bağlantısı (seslendirme ve video indirme için; görseller ve müzik
-  yerel üretilir)
+- İnternet bağlantısı (seslendirme için; görseller ve müzik yerel üretilir)
 - Ücretli API veya anahtar gerekmez
 
 ### ffmpeg
@@ -32,7 +34,7 @@ sudo apt-get update && sudo apt-get install -y ffmpeg
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-./setup.sh          # ffmpeg yoksa indirir, fontu indirir, pip paketlerini kurar
+./setup.sh          # ffmpeg yoksa indirir, pip paketlerini kurar
 ```
 
 Paketler: `edge-tts` (seslendirme), `Pillow` (görsel ve yazı), `yt-dlp`
@@ -55,8 +57,17 @@ Konu vermeden (sıradaki konu `topics.json` içinden seçilir):
 python make_video.py
 ```
 
-Sıradaki konu, `videos/` altında klasörü olmayan ilk konudur. Tüm konular
-kullanıldıysa baştan başlar.
+Sıradaki konu, `topics.json` içindeki `used` listesinde olmayan ilk konudur.
+Tüm konular kullanıldıysa sıra baştan başlar. GitHub Actions bu listeden her
+gün bir konu seçer ve kullandığı konuyu listeye ekler, böylece aynı konu
+tekrar etmez.
+
+Sırayı elle görmek veya sıfırlamak için:
+
+```bash
+python3 rotate_topic.py            # sıradaki konu (dosya değişmez)
+python3 rotate_topic.py --reset    # kullanılan konu listesini sıfırlar
+```
 
 Seçenekler:
 
@@ -78,7 +89,7 @@ PORT=8000 python3 web/server.py
 
 Sayfada konu alanı, "Video üret" düğmesi, durum yazısı ve bitince video
 oynatıcı + indirme bağlantısı vardır. Üretim yaklaşık 2 dakika sürer; sayfa
-donmaz, durum her 2 saniyede sorulur.
+kendini yenilemez, durum her 2 saniyede sorulur.
 
 Aynı anda tek video üretilir. Üretim sürerken gelen ikinci istek `409` alır ve
 "Zaten bir video üretiliyor" yazar.
@@ -120,10 +131,10 @@ başlangıç/bitiş bir kelimeye yaslanır. Açılış ve kapanış 2 saniyesi a
 
 ### Edit
 
-Dikey 9:16 (1080x1920), kaynağa göre merkez kırpma (hareketin yoğun olduğu
-taraf), %6 zoom ve hafif sürüklenme, üstte 1-2 kelimelik büyük kanca yazısı,
-altyazı (Whisper varsa, 3 kelimelik gruplar), ses `loudnorm` ile -16 LUFS'a
-normalize edilir. Siyah bantlar otomatik kesilir.
+Dikey 9:16 (1080x1920), kaynak genişliğine göre merkez kırpma (hareketin
+yoğun olduğu taraf), %6 zoom ve hafif sürüklenme, üstte 1-2 kelimelik büyük
+kanca yazısı, altyazı (Whisper varsa, 3 kelimelik gruplar), ses `loudnorm`
+ile -16 LUFS'a normalize edilir. Siyah bantlar otomatik kesilir.
 
 ### Whisper (isteğe bağlı)
 
@@ -155,27 +166,64 @@ python3 make_clips.py --url "https://..." --count 2 --min 10 --max 60
 
 `.github/workflows/make-clips.yml` aynı işi telefondan yapar:
 
-1. `https://github.com/<kullanıcı>/shorts-studio/actions/workflows/make-clips.yml`
+1. `https://github.com/mehmetpug561-cmd/shorts-studio/actions/workflows/make-clips.yml`
 2. **Run workflow** düğmesine bas.
 3. Video linkini yapıştır, klip sayısını ve süre aralığını seç.
 4. İş bitince **klipler** artifact'ını indir. İçinde `clip_01.mp4`... ve
    `clips.zip` vardır.
 
+Klipler kalıcı sayfada da yayınlanır ("Son klipler" bölümü). Yalnızca son
+çalışmanın klipleri tutulur; önceki çalışmaların klipleri silinir.
+
 Not: GitHub sunucularından YouTube indirmesi bazen engellenir. Video linki
 herkese açık olmalı.
 
-## Telefondan tek dokunuş (GitHub Actions)
+## Günlük otomatik üretim ve kalıcı sayfa
 
-Bilgisayar olmadan üretim için hazır iş akışı: `.github/workflows/make-video.yml`.
+İş akışı `.github/workflows/make-video.yml` her gün **06:00 UTC (09:00 İstanbul)**
+çalışır. Elle çalıştırma da vardır.
+
+**Kalıcı sayfa:** https://mehmetpug561-cmd.github.io/shorts-studio/
+
+Bu sayfa GitHub Pages üzerindedir, giriş istemez, telefondan açılır ve ücretsizdir.
+En yeni video en üsttedir. Her videoda oynatıcı, indirme düğmesi, tarih ve
+senaryo bağlantısı vardır. Koyu tema dikey ekran için tasarlandı.
+
+### Günlük akış
+
+1. Sıradaki konu `topics.json` içinden seçilir (`rotate_topic.py`).
+2. Video üretilir.
+3. Konu, `topics.json` içindeki `used` listesine yazılır ve `main` dalına işlenir.
+   Böylece aynı konu ertesi gün tekrar etmez. Liste bitince sıra baştan başlar.
+4. Dosyalar `gh-pages` dalına yazılır: `videos/<tarih>-<slug>/video.mp4`,
+   `script.txt`, `metadata.json`. `index.html` yeniden üretilir.
+5. Sayfa birkaç saniye içinde güncellenir.
+
+### Elle çalıştırma (telefon)
 
 1. `https://github.com/mehmetpug561-cmd/shorts-studio/actions/workflows/make-video.yml`
-   adresini aç.
-2. **Run workflow** düğmesine bas. Konu alanını boş bırakırsan sıradaki konu
-   seçilir.
-3. İş bitince sayfadaki **shorts-video** artifact'ının zip dosyasını indir.
-   İçinde `video.mp4`, `script.txt` ve `metadata.json` vardır.
+   adresini açın.
+2. **Run workflow** düğmesine basın. Konu alanını boş bırakırsanız sıradaki konu
+   seçilir; konu yazarsanız konu sırası değişmez.
+3. İş bitince sayfayı açın. Video en üstte olur.
 
-İş akışı ffmpeg'i kurar, fontu indirir, videoyu üretir ve çıktıyı 14 gün saklar.
+İndirme için beklemek istemezseniz, iş bitince **shorts-video** artifact'ını da
+indirebilirsiniz (14 gün saklanır).
+
+### Yayın boyutu
+
+- Videolar: en yeni 30 video tutulur, daha eskiler `gh-pages` dalından silinir.
+- Klipler: yalnızca son klip çalışması yayında kalır, eski klipler silinir.
+- `gh-pages` dalı küçük kalır; depo 1 GB sınırının çok altındadır.
+
+### Sayfayı kendiniz üretmek
+
+```bash
+python3 publish.py --site site --kind video --source videos/<slug>
+python3 publish.py --site site --kind clip  --source output/<slug>
+```
+
+`site/` klasörünü `gh-pages` dalına gönderirseniz sayfa güncellenir.
 
 ## Çıktılar
 
