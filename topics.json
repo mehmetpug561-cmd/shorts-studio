@@ -2,7 +2,11 @@
   "topics": [
     {
       "title": "Bermuda Şeytan Üçgeni",
-      "aliases": ["bermuda", "bermuda ucgeni", "şeytan üçgeni"],
+      "aliases": [
+        "bermuda",
+        "bermuda ucgeni",
+        "şeytan üçgeni"
+      ],
       "hook": "Bu bölgede gemiler ve uçaklar yıllardır kayboluyor. Peki sebep gerçekten doğaüstü mü?",
       "lines": [
         "Bermuda Şeytan Üçgeni, Atlantik Okyanusu'nda yoğun gemi ve uçak trafiğinin olduğu bir bölge.",
@@ -13,11 +17,18 @@
       ],
       "closing": "Sizce bu hikâyeler neden bu kadar çok seviliyor? Yorumlara yazın.",
       "video_title": "Bermuda Şeytan Üçgeni'nin gerçek sırrı",
-      "tags": ["bermuda şeytan üçgeni", "bermuda", "okyanus gizemleri"]
+      "tags": [
+        "bermuda şeytan üçgeni",
+        "bermuda",
+        "okyanus gizemleri"
+      ]
     },
     {
       "title": "Voynich El Yazması",
-      "aliases": ["voynich", "voynich el yazmasi"],
+      "aliases": [
+        "voynich",
+        "voynich el yazmasi"
+      ],
       "hook": "Kimsenin okuyamadığı bir kitap var. Ve içinde ne yazdığını hâlâ bilmiyoruz.",
       "lines": [
         "Voynich el yazması, bilinmeyen bir alfabeyle yazılmış resimli bir kitap.",
@@ -29,11 +40,18 @@
       ],
       "closing": "Sizce bu kitap gerçek bir bilgi mi saklıyor? Yorumlara yazın.",
       "video_title": "Kimsenin okuyamadığı kitap: Voynich El Yazması",
-      "tags": ["voynich el yazması", "şifre", "tarih gizemi"]
+      "tags": [
+        "voynich el yazması",
+        "şifre",
+        "tarih gizemi"
+      ]
     },
     {
       "title": "Nazca Çizgileri",
-      "aliases": ["nazca", "nazca cizgileri"],
+      "aliases": [
+        "nazca",
+        "nazca cizgileri"
+      ],
       "hook": "Peru'da çölde dev çizimler var ve onları yapanlar bu resimleri hiç göremedi.",
       "lines": [
         "Nazca Çizgileri, Peru'nun güneyindeki çölde yer alıyor.",
@@ -45,11 +63,18 @@
       ],
       "closing": "Sizce bu çizimler kime hitap ediyordu? Yorumlara yazın.",
       "video_title": "Çöldeki dev çizimler: Nazca Çizgileri",
-      "tags": ["nazca çizgileri", "peru", "antik gizem"]
+      "tags": [
+        "nazca çizgileri",
+        "peru",
+        "antik gizem"
+      ]
     },
     {
       "title": "Mariana Çukuru",
-      "aliases": ["mariana", "mariana cukuru"],
+      "aliases": [
+        "mariana",
+        "mariana cukuru"
+      ],
       "hook": "Dünyanın en derin noktası okyanusta ve orada Everest'ten daha fazla derinlik var.",
       "lines": [
         "Mariana Çukuru, Pasifik Okyanusu'nda yer alan en derin deniz çukuru.",
@@ -61,11 +86,19 @@
       ],
       "closing": "Sizce okyanusun ne kadarı hâlâ bilinmiyor? Yorumlara yazın.",
       "video_title": "Okyanusun en derin noktası: Mariana Çukuru",
-      "tags": ["mariana çukuru", "okyanus", "derin deniz"]
+      "tags": [
+        "mariana çukuru",
+        "okyanus",
+        "derin deniz"
+      ]
     },
     {
       "title": "Anlamsız Sessizlik Odası",
-      "aliases": ["sessizlik odasi", "sessiz oda", "anechoic"],
+      "aliases": [
+        "sessizlik odasi",
+        "sessiz oda",
+        "anechoic"
+      ],
       "hook": "Dünyanın en sessiz odasında on dakika geçirmek çoğu insan için zor.",
       "lines": [
         "Yankısız odalar, sesi tamamen emecek şekilde tasarlanıyor.",
@@ -77,11 +110,19 @@
       ],
       "closing": "Sizce tam sessizlikte ne duyardınız? Yorumlara yazın.",
       "video_title": "Dünyanın en sessiz odasında ne olur?",
-      "tags": ["sessizlik", "insan vücudu", "bilim"]
+      "tags": [
+        "sessizlik",
+        "insan vücudu",
+        "bilim"
+      ]
     },
     {
       "title": "Arıların Dansı",
-      "aliases": ["ari dansi", "arilar", "bal arisi"],
+      "aliases": [
+        "ari dansi",
+        "arilar",
+        "bal arisi"
+      ],
       "hook": "Bir arı, yiyeceğin yerini arkadaşlarına dans ederek anlatıyor.",
       "lines": [
         "Bal arıları kovana döndüklerinde özel bir hareket yapıyor.",
@@ -93,11 +134,18 @@
       ],
       "closing": "Hayvanların başka hangi şaşırtıcı yetenekleri var? Yorumlara yazın.",
       "video_title": "Arılar dans ederek konuşuyor",
-      "tags": ["arılar", "hayvan davranışı", "doğa gerçekleri"]
+      "tags": [
+        "arılar",
+        "hayvan davranışı",
+        "doğa gerçekleri"
+      ]
     },
     {
       "title": "Işık Kirliliği",
-      "aliases": ["isik kirliligi", "isik"],
+      "aliases": [
+        "isik kirliligi",
+        "isik"
+      ],
       "hook": "Şehirde büyüyen çocukların çoğu Samanyolu'nu hiç görmedi.",
       "lines": [
         "Işık kirliliği, yapay ışığın gece gökyüzünü aydınlatmasıdır.",
@@ -109,11 +157,19 @@
       ],
       "closing": "En son ne zaman yıldızları net gördünüz? Yorumlara yazın.",
       "video_title": "Kaybolan yıldızlar: ışık kirliliği",
-      "tags": ["ışık kirliliği", "gökyüzü", "doğa"]
+      "tags": [
+        "ışık kirliliği",
+        "gökyüzü",
+        "doğa"
+      ]
     },
     {
       "title": "Uykuda Beyin Temizliği",
-      "aliases": ["uyku", "beyin temizligi", "uykuda beyin"],
+      "aliases": [
+        "uyku",
+        "beyin temizligi",
+        "uykuda beyin"
+      ],
       "hook": "Beyniniz her gece kendini yıkıyor. Ve bu işlem uyanıkken olmuyor.",
       "lines": [
         "Beyin, uyku sırasında gün boyunca biriken atıkları temizliyor.",
@@ -125,7 +181,14 @@
       ],
       "closing": "Günde kaç saat uyuyorsunuz? Yorumlara yazın.",
       "video_title": "Beyniniz uykuda kendini temizliyor",
-      "tags": ["uyku", "beyin", "sağlık gerçekleri"]
+      "tags": [
+        "uyku",
+        "beyin",
+        "sağlık gerçekleri"
+      ]
     }
+  ],
+  "used": [
+    "Bermuda Şeytan Üçgeni"
   ]
 }
