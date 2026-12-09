@@ -15,7 +15,7 @@ from klip import pipeline
 def main() -> int:
     parser = argparse.ArgumentParser(description="Videodan dikey klipler keser.")
     parser.add_argument("--url", required=True, help="Herkese açık video linki.")
-    parser.add_argument("--count", type=int, default=4, choices=[1, 2, 4, 6, 10, 25])
+    parser.add_argument("--count", type=int, default=4, choices=[1, 2, 3, 4, 6, 10, 25])
     parser.add_argument("--min", type=float, default=10.0, dest="min_s",
                         help="En kısa klip (saniye).")
     parser.add_argument("--max", type=float, default=60.0, dest="max_s",
