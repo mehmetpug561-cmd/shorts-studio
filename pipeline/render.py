@@ -94,7 +94,8 @@ def assemble(
     total: float,
     log=print,
 ) -> None:
-    """Cross fade clips, burn captions, mix voice and music."""
+    """Cross fade clips, burn captions, mix voice and music. Runs in work dir."""
+    work = clips[0].parent
     cmd = [config.ffmpeg(), "-y", "-v", "error"]
     for clip in clips:
         cmd += ["-i", _filter_path(clip)]
