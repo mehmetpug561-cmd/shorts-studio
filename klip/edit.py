@@ -1,6 +1,7 @@
-"""Dikey klip Ã¼retimi: kÄ±rpma, zoom, kanca yazÄ±sÄ±, altyazÄ±, ses normalize."""
+"""Dikey klip Ã¼retimi: bÃ¶lÃ¼nmÃ¼ÅŸ ekran, zoom, kanca yazÄ±sÄ±, altyazÄ±, ses normalize."""
 from __future__ import annotations
 
+import math
 from pathlib import Path
 
 from PIL import ImageFont
@@ -11,6 +12,7 @@ from .whisper import Word
 ACCENT = "&H004AD5FF&"
 MAX_CAPTION_WORDS = 3
 MAX_LINE_WIDTH = 940
+FACE_POSITIONS = ("sol-ust", "sol-alt", "sag-ust", "sag-alt")
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont:
@@ -107,6 +109,84 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     path.write_text(header + "".join(events), encoding="utf-8")
 
 
+def _content_rect(source: Path) -> tuple[int, int, int, int, int, int]:
+    """Siyah bantlarÄ± bul; dÃ¶ner (src_w, src_h, rect_w, rect_h, rect_x, rect_y)."""
+    import subprocess
+
+    info = config.probe(source)
+    video = next(s for s in info["streams"] if s["codec_type"] == "video")
+    src_w, src_h = int(video["width"]), int(video["height"])
+    process = subprocess.run(
+        [config.ffmpeg(), "-hide_banner", "-ss", "2", "-t", "20", "-i", str(source),
+         "-vf", "cropdetect=24:16:0", "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    best = None
+    for line in process.stderr.splitlines():
+        if "crop=" in line:
+            try:
+                spec = line.split("crop=")[-1].split()[0]
+                w, h, x, y = (int(v) for v in spec.split(":"))
+                if w > 0 and h > 0:
+                    best = (w, h, x, y)
+            except ValueError:
+                continue
+    if best:
+        rw, rh, rx, ry = best
+        rw = min(rw, src_w)
+        rh = min(rh, src_h)
+        rx = max(0, min(rx, src_w - rw))
+        ry = max(0, min(ry, src_h - rh))
+    else:
+        rw, rh, rx, ry = src_w, src_h, 0, 0
+    return src_w, src_h, rw, rh, rx, ry
+
+
+def _gameplay_crop(rw: int, rh: int, centre: float) -> tuple[int, int, int, int]:
+    """Merkez hareketine gÃ¶re dikey 9:16 kÄ±rpma (content rect iÃ§inde)."""
+    target = 9 / 16
+    if rw / rh > target:
+        crop_h = rh
+        crop_w = int(rh * target) // 2 * 2
+        crop_x = int(min(max(centre * rw - crop_w / 2, 0), rw - crop_w))
+        crop_y = 0
+    else:
+        crop_w = rw
+        crop_h = int(rw / target) // 2 * 2
+        crop_x = 0
+        crop_y = int((rh - crop_h) / 2)
+    return crop_w, crop_h, crop_x, crop_y
+
+
+def _face_crop(
+    rw: int, rh: int, position: str, face_panel_h: int
+) -> tuple[int, int, int, int]:
+    """YÃ¼z kamerasÄ± bÃ¶lgesi (content rect iÃ§inde): (w, h, x, y).
+
+    En-boy oranÄ± hedef pane oranÄ± korunur; gerdirme yapÄ±lmaz.
+    """
+    panel_aspect = config.WIDTH / max(1, face_panel_h)
+    fh = max(64, rh // 3)
+    fw = int(fh * panel_aspect)
+    fw = min(fw, rw)
+    fh = min(fh, rh)
+    if fw <= 0 or fh <= 0:
+        return rw, rh, 0, 0
+    if position == "sol-ust":
+        fx, fy = 0, 0
+    elif position == "sol-alt":
+        fx, fy = 0, rh - fh
+    elif position == "sag-ust":
+        fx, fy = rw - fw, 0
+    elif position == "sag-alt":
+        fx, fy = rw - fw, rh - fh
+    else:
+        fx, fy = 0, 0
+    fx = max(0, min(fx, rw - fw))
+    fy = max(0, min(fy, rh - fh))
+    return fw, fh, fx, fy
+
+
 def render_clip(
     source: Path,
     start: float,
@@ -118,58 +198,69 @@ def render_clip(
     work_dir: Path,
     index: int,
     content_rect: tuple[int, int, int, int] | None = None,
+    face_region: str | None = None,
+    peaks: list[float] | None = None,
+    face_size: float = 0.4,
 ) -> None:
-    info = config.probe(source)
-    video = next(s for s in info["streams"] if s["codec_type"] == "video")
-    width, height = int(video["width"]), int(video["height"])
-    rect_w, rect_h, rect_x, rect_y = content_rect or (width, height, 0, 0)
-    rect_w = min(rect_w, width)
-    rect_h = min(rect_h, height)
-    rect_x = max(0, min(rect_x, width - rect_w))
-    rect_y = max(0, min(rect_y, height - rect_h))
-    width, height = rect_w, rect_h
-    target = 9 / 16
-    if width / height > target:
-        crop_h = height
-        crop_w = int(height * target) // 2 * 2
-        crop_x = int(min(max(centre * width - crop_w / 2, 0), width - crop_w))
-        crop_y = 0
-    else:
-        crop_w = width
-        crop_h = int(width / target) // 2 * 2
-        crop_x = 0
-        crop_y = int((height - crop_h) / 2)
+    peaks = peaks or []
     duration = max(0.5, end - start)
-
     ass_file = work_dir / f"clip_{index:02d}.ass"
     build_ass(ass_file, start, end, words, hook)
 
-    zoom = 1.06
-    zw, zh = int(config.WIDTH * zoom) // 2 * 2, int(config.HEIGHT * zoom) // 2 * 2
-    vf = (
-        f"crop={width}:{height}:{rect_x}:{rect_y},"
-        f"crop={crop_w}:{crop_h}:{crop_x}:{crop_y},"
-        f"scale={zw}:{zh}:flags=lanczos,"
-        f"crop={config.WIDTH}:{config.HEIGHT}:"
-        "x='(in_w-out_w)/2+sin(t*0.35)*10':y='(in_h-out_h)/2+cos(t*0.28)*12',"
-        f"ass=filename={ass_file}:fontsdir={config.FONTS},"
-        "format=yuv420p"
-    )
-    fade_out = max(0.0, duration - 0.4)
-    af = (
-        f"loudnorm=I=-16:TP=-1.5:LRA=11,"
-        f"afade=t=in:st=0:d=0.15,afade=t=out:st={fade_out:.2f}:d=0.35"
-    )
-    config.run(
-        [
-            config.ffmpeg(), "-y", "-v", "error",
-            "-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", str(source),
-            "-vf", vf, "-af", af,
-            "-r", str(config.FPS),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-pix_fmt", "yuv420p", "-profile:v", "high",
-            "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
-            "-movflags", "+faststart",
-            str(out),
-        ]
-    )
+    src_w, src_h, rw, rh, rx, ry = _content_rect(source)
+    # content_rect parametresi varsa onu kullan
+    if content_rect:
+        crw, crh, crx, cry = content_rect
+        rw, rh, rx, ry = min(crw, src_w), min(crh, src_h), max(0, min(crx, src_w - crw)), max(0, min(cry, src_h - crh))
+
+  gl, gh, gx, gy = _gameplay_crop(rw, rk‹‹ˆ‚‚‚ˆ˜XÙWÜ™YÚ[ÛˆH
+˜XÙWÜ™YÚ[ÛˆÜˆˆŠKœİš\
+
+K›İÙ\Š
+Bˆ\ÙWÙ˜XÙHH˜XÙWÜ™YÚ[Ûˆ[ˆPÑWÔÔÒUSÓ”Â‚ˆÈpïˆ[™[H›Ş]]H
+ZÜ˜[ˆpïÜÙZÛq'Ú[š[ˆpï™\ÚJBˆ˜XÙWÜÚ^™HHZ[ŠKX^
+ŒÍK›Ø]
+˜XÙWÜÚ^™HÜˆ
+JJBˆ˜XÙWÚH[
+ÛÛ™šYË’RQÒ
+ˆ˜XÙWÜÚ^™JBˆØ[YWÚHÛÛ™šYË’RQÒH˜XÙWÚ‚ˆÈZÈpí››0ï[ˆ˜^›H	LMH›ÛÛH
+]™[YH[ÚÊBˆ›ÛÛWÙ^ˆHˆ›Z[ŠKŒMKKŒ
+ÌŒMJŠÛ‹ÊÙ\˜][Û‹ŒÙŸJØÛÛ™šYË‘”ßJJJH‚‚ˆ˜YWÛİ]Üİ\HX^
+Œ\˜][ÛˆHŒŠBˆ˜YWÛİ]Ù\ˆHZ[ŠŒ‹\˜][ÛˆÈŠHYˆ\˜][Ûˆˆ[ÙHŒB‚ˆÈ˜\ÙHİ™X[H
+LNLŒ
+H0ï™][ZBˆYˆ\ÙWÙ˜XÙN‚ˆËšHHÙ˜XÙWØÜ›Ü
+Ëš˜XÙWÜ™YÚ[Û‹˜XÙWÚ
+Bˆ˜XÙWØXœ×ŞH
+Èˆ˜XÙWØXœ×ŞHHH
+ÈBˆØ[YWØXœ×ŞH
+ÈŞˆØ[YWØXœ×ŞHHH
+ÈŞB‚ˆÈpïˆÛİ™\ˆ™^XH[ˆ˜^›H	LML°ïpïYH
+ÈÚ^XZÛİK[˜Ş›ÜËYšYˆÙ\ÚÚ[›qgİ\›YBˆ˜XÙWØÛİ™\ˆHX^
+ÛÛ™šYË•ÒQÈX^
+KÊK˜XÙWÚÈX^
+Kš
+JBˆYˆ˜XÙWØÛİ™\ˆHKN‚ˆ˜XÙWÙš[\ˆH
+ˆˆ–Ì—XÜ›Ü^ÙßNÙšNÙ˜XÙWØXœ×ŞNÙ˜XÙWØXœ×Ş_K‚ˆˆœØØ[O^ØÛÛ™šYË•ÒQNÙ˜XÙWÚN™›Ü˜ÙWÛÜšYÚ[˜[Ø\ÜXİÜ˜][ÏZ[˜Ü™X\ÙN™›YÜÏ[[˜Ş›ÜË‚ˆˆ˜Ü›Ü^ØÛÛ™šYË•ÒQNÙ˜XÙWÚK[œÚ\œMNNŒNNŒÙ˜XÙWNÈ‚ˆ
+Bˆ[ÙN‚ˆ˜XÙWÙš[\ˆH
+ˆˆ–Ì—XÜ›Ü^ÙßNÙšNÙ˜XÙWØXœ×ŞNÙ˜XÙWØXœ×Ş_K‚ˆˆœØØ[O][˜ÊZ
+ŒKKÌŠJŒ[˜ÊZ
+ŒKKÌŠJŒ™›YÜÏ[[˜Ş›ÜË‚ˆˆ[œÚ\œMNNŒNNŒ‚ˆˆœY^ØÛÛ™šYË•ÒQNÙ˜XÙWÚNŠİËZ]ÊKÌŠÚZZ
+KÌ˜›XÚÖÙ˜XÙWNÈ‚ˆ
+BˆÈŞ][ˆÛİ™\‹[ˆ˜^›H	LMHZÈpí››0ï›ÛÛKÚ^XZ›ñgÛZÈ[ÚÂˆØ[YWÙš[\ˆH
+ˆˆ–Ì—XÜ›Ü^ÜßNÜšNÜNÜ_KÜ›Ü^ÙİßNÙÚNÙŞNÙŞ_K‚ˆˆœØØ[O^ØÛÛ™šYË•ÒQNÙØ[YWÚN™›Ü˜ÙWÛÜšYÚ[˜[Ø\ÜXİÜ˜][ÏZ[˜Ü™X\ÙN™›YÜÏ[[˜Ş›ÜË‚ˆˆ˜Ü›Ü^ØÛÛ™šYË•ÒQNÙØ[YWÚK‚ˆˆ›ÛÛ\[^IŞŞ›ÛÛWÙ^ŸIÎIÚ]ËÌ‹J]ËŞ›ÛÛKÌŠIÎOIÚZÌ‹JZŞ›ÛÛKÌŠIÎ™LNœÏ^ØÛÛ™šYË•ÒQ^ÙØ[YWÚN™œÏ^ØÛÛ™šYË‘”ßVÙØ[YWNÈ‚ˆ
+Bˆš[\—ØÛÛ\^H
+ˆ˜XÙWÙš[\ˆ
+ÈØ[YWÙš[\ˆ
+Âˆˆ–Ù˜XÙWVÙØ[YW]œİXÚÏZ[œ]ÏL‹˜]Ø›Ş^LO^Ù˜XÙWÚH_NÏ^ØÛÛ™šYË•ÒQNšL˜ÛÛÜX›XÚÎYš[Ø˜\ÙWNÈ‚ˆ
+Bˆ[ÙN‚ˆš[\—ØÛÛ\^H
+ˆˆ–Ì—XÜ›Ü^ÜßNÜšNÜNÜ_KÜ›Ü^ÙİßNÙÚNÙŞNÙŞ_K‚ˆˆœØØ[O^ØÛÛ™šYË•ÒQNØÛÛ™šYË’RQÒN™›Ü˜ÙWÛÜšYÚ[˜[Ø\ÜXİÜ˜][ÏZ[˜Ü™X\ÙN™›YÜÏ[[˜Ş›ÜË‚ˆˆ˜Ü›Ü^ØÛÛ™šYË•ÒQNØÛÛ™šYË’RQÒK‚ˆˆ›ÛÛ\[^IŞŞ›ÛÛWÙ^ŸIÎIÚ]ËÌ‹J]ËŞ›ÛÛKÌŠIÎOIÚZÌ‹JZŞ›ÛÛKÌŠIÎ™LNœÏ^ØÛÛ™šYË•ÒQ^ØÛÛ™šYË’RQÒN™œÏ^ØÛÛ™šYË‘”ßVØ˜\ÙWNÈ‚ˆ
+B‚ˆZ[H
+ˆˆ–Ø˜\ÙWX\ÜÏYš[[˜[YO^Ø\Ü×Ùš[_N™›ÛÙ\^ØÛÛ™šYË‘“Ó•ßVÜİX—NÈ‚ˆˆ–ÜİX—Y˜YO]Z[œİL™LŒ‹˜YO][İ]œİ^Ù˜YWÛİ]Üİ\‹Œ™ŸN™^Ù˜YWÛİ]Ù\‹Œ™ŸK›Ü›X]^]]ŒÛİ]H‚ˆ
+Bˆš[\—ØÛÛ\^
+ÏHZ[‚ˆYˆH
+ˆˆ›İY›Ü›OROKLM•KLKN“OLLK‚ˆˆ˜Y˜YO]Z[œİL™LŒMKY˜YO][İ]œİ^ÛX^
+Œ\˜][ÛˆHŒÍJN‹Œ™ŸN™LŒÍH‚ˆ
+BˆÛÛ™šYËœ[ŠˆÂˆÛÛ™šYË™™›\YÊ
+K‹^H‹‹]ˆ‹™\œ›Üˆ‹ˆ‹\ÜÈ‹ˆÜİ\‹ŒÙŸH‹‹]‹ˆÙ\˜][Û‹ŒÙŸH‹‹ZH‹İŠÛİ\˜ÙJKˆ‹Yš[\—ØÛÛ\^‹š[\—ØÛÛ\^ˆ‹[X\‹–Ûİ]H‹‹[X\‹Œ˜OÈ‹ˆ‹\ˆ‹İŠÛÛ™šYË‘”ÊKˆ‹XÎˆ‹›X‹‹\™\Ù]‹™\Y˜\İ‹‹XÜ™ˆ‹ŒŒH‹ˆ‹\^Ù›]‹]]Œ‹‹\›Ùš[Nˆ‹šYÚ‹ˆ‹XÎ˜H‹˜XXÈ‹‹X˜H‹ŒMŒÈ‹‹X\ˆ‹‹ˆ‹XYˆ‹Y‹ˆ‹[[İ™›YÜÈ‹ŠÙ˜\İİ\‹ˆİŠİ]
+KˆBˆ
+B
