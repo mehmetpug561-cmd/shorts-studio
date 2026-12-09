@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Test çıktıları repoda tutulmaz
+videos/
+output/
+tmp/
+tools/
+assets/fonts.conf
+
+*.mp4
+*.mp3
+*.wav

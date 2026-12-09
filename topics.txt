@@ -1,0 +1,6 @@
+# Ek konular: her satır bir konu. Bu konularda hazır bilgi yoktur,
+# hat genel ve güvenli cümlelerle senaryo üretir.
+# Satır başındaki # işareti yorum demektir.
+Deniz altındaki sesler
+Kayıp uygarlıklar
+Rüyaların bilimi
