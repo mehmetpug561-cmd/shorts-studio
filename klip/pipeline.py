@@ -62,15 +62,18 @@ def make_clips(
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True, exist_ok=True)
 
+    problem = download.validate(url)
+    if problem:
+        shutil.rmtree(work, ignore_errors=True)
+        raise RuntimeError(problem)
+
     progress(2, "Video indiriliyor...")
     try:
         source, slug = download.download(url, work, progress)
     except download.DownloadError as error:
         raise RuntimeError(str(error)) from error
-    except Exception as error:  # noqa: BLE001
-        raise RuntimeError(
-            "Video indirilemedi. Linki kontrol edin; bazı siteler giriş ister."
-        ) from error
+    except Exception:  # noqa: BLE001 - teknik ayrıntı kullanıcıya yazılmaz
+        raise RuntimeError(download.BAD_LINK_MSG) from None
 
     duration = config.duration_of(source)
     if duration < 3:
