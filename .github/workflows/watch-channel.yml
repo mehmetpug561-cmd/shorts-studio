@@ -4,6 +4,10 @@ name: Kanal izle
 # Ayarlar: config.json → watch.enabled, watch.channel_id.
 # Elle çalıştırma: Actions → "Kanal izle" → Run workflow.
 # YouTube'a yükleme varsayılan kapalıdır: kimlik dosyaları yoksa atlanır.
+#
+# Not: GitHub sunucuları YouTube'dan video indiremez ("Sign in to confirm you're
+# not a bot"). İndirme başarısız olursa iş kırmızı olmaz, state.json değişmez ve
+# video sonraki saatte tekrar denenir. İsteğe bağlı: YT_COOKIES secret'ı.
 
 on:
   schedule:
@@ -59,8 +63,23 @@ jobs:
         if: steps.check.outputs.new != 'true'
         run: echo "Yeni video yok. Çıkılıyor."
 
-      - name: Cut clips
+      - name: Write YouTube cookies (optional)
         if: steps.check.outputs.new == 'true'
+        env:
+          YT_COOKIES: ${{ secrets.YT_COOKIES }}
+        run: |
+          if [ -n "$YT_COOKIES" ]; then
+            printf '%s' "$YT_COOKIES" > "$RUNNER_TEMP/cookies.txt"
+            echo "YTDLP_COOKIES=$RUNNER_TEMP/cookies.txt" >> "$GITHUB_ENV"
+            echo "Çerez dosyası hazır."
+          else
+            echo "Çerez yok. İndirme engellenirse iş atlanır."
+          fi
+
+      - name: Cut clips
+        id: cut
+        if: steps.check.outputs.new == 'true'
+        continue-on-error: true
         run: |
           python3 make_clips.py \
             --url "${{ steps.check.outputs.url }}" \
@@ -68,8 +87,14 @@ jobs:
             --min 15 \
             --max 60
 
+      - name: Report download problem
+        if: steps.check.outputs.new == 'true' && steps.cut.outcome == 'failure'
+        run: |
+          echo "Klipler üretilemedi. YouTube bulut sunucularından indirmeyi engelliyor olabilir."
+          echo "state.json değişmedi. Video sonraki saatte tekrar denenecek."
+
       - name: Upload to YouTube (optional)
-        if: steps.check.outputs.new == 'true'
+        if: steps.cut.outcome == 'success'
         run: |
           python3 youtube_upload.py \
             --video "$(ls -1dt output/*/clip_01.mp4 | head -1)" \
@@ -77,7 +102,7 @@ jobs:
             --tags "shorts"
 
       - name: Publish to GitHub Pages
-        if: steps.check.outputs.new == 'true'
+        if: steps.cut.outcome == 'success'
         env:
           REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         run: |
@@ -99,7 +124,7 @@ jobs:
           git push origin gh-pages
 
       - name: Mark video as processed
-        if: steps.check.outputs.new == 'true'
+        if: steps.cut.outcome == 'success'
         run: |
           set -euo pipefail
           python3 watch.py mark \
@@ -113,7 +138,7 @@ jobs:
           git push origin HEAD:main
 
       - name: Upload clips
-        if: steps.check.outputs.new == 'true'
+        if: steps.cut.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: kanal-klipleri
