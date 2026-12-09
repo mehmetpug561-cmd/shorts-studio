@@ -147,7 +147,58 @@ async function latestRun(env, workflow) {
   };
 }
 
-async function pub` let message = run.status;
+async function publishedClips(env) {
+  const listing = await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/klipler?ref=gh-pages`);
+  if (!listing.ok || !Array.isArray(listing.data)) return [];
+  const out = [];
+  for (const folder of listing.data.filter((item) => item.type === "dir").slice(0, 3)) {
+    const files = await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/klipler/${folder.name}?ref=gh-pages`);
+    if (!files.ok || !Array.isArray(files.data)) continue;
+    const info = files.data.find((item) => item.name === "info.json");
+    let data = {};
+    if (info && info.download_url) {
+      const raw = await fetch(info.download_url);
+      if (raw.ok) data = await raw.json().catch(() => ({}));
+    }
+    const clips = (data.clips || [])
+      .filter((clip) => clip.file)
+      .map((clip) => ({
+        file: clip.file,
+        duration: clip.duration,
+        size_mb: clip.size_mb,
+        url: `${env.PAGES_URL}/klipler/${folder.name}/${clip.file}`,
+      }));
+    if (clips.length) out.push({ folder: folder.name, source: data.source_url || "", clips });
+  }
+  return out;
+}
+
+async function status(env, request) {
+  const [clips, watch, video] = await Promise.all([
+    latestRun(env, "make-clips.yml"),
+    latestRun(env, "watch-channel.yml"),
+    latestRun(env, "make-video.yml"),
+  ]);
+  return json(
+    { ok: true, clips_run: clips, watch_run: watch, video_run: video, published: await publishedClips(env) },
+    200,
+    env,
+    request,
+  );
+}
+
+async function progress(env, request) {
+  const url = new URL(request.url);
+  const workflow = url.searchParams.get("workflow") || "make-clips.yml";
+  const run = await latestRun(env, workflow);
+  if (!run) {
+    return json({ ok: true, percent: 0, message: "Ã‡alÄ±ÅŸma bulunamadÄ±.", run: null, step: "" }, 200, env, request);
+  }
+  const jobsRes = await ghhenv, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/runs/${run.id}/jobs?per_page=20`);
+  const job = (jobsRes.ok && jobsRes.data && Array.isArray(jobsRes.data.jobs)) ? jobsRes.data.jobs[0] : null;
+  const steps = (job && Array.isArray(job.steps)) ? job.steps : [];
+  let percent = 0;
+  let message = run.status;
   let stepName = "";
   if (run.status === "completed") {
     if (run.conclusion === "success") {
@@ -192,4 +243,28 @@ export default {
       return new Response(null, { status: 204, headers: cors(request.headers.get("origin")) });
     }
     if (!env.GITHUB_TOKEN) {
-      return json({ error: "Worker kurulumu eksik: GITHUB_TOKEN tanÄ±mlÄ°‘—}§}­•¹±•È¸ˆô°€ÔÀÀ°•¹Ø°É•ÅÕ•ÍĞ¤ì(€€€ô(€€€¥˜€¡•¹Ø¹A91}-d€˜˜É•ÅÕ•ÍĞ¹¡•…‘•ÉÌ¹•Ğ ‰àµÁ…¹•°µ­•äˆ¤€„ôô•¹Ø¹A91}-d¤ì(€€€€€É•ÑÕÉ¸©Í½¸¡ì•ÉÉ½Èè€‰A…¹•°…¹…¡Ñ…ËÄ—•ÉÍ¥è¸ˆô°€ĞÀÄ°•¹Ø°É•ÅÕ•ÍĞ¤ì(€€€ô((€€€½¹ÍĞÕÉ°€ô¹•ÜUI0¡É•ÅÕ•ÍĞ¹ÕÉ°¤ì(€€€¥˜€¡ÕÉ°¹Á…Ñ¡¹…µ”€ôôô€ˆ½ÍÑ…ÉĞˆ€˜˜É•ÅÕ•ÍĞ¹µ•Ñ¡½€ôôô€‰A=MPˆ¤ì(€€€€€±•Ğ‰½‘ä€ôíôì(€€€€€ÑÉäì(€€€€€€€‰½‘ä€ô…İ…¥ĞÉ•ÅÕ•ÍĞ¹©Í½¸ ¤ì(€€€€€ô…Ñ €¡|¤ì(€€€€€€€É•ÑÕÉ¸©Í½¸¡ì•ÉÉ½Èè€‰ÙÙ‘”)M=8‘—}¥°¸ˆô°€ĞÀÀ°•¹Ø°É•ÅÕ•ÍĞ¤ì(€€€€€ô(€€€€€É•ÑÕÉ¸ÍÑ…ÉĞ¡•¹Ø°‰½‘ä°É•ÅÕ•ÍĞ¤ì(€€€ô(€€€¥˜€¡ÕÉ°¹Á…Ñ¡¹…µ”€ôôô€ˆ½ÍÑ…ÑÕÌˆ€˜˜É•ÅÕ•ÍĞ¹µ•Ñ¡½€ôôô€‰Pˆ¤ì(€€€€€É•ÑÕÉ¸ÍÑ…ÑÕÌ¡•¹Ø°É•ÅÕ•ÍĞ¤ì(€€€ô(€€€¥˜€¡ÕÉ°¹Á…Ñ¡¹…µ”€ôôô€ˆ½ÁÉ½É•ÍÌˆ€˜˜É•ÅÕ•ÍĞ¹µ•Ñ¡½€ôôô€‰Pˆ¤ì(€€€€€É•ÑÕÉ¸ÁÉ½É•ÍÌ¡•¹Ø°É•ÅÕ•ÍĞ¤ì(€€€ô(€€€É•ÑÕÉ¸©Í½¸¡ì•ÉÉ½Èè€‰	¥±¥¹µ•å•¸å½°¸€½ÍÑ…ÉĞ°€½ÍÑ…ÑÕÌÙ•å„€½ÁÉ½É•ÍÌ­Õ±±…»Å¸¸ˆô°€ĞÀĞ°•¹Ø°É•ÅÕ•ÍĞ¤ì(€ô°)ôì(
+      return json({ error: "Worker kurulumu eksik: GITHUB_TOKEN tanÄ±mlÄ± deÄŸil." }, 500, env, request);
+    }
+    if (env.PANEL_KEY && request.headers.get("x-panel-key") !== env.PANEL_KEY) {
+      return json({ error: "Panel anahtarÄ± geÃ§ersiz." }, 401, env, request);
+    }
+
+    const url = new URL(request.url);
+    if (url.pathname === "/start" && request.method === "POST") {
+      let body = {};
+      try {
+        body = await request.json();
+      } catch (_) {
+        return json({ error: "GÃ¶vde JSON deÄŸil." }, 400, env, request);
+      }
+      return start(env, body, request);
+    }
+    if (url.pathname === "/status" && request.method === "GET") {
+      return status(env, request);
+    }
+    if (url.pathname === "/progress" && request.method === "GET") {
+      return progress(env, request);
+    }
+    return json({ error: "Bilinmeyen yol. /start, /status veya /progress kullanÄ±n." }, 404, env, request);
+  },
+};
