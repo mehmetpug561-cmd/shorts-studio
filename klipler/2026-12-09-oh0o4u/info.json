@@ -1,0 +1,76 @@
+{
+  "source_url": "https://files.catbox.moe/oh0o4u.mp4",
+  "source_duration": 3109.84,
+  "clip_count": 4,
+  "requested_min": 20.0,
+  "requested_max": 45.0,
+  "created_at": "2026-12-09T16:45:26",
+  "whisper_note": "Whisper yok: altyazı ve konuşma analizi atlandı.",
+  "clips": [
+    {
+      "index": 1,
+      "file": "clip_01.mp4",
+      "note": "clip_01.txt",
+      "start": 104.0,
+      "end": 127.0,
+      "duration": 23.0,
+      "score": 0.4942,
+      "reasons": [
+        "sahne değişimi ve hareket yoğun"
+      ],
+      "hook": "Oh0O4U",
+      "size_mb": 7.66,
+      "url": "/output/oh0o4u/clip_01.mp4",
+      "download_url": "/download-output/oh0o4u/clip_01.mp4"
+    },
+    {
+      "index": 2,
+      "file": "clip_02.mp4",
+      "note": "clip_02.txt",
+      "start": 533.0,
+      "end": 553.0,
+      "duration": 20.0,
+      "score": 0.4838,
+      "reasons": [
+        "ses enerjisi yüksek"
+      ],
+      "hook": "Oh0O4U",
+      "size_mb": 4.19,
+      "url": "/output/oh0o4u/clip_02.mp4",
+      "download_url": "/download-output/oh0o4u/clip_02.mp4"
+    },
+    {
+      "index": 3,
+      "file": "clip_03.mp4",
+      "note": "clip_03.txt",
+      "start": 917.0,
+      "end": 939.0,
+      "duration": 22.0,
+      "score": 0.4935,
+      "reasons": [
+        "sahne değişimi ve hareket yoğun"
+      ],
+      "hook": "Oh0O4U",
+      "size_mb": 7.4,
+      "url": "/output/oh0o4u/clip_03.mp4",
+      "download_url": "/download-output/oh0o4u/clip_03.mp4"
+    },
+    {
+      "index": 4,
+      "file": "clip_04.mp4",
+      "note": "clip_04.txt",
+      "start": 1228.0,
+      "end": 1248.0,
+      "duration": 20.0,
+      "score": 0.532,
+      "reasons": [
+        "ses enerjisi yüksek"
+      ],
+      "hook": "Oh0O4U",
+      "size_mb": 3.89,
+      "url": "/output/oh0o4u/clip_04.mp4",
+      "download_url": "/download-output/oh0o4u/clip_04.mp4"
+    }
+  ],
+  "elapsed_seconds": 97.8
+}

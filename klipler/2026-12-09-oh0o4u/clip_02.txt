@@ -1,10 +1,10 @@
-Klip: clip_03.mp4
-Başlangıç: 1237.00 sn
-Bitiş: 1247.00 sn
-Süre: 10.00 sn
-Puan: 0.5524
+Klip: clip_02.mp4
+Başlangıç: 533.00 sn
+Bitiş: 553.00 sn
+Süre: 20.00 sn
+Puan: 0.4838
 Neden seçildi: ses enerjisi yüksek
-Kanca yazısı: 25Lraxmhkmlh8Lql
+Kanca yazısı: Oh0O4U
 Altyazı: yok
 
 Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),

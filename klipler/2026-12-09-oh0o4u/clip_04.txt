@@ -1,10 +1,10 @@
 Klip: clip_04.mp4
-Başlangıç: 1477.00 sn
-Bitiş: 1487.00 sn
-Süre: 10.00 sn
-Puan: 0.5139
-Neden seçildi: sahne değişimi ve hareket yoğun
-Kanca yazısı: 25Lraxmhkmlh8Lql
+Başlangıç: 1228.00 sn
+Bitiş: 1248.00 sn
+Süre: 20.00 sn
+Puan: 0.5320
+Neden seçildi: ses enerjisi yüksek
+Kanca yazısı: Oh0O4U
 Altyazı: yok
 
 Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
