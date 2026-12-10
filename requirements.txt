@@ -1,5 +1,7 @@
 edge-tts>=6.1.0
 Pillow>=10.0.0
 opencv-python-headless>=4.8.0
+# PyAV 19+ removed metadata_errors kwarg used by faster-whisper 1.2.x
+av<19
 # İsteğe bağlı: altyazı ve konuşma analizi için. Kurulmazsa klip altyazısız üretilir.
 faster-whisper>=1.0.0
