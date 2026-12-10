@@ -1,1 +1,221 @@
-<�s�D
+"""Klip kesici akışı: indir → analiz → seç → kes → paketle."""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import time
+import zipfile
+from pathlib import Path
+
+from . import analyze, config, download, edit, select, whisper
+from .whisper import Word
+
+def _speech_peaks(track, words, start, end):
+    """Konuşma enerjisi yüksek anlar (punch-in için)."""
+    peaks = []
+    # Whisper kelime işaretleri
+    for word in words:
+        if not (start - 0.2 <= word.start <= end):
+            continue
+        text = word.text.strip()
+        if text.endswith(("!", "?")) or (text.isupper() and len(text) > 2):
+            peaks.append(word.start)
+    # Ses enerjisi yerel maksimumları
+    levels = getattr(track, "audio", [])
+    step = getattr(track, "step", 0.25)
+    first = track.index(start)
+    last = track.index(end)
+    for i in range(first + 1, max(first + 2, last)):
+        if i <= 0 or i >= len(levels) - 1:
+            continue
+        if levels[i] > 0.7 and levels[i] >= levels[i - 1] and levels[i] >= levels[i + 1]:
+            t = i * step
+            if start <= t <= end:
+                peaks.append(t)
+    # Tekrarları ve yakınları temizle
+    peaks = sorted(set(round(p, 2) for p in peaks))
+    filtered = []
+    for p in peaks:
+        if not filtered or p - filtered[-1] >= 1.5:
+            filtered.append(p)
+    return filtered[:6]
+
+
+STOPWORDS = {
+    "bir", "ve", "bu", "da", "de", "ile", "için", "ama", "çok", "daha", "gibi",
+    "olarak", "ne", "ki", "mi", "mı", "mu", "mü", "the", "and", "you", "that",
+}
+
+
+def _hook_words(title: str, words: list[Word], start: float, end: float) -> str:
+    counts: dict[str, int] = {}
+    for word in words:
+        if not (start - 0.2 <= word.start <= end):
+            continue
+        clean = re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", word.text)
+        if len(clean) < 4 or clean.casefold() in STOPWORDS:
+            continue
+        counts[clean] = counts.get(clean, 0) + 1
+    if counts:
+        best = sorted(counts.items(), key=lambda kv: (-kv[1], -len(kv[0])))[:2]
+        return " ".join(word for word, _ in best)
+    candidates = [
+        w for w in re.split(r"\s+", title or "")
+        if len(re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", w)) >= 4
+        and w.casefold() not in STOPWORDS
+        and not re.search(r"\d{3,}|mp4|webm|video|trailer|final", w, re.IGNORECASE)
+    ]
+    return " ".join(candidates[:2]) or "İZLE"
+
+
+def _unique_dir(base: Path) -> Path:
+    path = base
+    index = 2
+    while path.exists():
+        path = base.with_name(f"{base.name}-{index}")
+        index += 1
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def make_clips(
+    url: str,
+    count: int,
+    min_s: float,
+    max_s: float,
+    job_id: str,
+    progress=print,
+    face_region: str | None = None,
+    face_size: float = 0.4,
+) -> dict:
+    """Klipleri üret. Hata durumunda Türkçe RuntimeError yükseltir."""
+    started = time.time()
+    work = config.WORK / job_id
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True, exist_ok=True)
+
+    problem = download.validate(url)
+    if problem:
+        shutil.rmtree(work, ignore_errors=True)
+        raise RuntimeError(problem)
+
+    progress(2, "Video indiriliyor...")
+    try:
+        source, slug = download.download(url, work, progress)
+    except download.DownloadError as error:
+        raise RuntimeError(str(error)) from error
+    except Exception:  # noqa: BLE001 - teknik ayrıntı kullanıcıya gösterilmez
+        raise RuntimeError(download.BAD_LINK_MSG) from None
+
+    duration = config.duration_of(source)
+    if duration < 3:
+        raise RuntimeError("Video çok kısa (3 saniyeden az). Başka bir link deneyin.")
+
+    progress(28, "Ses analiz ediliyor...")
+    words: list[Word] | None = None
+    whisper_note = "Whisper yok: altyazı ve konuşma analizi atlandı."
+    if whisper.available():
+        try:
+            words = whisper.transcribe(source, progress=lambda p, m: progress(30 + p * 0.1, m))
+        except Exception:  # noqa: BLE001
+            words = None
+            whisper_note = "Whisper çalışmadı: altyazısız devam edildi."
+    if words:
+        whisper_note = f"Whisper: {len(words)} kelime zamanlandı."
+
+    track = analyze.build_track(source, duration, words)
+    content_rect = analyze.detect_content_rect(source)
+    progress(58, "En çekici anlar seçiliyor...")
+    windows = select.pick(track, count, min_s, max_s, words)
+
+    out_dir = _unique_dir(config.OUTPUT / slug)
+    clips: list[dict] = []
+    total = max(1, len(windows))
+    for index, window in enumerate(windows, start=1):
+        percent = 62 + (index - 1) / total * 30
+        progress(percent, f"Klipler kesiliyor ({index}/{total})...")
+        hook = _hook_words(slug.replace("-", " ").title(), words or [], window.start, window.end)
+        clip_path = out_dir / f"clip_{index:02d}.mp4"
+        try:
+            peaks = _speech_peaks(track, words or [], window.start, window.end)
+            edit.render_clip(
+                source=source,
+                start=window.start,
+                end=window.end,
+                out=clip_path,
+                words=words or [],
+                hook=hook,
+                centre=analyze.centre_for(track, window.start, window.end),
+                work_dir=work,
+                index=index,
+                content_rect=content_rect,
+                face_region=face_region,
+                peaks=peaks,
+                face_size=face_size,
+            )
+        except Exception as error:  # noqa: BLE001
+            raise RuntimeError(
+                f"{index}. klip kesilemedi: {str(error)[:300]}"
+            ) from error
+        info = config.probe(clip_path)
+        real_duration = float(info["format"]["duration"])
+        size_mb = round(clip_path.stat().st_size / (1024 * 1024), 2)
+        note = clip_path.with_suffix(".txt")
+        note.write_text(
+            "\n".join([
+                f"Klip: clip_{index:02d}.mp4",
+                f"Başlangıç: {window.start:.2f} sn",
+                f"Bitiş: {window.end:.2f} sn",
+                f"Süre: {real_duration:.2f} sn",
+                f"Puan: {window.score:.4f}",
+                f"Neden seçildi: {', '.join(window.reasons)}",
+                f"Kanca yazısı: {hook}",
+                f"Altyazı: {'var' if words else 'yok'}",
+                "",
+                "Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),",
+                "sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.",
+            ]) + "\n",
+            encoding="utf-8",
+        )
+        clips.append({
+            "index": index,
+            "file": clip_path.name,
+            "note": note.name,
+            "start": window.start,
+            "end": window.end,
+            "duration": round(real_duration, 2),
+            "score": window.score,
+            "reasons": window.reasons,
+            "hook": hook,
+            "size_mb": size_mb,
+            "url": f"/output/{out_dir.name}/{clip_path.name}",
+            "download_url": f"/download-output/{out_dir.name}/{clip_path.name}",
+        })
+
+    progress(94, "Dosyalar paketleniyor...")
+    zip_path = out_dir / "clips.zip"
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for clip in clips:
+            archive.write(out_dir / clip["file"], clip["file"])
+            archive.write(out_dir / clip["note"], clip["note"])
+    summary = {
+        "source_url": url,
+        "source_duration": round(duration, 2),
+        "clip_count": len(clips),
+        "requested_min": min_s,
+        "requested_max": max_s,
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        "whisper_note": whisper_note,
+        "clips": clips,
+        "elapsed_seconds": round(time.time() - started, 1),
+    }
+    (out_dir / "info.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    shutil.rmtree(work, ignore_errors=True)
+    progress(100, "Bitti.")
+    summary["folder"] = out_dir.name
+    summary["zip_url"] = f"/download-output/{out_dir.name}/clips.zip"
+    summary["zip_size_mb"] = round(zip_path.stat().st_size / (1024 * 1024), 2)
+    return summary
