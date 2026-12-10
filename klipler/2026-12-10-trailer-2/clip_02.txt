@@ -1,0 +1,11 @@
+Klip: clip_02.mp4
+Başlangıç: 35.76 sn
+Bitiş: 51.90 sn
+Süre: 16.20 sn
+Puan: -0.0473
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Kanca yazısı: İnanmıyorum çabukları
+Altyazı: var
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
