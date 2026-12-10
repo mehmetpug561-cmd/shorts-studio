@@ -1,11 +1,11 @@
 Klip: clip_02.mp4
-Başlangıç: 1237.00 sn
-Bitiş: 1247.00 sn
-Süre: 10.00 sn
-Puan: 0.5524
-Neden seçildi: ses enerjisi yüksek
-Kanca yazısı: 25Lraxmhkmlh8Lql
-Altyazı: yok
+Başlangıç: 359.03 sn
+Bitiş: 371.48 sn
+Süre: 12.50 sn
+Puan: 0.4392
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Kanca yazısı: zaten sürü
+Altyazı: var
 
 Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
 sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
