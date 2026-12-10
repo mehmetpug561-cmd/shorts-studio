@@ -4,7 +4,7 @@
   "clip_count": 2,
   "requested_min": 10.0,
   "requested_max": 30.0,
-  "created_at": "2026-12-09T22:56:01",
+  "created_at": "2026-12-10T08:44:25",
   "whisper_note": "Whisper çalışmadı: altyazısız devam edildi.",
   "clips": [
     {
@@ -19,7 +19,7 @@
         "ses enerjisi yüksek"
       ],
       "hook": "25Lraxmhkmlh8Lql",
-      "size_mb": 2.7,
+      "size_mb": 1.89,
       "url": "/output/25lraxmhkmlh8lql/clip_01.mp4",
       "download_url": "/download-output/25lraxmhkmlh8lql/clip_01.mp4"
     },
@@ -35,10 +35,10 @@
         "ses enerjisi yüksek"
       ],
       "hook": "25Lraxmhkmlh8Lql",
-      "size_mb": 2.08,
+      "size_mb": 1.57,
       "url": "/output/25lraxmhkmlh8lql/clip_02.mp4",
       "download_url": "/download-output/25lraxmhkmlh8lql/clip_02.mp4"
     }
   ],
-  "elapsed_seconds": 77.4
+  "elapsed_seconds": 68.9
 }
