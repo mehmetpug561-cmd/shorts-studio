@@ -227,7 +227,7 @@ PAGE = """<!DOCTYPE html>
   <input id="topic" placeholder="Boş bırakırsan sıradaki konu seçilir" autocomplete="off">
   <button id="go">Video üret</button>
 
-  <div class="card"><a class="dl" href="/klip" style="margin:0;background:#1f6feb">Klip Kesici →</a></div>
+    <div class="card"><a class="dl" href="/klip" style="margin:0;background:#1f6feb">Klip Kesici →</a></div>
 
   <div class="card" id="statusCard">
     <div class="status" id="statusText"><strong>Hazır</strong>Konu yazıp düğmeye basın.</div>
@@ -293,6 +293,7 @@ go.addEventListener('click', async () => {
       body: JSON.stringify({topic: topic.value.trim()})
     });
     if (r.status === 409) {
+      const j = await r.json();
       setStatus('Zaten bir video üretiliyor', 'Bitmesini bekleyin.', 0);
       go.disabled = false;
       return;
@@ -760,7 +761,10 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "Zaten bir klip işi çalışıyor.", "busy": True},
                        HTTPStatus.CONFLICT)
             return
-        job = KLIP.submit(url, count, min_s, max_s)
+        face = data.get("face")
+        if face not in (None, "sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"):
+            face = None
+        job = KLIP.submit(url, count, min_s, max_s, None if face in (None, "kapali") else face)
         if job is None:
             self._json({"error": "Kuyruk dolu."}, HTTPStatus.CONFLICT)
             return
