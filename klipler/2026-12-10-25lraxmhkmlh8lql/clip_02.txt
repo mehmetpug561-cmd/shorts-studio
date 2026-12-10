@@ -1,10 +1,10 @@
 Klip: clip_02.mp4
-Başlangıç: 359.03 sn
-Bitiş: 371.48 sn
-Süre: 12.50 sn
-Puan: 0.4392
+Başlangıç: 601.46 sn
+Bitiş: 615.30 sn
+Süre: 13.90 sn
+Puan: 0.4383
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Kanca yazısı: zaten sürü
+Kanca yazısı: investigator undisturbed
 Altyazı: var
 
 Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),

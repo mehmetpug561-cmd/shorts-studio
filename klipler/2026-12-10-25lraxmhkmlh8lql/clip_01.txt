@@ -1,10 +1,10 @@
 Klip: clip_01.mp4
-Başlangıç: 5.36 sn
-Bitiş: 15.42 sn
-Süre: 10.10 sn
-Puan: 0.4451
+Başlangıç: 521.24 sn
+Bitiş: 539.48 sn
+Süre: 18.30 sn
+Puan: 0.4268
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Kanca yazısı: kork karşınızdayız
+Kanca yazısı: Staggers benziyor
 Altyazı: var
 
 Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
