@@ -251,12 +251,13 @@ def _face_crop(
         fw = min(int(fh * aspect), rw)
         if position == "sol-alt":
             fx, fy = 0, rh - fh
-        elif position == "sag-ust":
-            fx, fy = rw - fw, 0
-        elif position == "sag-alt":
-            fx, fy = rw - fw, rh - fh
         else:
-            fx, fy = 0, 0
+            if position == "sag-ust":
+                fx, fy = rw - fw, 0
+            elif position == "sag-alt":
+                fx, fy = rw - fw, rh - fh
+            else:
+                fx, fy = 0, 0
     fx = max(0, min(fx, rw - fw))
     fy = max(0, min(fy, rh - fh))
     return fw, fh, fx, fy
@@ -321,7 +322,7 @@ def render_clip(
             f";[facesrc]crop={fw}:{fh}:{fx}:{fy},setsar=1,"
             f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
             f"crop={config.WIDTH}:{panel},unsharp=5:5:1.0:5:5:0.0[face]"
-            f";[game][face]overlay=0:0:shortest=0[stacked]"
+            f";[face][game]vstack=inputs=2[stacked]"
         )
         base = "[stacked]"
 
