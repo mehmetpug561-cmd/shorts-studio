@@ -28,15 +28,15 @@ def transcribe(path: Path, progress=None) -> list[Word] | None:
     except Exception:  # noqa: BLE001
         return None
     if progress:
-        progress(0, "Konuşma metni çıkarıyor (Whisper)...")
+        progress(0, "Konuşma metni çıkarılıyor (Whisper)...")
     # HF Hub indirme zaman aşımını artır
-    os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "300")
-    os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "60")
+    os.environ.setdefault("HF_HUB_DOWNLOAD_TIMEOUT", "600")
+    os.environ.setdefault("HF_HUB_ETAG_TIMEOUT", "120")
     try:
         model = WhisperModel("small", device="cpu", compute_type="int8")
     except Exception as error:  # noqa: BLE001
         if progress:
-            progress(0, f"Whisper model yüklenemedi: {str(error)[:300]}")
+            progress(0, f"Whisper model yüklenemedi: {error}")
         raise
     segments, _info = model.transcribe(str(path), language="tr", word_timestamps=True)
     words: list[Word] = []
