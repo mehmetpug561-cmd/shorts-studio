@@ -194,7 +194,7 @@ async function progress(env, request) {
   if (!run) {
     return json({ ok: true, percent: 0, message: "Çalışma bulunamadı.", run: null, step: "" }, 200, env, request);
   }
-  const jobsRes = await ghhenv, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/runs/${run.id}/jobs?per_page=20`);
+  const jobsRes = await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/runs/${run.id}/jobs?per_page=20`);
   const job = (jobsRes.ok && jobsRes.data && Array.isArray(jobsRes.data.jobs)) ? jobsRes.data.jobs[0] : null;
   const steps = (job && Array.isArray(job.steps)) ? job.steps : [];
   let percent = 0;
