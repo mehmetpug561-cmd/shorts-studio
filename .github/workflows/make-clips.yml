@@ -1,5 +1,10 @@
 name: Klip kes
 
+# GitHub → Actions → "Klip kes" → Run workflow.
+# Doğrudan video dosyası linki (mp4/webm), klip sayısı ve süre aralığı girilir.
+# YouTube linki desteklenmez.
+# Klipler gh-pages dalına yayınlanır; yalnızca son çalışma tutulur.
+
 on:
   workflow_dispatch:
     inputs:

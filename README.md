@@ -1,32 +1,372 @@
 # TÃ¼rkÃ§e Shorts Ãœretim HattÄ±
 
 Bu araÃ§ tek komutla dikey (1080x1920) bir YouTube Shorts videosu Ã¼retir:
-senaryo, TÃ¼rkÃ§e seslendirme, kelime kanÄ±ci altyazÄ±, arka plan gÃ¶rselleri,
-hafif gÃ¼zik™HZÈš\ˆ\ÜŞX\ñ,K‚‚’\ˆğíœˆNŒ	ÙH
-1,\İ[˜[
-HİÛX]ZÈš\ˆšY[È0ï™][\šH™HX^q,[›[±,\‹‚‚ŠŠ’Ø[1,Xñ,HØ^Y˜NŠŠˆÎ‹ËÛYZY]YÍMŒKXÛY™Ú]X‹š[ËÜÚÜË\İY[ËÂ‚Hğï°ïH[İUX™IØHpïÛ[YHX\X^‹ˆX^q,[ˆÚ]XˆYÙ\È0ï™\š[™Y\ˆ™H0ïÜ™]Ú^™\‹‚‚ˆÈÈ™[\ˆÙ\™ZÚ\‚‚‹H]ÛˆËŒL™^XHZHY[šB‹H™›\YØ™H™œ›Ø™X‹H1,\›™]˜q'Û[1,\ñ,H
-Ù\Û[™\›YHpéÚ[ÈğíœœÙ[\ˆ™HpïšZÈY\™[0ï™][\ŠB‹H0çÜ™]HTH™^XH[˜Z\ˆÙ\™ZÛY^‚‚ˆÈÈÈ™›\YÂ‚”Ú\İ[YH™›\YÈ˜\œØH\˜péÈÛHİ[[±,\‹ˆ›ÛİY]Ú\ÚH[ÚÜØHÙ]\œÚœİ]ZÈ™›\YÉÚHÛÛËØÛ\ğíœ°ï™H[™\š\ˆ™H\˜péÈÜ˜Y[ˆİ[[±,\‹‚‚•X[KÑXšX[‰ÙHÚ\İ[Hİ\[[]N‚‚˜˜\ÚœİYÈ\YÙ]\]H	‰ˆİYÈ\YÙ][œİ[^H™›\YÂ˜‚ˆÈÈİ\[[B‚˜˜\Úœ]ÛŒÈ[H™[ˆ™[‚œÛİ\˜ÙH™[‹Øš[‹ØXİ]˜]Bœ\[œİ[\ˆ™\]Z\™[Y[Ë‹‹ÜÙ]\œÚÈ™›\YÈ[ÚÜØH[™\š\‹\ZÙ]\š[šHİ\˜\‚˜‚”ZÙ]\ˆYÙK]Ø
-Ù\Û[™\›YJK[İØ
-ğíœœÙ[™HX^±,JK‚’Û\Ù\ÚXÚHpéÚ[ˆ^\±,XØH™›\YØ™H™œ›Ø™XÙ\™ZÚ\‹‚±,İq'ÙH˜q'Û1,Nˆ˜\İ\‹]Ú\Ü\˜
-[X^±,JK‚‚˜Ù]\œÚ0éØ[1,qgİ1,\›XZÈ›Ü[›Hq'Ú[\È™›\YÈU	İH\ÙHÙ\™ZÈ[Úİ\‹‚‚ˆÈÈİ[[±,[B‚’ÛÛH™\™\™ZÎ‚‚˜˜\Úœ]ÛˆXZÙWİšY[ËœHK]ÜXÈ™\›]YH1g™^][ˆ0ç0éÙÙ[šH‚˜‚’ÛÛH™\›YY[ˆ
-ñ,\˜YZÚHÛÛHÜXÜËšœÛÛ˜péÚ[™[ˆÙpéÚ[\ŠN‚‚˜˜\Úœ]ÛˆXZÙWİšY[ËœB˜‚”ñ,\˜YZÚHÛÛKÜXÜËšœÛÛ˜péÚ[™ZÚH\ÙY\İ\Ú[™HÛX^X[ˆ[ÈÛÛY\‹‚•0ïHÛÛ[\ˆİ[[±,[1,^\ØHñ,\˜H˜qgİ[ˆ˜qgÛ\‹ˆÚ]XˆXİ[ÛœÈH\İY[ˆ\‚™ğïˆš\ˆÛÛHÙpéÙ\ˆ™Hİ[[™1,q'ñ,HÛÛ^]H\İ^YHZÛ\‹°í[XÙH^[±,HÛÛBZÜ˜\ˆ]Y^‹‚‚”ñ,\˜^q,H[Hğíœ›YZÈ™^XHñ,Y±,\›[XZÈpéÚ[‚‚˜˜\Úœ]ÛŒÈ›İ]WİÜXËœHÈñ,\˜YZÚHÛÛH
-ÜŞXHq'ÚqgÛY^ŠBœ]ÛŒÈ›İ]WİÜXËœHK\™\Ù]Èİ[[±,[[ˆÛÛH\İ\Ú[šHñ,Y±,\›\‚˜‚”ÙpéÙ[™ZÛ\‚‚ŸÙpéÙ[™ZÈpéñ,ZÛ[XHŸKKHKKHŸK]ÜXÈ‹‹‹ˆ˜ÛÛKˆ›ñgÜØHñ,\˜YZÚHÛÛH[1,[±,\‹ˆŸK]›ÚXÙHØY[—\šÙZØÙ\ËˆØY[˜H‹U‹Q[Y[™]\˜[\šÙZØH‹U‹PZY]™]\˜[ˆŸK[›Ë[]\ÚXØ\šØH[ˆpïšq'Ú[šHØ\]1,\‹ˆŸK\ÙYY˜ğíœœÙ[\ˆpéÚ[ˆ˜\İÙ[[ZÈÚ[]KˆŸK[İ]\›ÛİT˜0áñ,Zİ1,HÛ\ğíœ°ï
-˜\œØ^q,[[ˆšY[ÜËØ
-KˆŸKZÙY\][\\˜HÜŞX[\±,H\İÛÜšËÏÛYÏ‹Ø[1,[™H±,\˜Zñ,\‹ˆ‚ˆÈÈÙXˆ\˜^pï°ï
-[Y›Û‹Øš[Ú\Ø^X\ˆ\˜^q,Xñ,\ñ,JB‚˜˜\Úœ]ÛŒÈÙX‹ÜÙ\™\‹œHÈ‹ËÏXZÚ[™O”Ô•N]ÛŒÈÙX‹ÜÙ\™\‹œB˜‚”Ø^Y˜YHÛÛH[[±,K•šY[È0ï™]ˆ0ï1'ÛY\ÚK\[HX^±,\ñ,H™Hš][˜ÙHšY[Â›Ş[˜]1,Xñ,H
-È[™\›YH˜q'Û[1,\ñ,H˜\™1,\‹ˆ0ç™][HXZÛqgñ,ZÈˆZÚZØHğï™\ÈØ^Y˜BšÙ[™[šHY[š[[Y^‹\[H\ˆˆØ[š^YYHÛÜ[\‹‚‚^[±,H[™HZÈšY[È0ï™][\‹ˆ0ç™][Hğï™\šÙ[ˆÙ[[ˆZÚ[˜ÚH\İZÈX[1,\ˆ™Bˆ–˜][ˆš\ˆšY[È0ï™][^[ÜˆˆX^˜\‹‚‚•péÈ›Úİ[\ˆÔÕØ\KÚ›ØœØ
-ÈÜXÈˆ‹‹‹ˆŸX
-KÑUØ\KÚ›ØœËÏY˜˜ÑUİšY[ËÏÛYÏ‹›\ÑUÙİÛ›ØYÏÛYÏ‹›\‚‚ˆÈÈÛ\Ù\ÚXÚB‚•˜\ˆÛ[ˆš\ˆšY[Ù[ˆ[ˆ0éÙZÚXÚHY\›\šH[\ZÙ^HÛ\Ù\ÚXÚB‚–X[±,^˜ØH
-Š™ñ'ÜY[ˆšY[ÈÜŞX\ñ,H[šÚJŠˆ0éØ[1,qgñ,\ˆ\ÙX›K[İˆ™^XHM‹‚“[šÈ\˜^q,Xñ,YHpéñ,[1,[˜ØHšY[ÈŞ[˜[X[1,Kˆ[İUX™H[šÚH\İZÛ[›Y^È0í[Hš\‚›[šÈX\1,qgİ1,\±,[1,\œØH[™\›YH[™[›Y^ˆ™HZÈØ]1,\ˆ^X\±,HX^±,[1,\‹‚‚°áØ[1,qgØ[ˆ0íœ›™ZÈ[šÎˆÎ‹ËÛYYXKÌË›Ü™ËÌŒLÌKÜÚ[[İ˜Z[\‹›\‚±,™\›YHZÈ[™[YY\‹ˆ[šÈ0éØ[1,qgÛX^œØHqgÈZÈØ]1,\ˆ]H[H\\‹‚‚”Ø^Y˜Nˆ‹ËÏXZÚ[™OÚÛ\
-0ïİZÚH’Û\Ù\ÚXÚHˆ˜q'Û[1,\ñ,JK‚‚^X\›\‚‚‹H
-Š’Û\Ø^q,\ñ,NŠŠˆK‹‹LKˆ˜\œØ^q,[[ˆ‚‹H
-Š’Û\^[›q'İNŠŠˆLŒLLÌŒMKLMŒÌNLÛˆ™^XHÙ\˜™\İˆ
-[ğïİØ[š^YH[JKˆ˜\œØ^q,[[ˆLMŒÛ‹‚‹H
-Š•[X[NŠŠˆqgÛ[H˜qgÛ\‹ˆ\[Hpï™H™HY1,[HY1,[HX^±,[1,\‚ˆšY[È[™\š[^[Üˆ8¡¤ˆÙ\È[˜[^ˆY[^[Üˆ8¡¤ˆÛ\\ˆÙ\Ú[^[Üˆ8¡¤ˆ[X^±,H˜\ñ,[1,^[Ü‹‚‚°áñ,Zİ1,Nˆİ]]ÏšY[ËXY1,O‹ØÛ\ÌK›\‹‹˜™H\ˆÛ\péÚ[‚˜Û\ÌK
-˜qgÛ[™ñ,péËš]qgËX[‹™Y[ˆÙpéÚ[JKˆ\ÚHÛ\Ëš\™H[™›ËšœÛÛ˜péÚ[™KˆØ^Y˜YH\ˆÛ\péÚ[ˆŞ[˜]1,Xñ,H™H[™\›YH0ï1'ÛY\ÚH˜\‹‚‚ˆÈÈÈ˜\ñ,[ÙpéÚ[^[Ü‚‚’\ˆHØ[š^Y]š[šÈ°í›0ïYHpïÙ\ÈX[›[™1,\‚‚ŒKˆ
-Š”Ù\ÎŠŠˆ“TÈÙ\ÈÙ]š^Y\ÚH™H[šHpïÜÙ[Y[\ˆ
-˜q'ñ,\›XKğïYK\ÚJK‚Œ‹ˆ
-Š‘ğíœ°ï0ïŠŠˆØZ™Hq'ÚqgÚ[ZH[ñ'İ[›q'İH™H\™ZÙ]ZZİ\±,K‚ŒËˆ
-Š’ÛÛqgÛXNŠŠˆÚ\Ü\ˆ˜\œØHÙ[[YH1,^±,K0ï›[H™HÛÜHqgØ\™]\šK‚‚q'ñ,\›1,ZÛ\ˆÛÛqgÛXH˜\œØHÙ\È0­Èğíœ°ï0ïÌ0­ÈÛÛqgÛXHÌ‚•Ú\Ü\ˆ[ÚÜØHÙ\ÈMH0­Èğíœ°ï0ïKˆ›ñgËÙ0ïˆØ\™[\ˆ
-ÙÛÈØ\1,KœÚ^XZZÜ˜[ŠHX[ˆØ^X™Y\‹ˆX[ˆÈØ[š^Y[ZÈ[˜Ù\™H[H][]qgØ]1,[1,\‹‚”ÙpéÚ[[ˆÛ\\ˆ0éØZñ,qgÛX^‹ÙpéÚ[[ˆğï™H\˜[1,q'ñ,[˜H^X\ˆ™HÚ\Ü\ˆ˜\œØB˜˜qgÛ[™ñ,péËØš]qgÈš\ˆÙ[[Y^YHX\Û[±,\‹ˆpéñ,[1,qgÈ™HØ\[±,qgÈˆØ[š^Y\ÚH][±,\‹‚‚ˆÈÈÈY]‚‘ZÙ^HNŒMˆ
-L
+senaryo, TÃ¼rkÃ§e seslendirme, kelime kelime altyazÄ±, arka plan gÃ¶rselleri,
+hafif mÃ¼zik ve tek bir mp4 dosyasÄ±.
+
+Her gÃ¼n 09:00'da (Ä°stanbul) otomatik bir video Ã¼retilir ve yayÄ±nlanÄ±r.
+
+**KalÄ±cÄ± sayfa:** https://mehmetpug561-cmd.github.io/shorts-studio/
+
+Bu sÃ¼rÃ¼m YouTube'a yÃ¼kleme yapmaz. YayÄ±n GitHub Pages Ã¼zerindedir ve Ã¼cretsizdir.
+
+## Neler gerekir
+
+- Python 3.10 veya daha yeni
+- `ffmpeg` ve `ffprobe`
+- Ä°nternet baÄŸlantÄ±sÄ± (seslendirme iÃ§in; gÃ¶rseller ve mÃ¼zik yerel Ã¼retilir)
+- Ãœcretli API veya anahtar gerekmez
+
+### ffmpeg
+
+Sistemde ffmpeg varsa araÃ§ onu kullanÄ±r. Root yetkisi yoksa `setup.sh`
+statik ffmpeg'i `tools/` klasÃ¶rÃ¼ne indirir ve araÃ§ oradan kullanÄ±r.
+
+Ubuntu/Debian'da sistem kurulumu:
+
+```bash
+sudo apt-get update && sudo apt-get install -y ffmpeg
+```
+
+## Kurulum
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+./setup.sh          # ffmpeg yoksa indirir, pip paketlerini kurar
+```
+
+Paketler: `edge-tts` (seslendirme), `Pillow` (gÃ¶rsel ve yazÄ±).
+Klip Kesici iÃ§in ayrÄ±ca `ffmpeg` ve `ffprobe` gerekir.
+Ä°steÄŸe baÄŸlÄ±: `faster-whisper` (altyazÄ±).
+
+`setup.sh` Ã§alÄ±ÅŸtÄ±rmak zorunlu deÄŸildir; ffmpeg PATH'te ise gerek yoktur.
+
+## KullanÄ±m
+
+Konu vererek:
+
+```bash
+python make_video.py --topic "Bermuda Åeytan ÃœÃ§geni"
+```
+
+Konu vermeden (sÄ±radaki konu `topics.json` iÃ§inden seÃ§ilir):
+
+```bash
+python make_video.py
+```
+
+SÄ±radaki konu, `topics.json` iÃ§indeki `used` listesinde olmayan ilk konudur.
+TÃ¼m konular kullanÄ±ldÄ±ysa sÄ±ra baÅŸtan baÅŸlar. GitHub Actions bu listeden her
+gÃ¼n bir konu seÃ§er ve kullandÄ±ÄŸÄ± konuyu listeye ekler, bÃ¶ylece aynÄ± konu
+tekrar etmez.
+
+SÄ±rayÄ± elle gÃ¶rmek veya sÄ±fÄ±rlamak iÃ§in:
+
+```bash
+python3 rotate_topic.py            # sÄ±radaki konu (dosya deÄŸiÅŸmez)
+python3 rotate_topic.py --reset    # kullanÄ±lan konu listesini sÄ±fÄ±rlar
+```
+
+SeÃ§enekler:
+
+| SeÃ§enek | AÃ§Ä±klama |
+| --- | --- |
+| `--topic "..."` | Konu. BoÅŸsa sÄ±radaki konu alÄ±nÄ±r. |
+| `--voice kadin\|erkek` | Ses. `kadin` = tr-TR-EmelNeural, `erkek` = tr-TR-AhmetNeural. |
+| `--no-music` | Arka plan mÃ¼ziÄŸini kapatÄ±r. |
+| `--seed N` | GÃ¶rseller iÃ§in rastgelelik tohumu. |
+| `--out-root DIR` | Ã‡Ä±ktÄ± klasÃ¶rÃ¼ (varsayÄ±lan `videos/`). |
+| `--keep-temp` | Ara dosyalarÄ± `tmp/work/<slug>/` altÄ±nda bÄ±rakÄ±r. |
+
+## Web arayÃ¼zÃ¼ (telefon/bilgisayar tarayÄ±cÄ±sÄ±)
+
+```bash
+python3 web/server.py        # http://<makine>:8000
+PORT=8000 python3 web/server.py
+```
+
+Sayfada konu alanÄ±, "Video Ã¼ret" dÃ¼ÄŸmesi, durum yazÄ±sÄ± ve bitince video
+oynatÄ±cÄ± + indirme baÄŸlantÄ±sÄ± vardÄ±r. Ãœretim yaklaÅŸÄ±k 2 dakika sÃ¼rer; sayfa
+kendini yenilemez, durum her 2 saniyede sorulur.
+
+AynÄ± anda tek video Ã¼retilir. Ãœretim sÃ¼rerken gelen ikinci istek `409` alÄ±r ve
+"Zaten bir video Ã¼retiliyor" yazar.
+
+UÃ§ noktalar: `POST /api/jobs` (`{"topic": "..."}`), `GET /api/jobs/<id>`,
+`GET /video/<slug>.mp4`, `GET /download/<slug>.mp4`.
+
+## Klip Kesici
+
+Var olan bir videodan en Ã§ekici yerleri bulup dikey klip keser.
+
+YalnÄ±zca **doÄŸrudan video dosyasÄ± linki** Ã§alÄ±ÅŸÄ±r: mp4, webm, mov veya m4v.
+Link tarayÄ±cÄ±da aÃ§Ä±lÄ±nca video oynamalÄ±. YouTube linki desteklenmez; Ã¶yle bir
+link yapÄ±ÅŸtÄ±rÄ±lÄ±rsa indirme denenmez ve tek satÄ±r uyarÄ± yazÄ±lÄ±r.
+
+Ã‡alÄ±ÅŸan Ã¶rnek link: `https://media.w3.org/2010/05/sintel/trailer.mp4`
+
+Ä°ndirme tek denemedir. Link Ã§alÄ±ÅŸmazsa iÅŸ tek satÄ±r hata ile durur.
+
+Sayfa: `http://<makine>:8000/klip` (Ã¼stteki "Klip Kesici" baÄŸlantÄ±sÄ±).
+
+Ayarlar:
+
+- **Klip sayÄ±sÄ±:** 1, 2, 4, 6, 10, 25. VarsayÄ±lan 4.
+- **Klip uzunluÄŸu:** 0-20, 10-30, 20-45, 10-60, 30-90 sn veya serbest
+  (alt/Ã¼st saniye elle). VarsayÄ±lan 10-60 sn.
+- **Tamam:** iÅŸlem baÅŸlar. Durum yÃ¼zde ve adÄ±m adÄ±m yazÄ±lÄ±r:
+  video indiriliyor â†’ ses analiz ediliyor â†’ klipler kesiliyor â†’ altyazÄ± basÄ±lÄ±yor.
+
+Ã‡Ä±ktÄ±: `output/<video-adÄ±>/clip_01.mp4 ...` ve her klip iÃ§in
+`clip_01.txt` (baÅŸlangÄ±Ã§, bitiÅŸ, puan, neden seÃ§ildi). Hepsi `clips.zip`
+ve `info.json` iÃ§inde. Sayfada her klip iÃ§in oynatÄ±cÄ± ve indirme dÃ¼ÄŸmesi var.
+
+### NasÄ±l seÃ§iliyor
+
+Her 0,25 saniyelik bÃ¶lÃ¼m Ã¼Ã§ Ã¶lÃ§Ã¼mle puanlanÄ±r:
+
+1. **Ses:** RMS ses seviyesi ve ani yÃ¼kselmeler (baÄŸÄ±rma, gÃ¼lme, tepki).
+2. **GÃ¶rÃ¼ntÃ¼:** sahne deÄŸiÅŸimi yoÄŸunluÄŸu ve hareket miktarÄ±.
+3. **KonuÅŸma:** Whisper varsa kelime hÄ±zÄ±, Ã¼nlem ve soru iÅŸaretleri.
+
+AÄŸÄ±rlÄ±klar: konuÅŸma varsa ses 0,40 Â· gÃ¶rÃ¼ntÃ¼ 0,30 Â· konuÅŸma 0,30.
+Whisper yoksa ses 0,55 Â· gÃ¶rÃ¼ntÃ¼ 0,45. BoÅŸ/dÃ¼z kareler (logo kartÄ±,
+siyah ekran) puan kaybeder. Puan 3 saniyelik pencere ile yumuÅŸatÄ±lÄ±r.
+SeÃ§ilen klipler Ã§akÄ±ÅŸmaz, seÃ§ilen sÃ¼re aralÄ±ÄŸÄ±na uyar ve Whisper varsa
+baÅŸlangÄ±Ã§/bitiÅŸ bir kelimeye yaslanÄ±r. AÃ§Ä±lÄ±ÅŸ ve kapanÄ±ÅŸ 2 saniyesi atlanÄ±r.
+
+### Edit
+
+Dikey 9:16 (1080x1920), kaynak geniÅŸliÄŸine gÃ¶re merkez kÄ±rpma (hareketin
+yoÄŸun olduÄŸu taraf), %6 zoom ve hafif sÃ¼rÃ¼klenme, Ã¼stte 1-2 kelimelik bÃ¼yÃ¼k
+kanca yazÄ±sÄ±, altyazÄ± (Whisper varsa, 3 kelimelik gruplar), ses `loudnorm`
+ile -16 LUFS'a normalize edilir. Siyah bantlar otomatik kesilir.
+
+### Whisper (isteÄŸe baÄŸlÄ±)
+
+AltyazÄ± ve konuÅŸma analizi iÃ§in:
+
+```bash
+pip install faster-whisper
+```
+
+Kurulmazsa klip altyazÄ±sÄ±z Ã¼retilir ve sayfa bunu yazar. Ä°lk Ã§alÄ±ÅŸtÄ±rmada
+model indirilir (internet gerekir).
+
+### Notlar
+
+- **Sadece hakkÄ±na sahip olduÄŸun videolarÄ± iÅŸle.** Ä°ndirdiÄŸin videoyu
+  paylaÅŸmadan Ã¶nce kullanÄ±m iznini kontrol et.
+- Link herkese aÃ§Ä±k olmalÄ± ve doÄŸrudan dosya olmalÄ±. GiriÅŸ isteyen siteler ve
+  YouTube sayfalarÄ± desteklenmez.
+- Dosya en Ã§ok 800 MB olabilir.
+
+### Klip kesici komut satÄ±rÄ±
+
+```bash
+python3 make_clips.py --url "https://..." --count 2 --min 10 --max 60
+```
+
+### Klip kes: GitHub Actions
+
+`.github/workflows/make-clips.yml` aynÄ± iÅŸi telefondan yapar:
+
+1. `https://github.com/<kullanÄ±cÄ±>/shorts-studio/actions/workflows/make-clips.yml`
+2. **Run workflow** dÃ¼ÄŸmesine bas.
+3. DoÄŸrudan video dosyasÄ± linkini yapÄ±ÅŸtÄ±r, klip sayÄ±sÄ±nÄ± ve sÃ¼re aralÄ±ÄŸÄ±nÄ± seÃ§.
+   Ã–rnek: `https://media.w3.org/2010/05/sintel/trailer.mp4`
+4. Ä°ÅŸ bitince **klipler** artifact'Ä±nÄ± indir. Ä°Ã§inde `clip_01.mp4`... ve
+   `clips.zip` vardÄ±r.
+
+Klipler kalÄ±cÄ± sayfada da yayÄ±nlanÄ±r (`.../shorts-studio/#` sayfasÄ±nÄ±n altÄ±nda
+"Son klipler" bÃ¶lÃ¼mÃ¼). YalnÄ±zca son Ã§alÄ±ÅŸmanÄ±n klipleri tutulur; Ã¶nceki
+Ã§alÄ±ÅŸmalarÄ±n klipleri silinir.
+
+Not: YalnÄ±zca doÄŸrudan video dosyasÄ± linki Ã§alÄ±ÅŸÄ±r. YouTube linki verilirse iÅŸ
+indirme denemeden tek satÄ±r uyarÄ± ile durur.
+
+## GÃ¼nlÃ¼k otomatik Ã¼retim ve kalÄ±cÄ± sayfa
+
+Ä°ÅŸ akÄ±ÅŸÄ± `.github/workflows/make-video.yml` her gÃ¼n **06:00 UTC (09:00 Ä°stanbul)**
+Ã§alÄ±ÅŸÄ±r. Elle Ã§alÄ±ÅŸtÄ±rma da vardÄ±r.
+
+**KalÄ±cÄ± sayfa:** https://mehmetpug561-cmd.github.io/shorts-studio/
+
+Bu sayfa GitHub Pages Ã¼zerindedir, giriÅŸ istemez, telefondan aÃ§Ä±lÄ±r ve Ã¼cretsizdir.
+En yeni video en Ã¼sttedir. Her videoda oynatÄ±cÄ±, indirme dÃ¼ÄŸmesi, tarih ve
+senaryo baÄŸlantÄ±sÄ± vardÄ±r. Koyu tema dikey ekran iÃ§in tasarlandÄ±.
+
+### GÃ¼nlÃ¼k akÄ±ÅŸ
+
+1. SÄ±radaki konu `topics.json` iÃ§inden seÃ§ilir (`rotate_topic.py`).
+2. Video Ã¼retilir.
+3. Konu, `topics.json` iÃ§indeki `used` listesine yazÄ±lÄ±r ve `main` dalÄ±na iÅŸlenir.
+   BÃ¶ylece aynÄ± konu ertesi gÃ¼n tekrar etmez. Liste bitince sÄ±ra baÅŸtan baÅŸlar.
+4. Dosyalar `gh-pages` dalÄ±na yazÄ±lÄ±r: `videos/<tarih>-<slug>/video.mp4`,
+   `script.txt`, `metadata.json`. `index.html` yeniden Ã¼retilir.
+5. Sayfa birkaÃ§ saniye iÃ§inde gÃ¼ncellenir.
+
+### Elle Ã§alÄ±ÅŸtÄ±rma (telefon)
+
+1. `https://github.com/mehmetpug561-cmd/shorts-studio/actions/workflows/make-video.yml`
+   adresini aÃ§Ä±n.
+2. **Run workflow** dÃ¼ÄŸmesine basÄ±n. Konu alanÄ±nÄ± boÅŸ bÄ±rakÄ±rsanÄ±z sÄ±radaki konu
+   seÃ§ilir; konu yazarsanÄ±z konu sÄ±rasÄ± deÄŸiÅŸmez.
+3. Haber e-postasÄ± gelince sayfayÄ± aÃ§Ä±n. Video en Ã¼stte olur.
+
+Ä°ndirme iÃ§in beklemek istemezseniz, iÅŸ bitince **shorts-video** artifact'Ä±nÄ± da
+indirebilirsiniz (14 gÃ¼n saklanÄ±r).
+
+### YayÄ±n boyutu
+
+- Videolar: en yeni 30 video tutulur, daha eskiler `gh-pages` dalÄ±ndan silinir.
+- Klipler: yalnÄ±zca son klip Ã§alÄ±ÅŸmasÄ± yayÄ±nda kalÄ±r, eski klipler silinir.
+- `gh-pages` dalÄ± kÃ¼Ã§Ã¼k kalÄ±r; depo 1 GB sÄ±nÄ±rÄ±nÄ±n Ã§ok altÄ±ndadÄ±r.
+
+### SayfayÄ± kendiniz Ã¼retmek
+
+```bash
+python3 publish.py --site site --kind video --source videos/<slug>
+python3 publish.py --site site --kind clip  --source output/<slug>
+```
+
+`site/` klasÃ¶rÃ¼nÃ¼ `gh-pages` dalÄ±na gÃ¶nderirseniz sayfa gÃ¼ncellenir.
+
+## Panel (tek sayfa)
+
+KalÄ±cÄ± sayfada dÃ¶rt sekme var: **Video Ã¼ret**, **Klip kes**, **Kanal izle**,
+**Videolar**. Telefondan aÃ§Ä±lÄ±r.
+
+DÃ¼ÄŸmelerin Ã§alÄ±ÅŸmasÄ± iÃ§in kÃ¼Ã§Ã¼k bir sunucu gerekir: Cloudflare Worker
+(Ã¼cretsiz). Kurulum adÄ±mlarÄ± `worker/README.md` iÃ§inde. Sunucu adresi
+`config.json` iÃ§indeki `api.worker_url` alanÄ±nda durur.
+
+Sunucu yoksa panel Ã§Ã¶kmez. "Sunucu baÄŸlÄ± deÄŸil" yazar. YayÄ±nlanan videolar ve
+klipler yine gÃ¶rÃ¼nÃ¼r ve oynatÄ±lÄ±r.
+
+Sunucu varken panel ne yapar:
+
+- **Klip kes:** video linki, klip sayÄ±sÄ± (1/2/4/6/10/25), sÃ¼re aralÄ±ÄŸÄ± seÃ§ilir;
+  **Tamam** dÃ¼ÄŸmesi iÅŸ akÄ±ÅŸÄ±nÄ± baÅŸlatÄ±r. Durum sayfada yazar.
+- **Video Ã¼ret:** konu yazÄ±lÄ±r, **Tamam** dÃ¼ÄŸmesi gÃ¼nlÃ¼k video iÅŸini baÅŸlatÄ±r.
+- **Kanal izle:** **Åimdi kontrol et** dÃ¼ÄŸmesi kanalÄ± hemen kontrol eder.
+
+Jeton sadece Worker iÃ§inde durur. Sayfaya yazÄ±lmaz.
+
+## Kanal izleme (saatte bir)
+
+Ä°ÅŸ akÄ±ÅŸÄ± `.github/workflows/watch-channel.yml` saatte bir Ã§alÄ±ÅŸÄ±r.
+
+1. KanalÄ±n RSS beslemesini okur (`youtube.com/feeds/videos.xml`).
+2. Son iÅŸlenen video kimliÄŸini `state.json` ile karÅŸÄ±laÅŸtÄ±rÄ±r.
+3. Yeni video yoksa hiÃ§bir ÅŸey yapmaz ve Ã§Ä±kar.
+4. Yeni video varsa yalnÄ±z **kaydeder**: baÅŸlÄ±k ve link iÅŸ Ã¶zetinde gÃ¶rÃ¼nÃ¼r,
+   video `state.json` dosyasÄ±na iÅŸlendi olarak yazÄ±lÄ±r.
+5. Klip Ã¼retmez ve indirme denemez. **Ä°ndirme kapalÄ±, doÄŸrudan link gerekli**
+   notu dÃ¼ÅŸer. Bu yÃ¼zden iÅŸ hiÃ§bir zaman kÄ±rmÄ±zÄ±ya dÃ¼ÅŸmez.
+
+AÃ§mak iÃ§in iki adÄ±m (telefondan):
+
+1. GitHub'da `config.json` dosyasÄ±nÄ± aÃ§, kalem dÃ¼ÄŸmesine bas.
+   `"channel_id": ""` satÄ±rÄ±na kanal kimliÄŸini yaz. Ã–rnek:
+   `"channel_id": "UCLA_DiR1FfKNvjuUpBHmylQ"`. AynÄ± dosyada
+   `"enabled": true` yap. Commit et.
+2. Ä°stersen hemen dene: Actions â†’ **Kanal izle** â†’ **Run workflow** â†’ Run workflow.
+
+Kanal kimliÄŸini bulmak: kanal sayfasÄ±nda **PaylaÅŸ â†’ KanalÄ± kopyala** ya da
+kanal adresindeki `channel/UC...` bÃ¶lÃ¼mÃ¼. `@ad` biÃ§imi Ã§alÄ±ÅŸmaz.
+
+1. **Kanal izle** sekmesi kanalÄ±n yeni videosu var mÄ± bakar. Varsa yalnÄ±z
+   kaydeder. Klip kesmez.
+
+Klip kesmek iÃ§in videoyu doÄŸrudan dosya linki olarak bulman gerekir (mp4/webm).
+O linki **Klip kes** sekmesine yapÄ±ÅŸtÄ±r.
+
+Not: Kanal izleme indirme yapmaz. Bu yÃ¼zden her saat hata yaÄŸmuru olmaz.
+
+## YouTube'a yÃ¼kleme (varsayÄ±lan kapalÄ±)
+
+YÃ¼kleme adÄ±mÄ± `youtube_upload.py` iÃ§inde hazÄ±r ama kapalÄ±dÄ±r. Kimlik dosyalarÄ±
+yoksa adÄ±m hiÃ§bir ÅŸey yapmaz ve "YouTube baÄŸlÄ± deÄŸil" yazar.
+
+- `youtube/client_secret.json` (Google Cloud OAuth istemcisi)
+- `youtube/token.json` (izin verilmiÅŸ kullanÄ±cÄ± jetonu)
+
+Ä°ki dosya da `youtube/` klasÃ¶rÃ¼nde ve `.gitignore` iÃ§inde. Kimlik yoksa hiÃ§bir
+video yÃ¼klenmez. YÃ¼kleme baÅŸlÄ±k, aÃ§Ä±klama, etiket ve `#Shorts` ekler;
+gizlilik `public` olur.
+
+## Ã‡Ä±ktÄ±lar
+
+```
+videos/<slug>/
+â”œâ”€â”€ video.mp4        # 1080x1920, 30-45 sn, altyazÄ± gÃ¶mÃ¼lÃ¼
+â”œâ”€â”€ script.txt       # kanca, gÃ¶vde, kapanÄ±ÅŸ sorusu
+â””â”€â”€ metadata.json    # baÅŸlÄ±k, aÃ§Ä±klama, etiketler, sÃ¼re, Ã§Ã¶zÃ¼nÃ¼rlÃ¼k
+```
+
+## Hat nasÄ±l Ã§alÄ±ÅŸÄ±r
+
+1. **Senaryo** â€“ `topics.json` iÃ§indeki hazÄ±r konulardan kanca + 5-6 kÄ±sa
+   cÃ¼mle + kapanÄ±ÅŸ sorusu alÄ±nÄ±r. Konu listede yoksa uydurma tarih, isim veya
+   sayÄ± yazmayan gÃ¼venli bir ÅŸablon kullanÄ±lÄ±r.
+2. **Seslendirme** â€“ `edge-tts` ile TÃ¼rkÃ§e ses. Kelime zamanlamalarÄ±
+   `WordBoundary` olaylarÄ±ndan alÄ±nÄ±r. SÃ¼re 30-45 saniyeye yaklaÅŸsÄ±n diye
+   konuÅŸma hÄ±zÄ± otomatik ayarlanÄ±r.
+3. **AltyazÄ±** â€“ 2-3 kelimelik sabit gruplar, bÃ¼yÃ¼k ve okunur font,
+   alt-orta bÃ¶lgede. ASS dosyasÄ± ffmpeg `ass` filtresi ile videoya gÃ¶mÃ¼lÃ¼r.
+   Animasyon ve kelime vurgusu yoktur.
+4. **GÃ¶rseller** â€“ Pillow ile tamamen yerel Ã¼retilir (yÄ±ldÄ±z, halka, Ä±zgara,
+   topoÄŸrafya, yaÄŸmur, geometri temalarÄ±). Stok gÃ¶rsel servisi gerekmez.
+5. **Kurgu** â€“ Her 2-3 saniyede yeni sahne, Ken Burns zoom, yumuÅŸak geÃ§iÅŸler
+   (ffmpeg `xfade`).
+6. **Ses** â€“ Seslendirme ve ffmpeg ile Ã¼retilen hafif mÃ¼zik `amix` ile
+   birleÅŸtirilir; mÃ¼zik video sonunda kÄ±sÄ±lÄ±r.
+7. **Meta veri** â€“ BaÅŸlÄ±k, aÃ§Ä±klama, etiketler ve hashtag'ler Ã¼retilip
+   `metadata.json` iÃ§ine yazÄ±lÄ±r.
+
+## Konu ekleme
+
+`topics.json` iÃ§ine yeni bir kayÄ±t ekleyin:
+
+```json
+{
+  "title": "Konu adÄ±",
+  "aliases": ["kisa ad"],
+  "hook": "Ä°lk 2 saniyede sorulan merak sorusu.",
+  "lines": ["KÄ±sa cÃ¼mle.", "KÄ±sa cÃ¼mle.", "KÄ±sa cÃ¼mle."],
+  "closing": "KapanÄ±ÅŸ sorusu? Yorumlara yazÄ±n.",
+  "video_title": "YouTube baÅŸlÄ±ÄŸÄ±",
+  "tags": ["etiket bir", "etiket iki"]
+}
+```
+
+CÃ¼mleleri doÄŸrulanabilir ve genel tutun. Emin olmadÄ±ÄŸÄ±nÄ±z tarih, isim veya
+sayÄ± yazmayÄ±n.
+
+`topics.txt` dosyasÄ±na sadece konu adÄ± yazabilirsiniz; bu konular gÃ¼venli
+ÅŸablonla iÅŸlenir.
+
+## Yerel font
+
+`assets/fonts/ArchivoBlack-Regular.ttf` (SIL Open Font License) altyazÄ± iÃ§in
+kullanÄ±lÄ±r. Dosya repoda tutulmaz; `setup.sh` Google Fonts'tan indirir.
+Sadece font iÃ§in: `bash setup.sh --font-only`. `assets/fonts.conf` libass'in
+fontu bulmasÄ± iÃ§in otomatik yazÄ±lÄ±r.
+
+## Sorun giderme
+
+- **"ffmpeg bulunamadÄ±"** â€“ ffmpeg kurun veya `./setup.sh` Ã§alÄ±ÅŸtÄ±rÄ±n.
+- **Seslendirme hatasÄ±** â€“ edge-tts internet ister, anahtar istemez. BaÄŸlantÄ±
+  yoksa araÃ§ video Ã¼retmez ve hata verir (sessiz video Ã¼retmez).
+- **Videoda altyazÄ± gÃ¶rÃ¼nmÃ¼yor** â€“ `assets/fonts/ArchivoBlack-Regular.ttf`
+  dosyasÄ±nÄ±n var olduÄŸundan emin olun.
+- **SÃ¼re 30 saniyenin altÄ±nda** â€“ `topics.json` kaydÄ±na bir cÃ¼mle ekleyin.
+
+## Lisans notu
+
+Ãœretilen mÃ¼zik ve gÃ¶rseller bu araÃ§ tarafÄ±ndan yerel olarak oluÅŸturulur.
+Seslendirme edge-tts Ã¼zerinden Microsoft'un Ã§evrimiÃ§i ses servisini kullanÄ±r;
+ticari kullanÄ±m koÅŸullarÄ±nÄ± kendi sorumluluÄŸunuzda kontrol edin.
