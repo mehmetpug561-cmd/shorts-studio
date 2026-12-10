@@ -242,10 +242,10 @@ def _face_crop(
     aspect = config.WIDTH / max(1, panel_h)
     if centre is not None:
         fcx, fcy, fh_px = centre
-        fh = max(80, min(int(fh_px * 1.8), rh // 2))
+        fh = max(80, min(int(fh_px * 2.4), int(rh * 0.6)))
         fw = min(int(fh * aspect), rw)
         fx = int(fcx - fw / 2)
-        fy = int(fcy - fh / 2)
+        fy = int(fcy - fh * 0.68)
     else:
         fh = max(64, rh // 3)
         fw = min(int(fh * aspect), rw)
