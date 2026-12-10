@@ -105,7 +105,7 @@ def make_clips(
         source, slug = download.download(url, work, progress)
     except download.DownloadError as error:
         raise RuntimeError(str(error)) from error
-    except Exception:  # noqa: BLE001 - teknik ayrıntı kullanıcıya gösterilmez
+    except Exception:  # noqa: BLE001 - teknik ayrıntı kullanıcıya yazılmaz
         raise RuntimeError(download.BAD_LINK_MSG) from None
 
     duration = config.duration_of(source)
@@ -118,9 +118,10 @@ def make_clips(
     if whisper.available():
         try:
             words = whisper.transcribe(source, progress=lambda p, m: progress(30 + p * 0.1, m))
-        except Exception:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001
             words = None
-            whisper_note = "Whisper çalışmadı: altyazısız devam edildi."
+            whisper_note = f"Whisper çalışmadı: {error}"
+            progress(30, f"Whisper hatası: {error}")
     if words:
         whisper_note = f"Whisper: {len(words)} kelime zamanlandı."
 
