@@ -45,7 +45,13 @@
       if (Number.isFinite(stamp) && Date.now() - stamp > 20 * 60 * 1000) return null;
       const percent = Number(data.percent);
       if (!Number.isFinite(percent)) return null;
-      return { percent: percent, message: data.message || 'İlerliyor', run: null };
+      return {
+        percent: percent,
+        message: data.message || 'İlerliyor',
+        run_id: data.run_id || '',
+        updated_at: data.updated_at || '',
+        run: null,
+      };
     } catch (e) {
       return null;
     }
@@ -70,8 +76,24 @@
     while (true) {
       let data = null;
       try {
-        data = (await repoProgress(kind)) || (await progressData(kind));
+        let worker = null;
+        try {
+          worker = await progressData(kind);
+        } catch (e) {
+          worker = null;
+        }
+        const repo = await repoProgress(kind);
         lastData = Date.now();
+        data = worker || { percent: 0, message: 'Durum alınıyor', run: null };
+        // Gerçek yüzde yalnız aynı çalışmaya (run id) aitse kullanılır:
+        // böylece bayat dosya eski yüzdeyi göstermez.
+        const sameRun =
+          repo && worker && worker.run && String(repo.run_id) === String(worker.run.id);
+        if (sameRun) {
+          data = { percent: repo.percent, message: repo.message, run: worker.run };
+        } else if (repo && !worker) {
+          data = repo;
+        }
       } catch (e) {
         ui.txt.textContent = 'Durum alınamadı: ' + e.message + ' · Son güncelleme: ' + fmtAge(Date.now() - lastData);
         await new Promise((r) => setTimeout(r, POLL_MS));
