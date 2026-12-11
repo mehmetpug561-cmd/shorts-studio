@@ -1,11 +1,11 @@
 {
   "source_url": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
   "source_duration": 734.17,
-  "clip_count": 2,
+  "clip_count": 1,
   "requested_min": 10.0,
   "requested_max": 30.0,
-  "created_at": "2026-12-11T10:53:20",
-  "whisper_note": "Whisper: 258 kelime zamanlandı (İngilizce).",
+  "created_at": "2026-12-11T11:21:45",
+  "whisper_note": "Whisper: 252 kelime zamanlandı (İngilizce).",
   "whisper_lang": "en",
   "hook_override": false,
   "clips": [
@@ -13,57 +13,8 @@
       "index": 1,
       "file": "clip_01.mp4",
       "note": "clip_01.txt",
-      "start": 204.76,
-      "end": 224.07,
-      "duration": 26.3,
-      "score": 0.3913,
-      "reasons": [
-        "ses enerjisi yüksek",
-        "konuşma yoğun"
-      ],
-      "parts": [
-        {
-          "start": 204.76,
-          "end": 224.07,
-          "duration": 19.31,
-          "zoom": false
-        },
-        {
-          "start": 469.0,
-          "end": 473.0,
-          "duration": 4.0,
-          "zoom": true
-        },
-        {
-          "start": 489.0,
-          "end": 493.0,
-          "duration": 4.0,
-          "zoom": false
-        }
-      ],
-      "part_count": 3,
-      "zoom_part": 2,
-      "hook": "All systems Yeah",
-      "size_mb": 19.94,
-      "check": {
-        "passed": true,
-        "problems": [],
-        "notes": [],
-        "frame": "clip_01_frame.jpg",
-        "resolution": "1080x1920",
-        "duration": 26.3,
-        "black_seconds": 0.0
-      },
-      "frame": "clip_01_frame.jpg",
-      "url": "/output/tears-of-steel-720p/clip_01.mp4",
-      "download_url": "/download-output/tears-of-steel-720p/clip_01.mp4"
-    },
-    {
-      "index": 2,
-      "file": "clip_02.mp4",
-      "note": "clip_02.txt",
-      "start": 421.98,
-      "end": 431.98,
+      "start": 421.96,
+      "end": 431.96,
       "duration": 20.8,
       "score": 0.3241,
       "reasons": [
@@ -78,8 +29,8 @@
           "zoom": false
         },
         {
-          "start": 421.98,
-          "end": 431.98,
+          "start": 421.96,
+          "end": 431.96,
           "duration": 10.0,
           "zoom": false
         },
@@ -99,20 +50,20 @@
       "part_count": 4,
       "zoom_part": 3,
       "hook": "This time",
-      "size_mb": 14.41,
+      "size_mb": 12.45,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
-        "frame": "clip_02_frame.jpg",
+        "frame": "clip_01_frame.jpg",
         "resolution": "1080x1920",
         "duration": 20.8,
         "black_seconds": 0.0
       },
-      "frame": "clip_02_frame.jpg",
-      "url": "/output/tears-of-steel-720p/clip_02.mp4",
-      "download_url": "/download-output/tears-of-steel-720p/clip_02.mp4"
+      "frame": "clip_01_frame.jpg",
+      "url": "/output/tears-of-steel-720p/clip_01.mp4",
+      "download_url": "/download-output/tears-of-steel-720p/clip_01.mp4"
     }
   ],
-  "elapsed_seconds": 143.0
+  "elapsed_seconds": 60.5
 }
