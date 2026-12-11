@@ -78,22 +78,7 @@ async function start(env, body, request) {
     if (!/^https?:\/\/\S+$/i.test(url)) {
       return json({ error: "Video linki geçersiz. http ile başlayan bir link yazın. Örnek: " + EXAMPLE_URL }, 400, env, request);
     }
-    let host = "";
-    try {
-      host = new URL(url).hostname.toLowerCase();
-    } catch (_) {
-      host = "";
-    }
-    const isYoutube = ["youtube.com", "youtu.be", "youtube-nocookie.com"]
-      .some((name) => host === name || host.endsWith("." + name));
-    if (isYoutube) {
-      return json(
-        { error: "YouTube linki desteklenmiyor. Doğrudan video dosyası linki kullan. Örnek: " + EXAMPLE_URL },
-        400,
-        env,
-        request,
-      );
-    }
+    // YouTube ve sayfa linkleri kabul edilir; iş akışı yt-dlp ile indirir.
     const count = COUNT_CHOICES.includes(num(body.count, 4)) ? num(body.count, 4) : 4;
     let startS = num(body.start, 10);
     let endS = num(body.end, 60);
@@ -102,6 +87,7 @@ async function start(env, body, request) {
     if (endS > 600) endS = 600;
     const faceChoices = ["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"];
     const face = faceChoices.includes(String(body.face || "kapali")) ? String(body.face) : "kapali";
+    const hook = String(body.hook || "").trim().slice(0, 60);
     const faceSizeChoices = [0.35, 0.4, 0.5];
     const parsedFaceSize = Number(body.face_size);
     const faceSize = faceSizeChoices.includes(parsedFaceSize) ? parsedFaceSize : 0.4;
@@ -113,6 +99,7 @@ async function start(env, body, request) {
       end: String(Math.round(endS * 10) / 10),
       face: face,
       face_size: String(faceSize),
+      hook: hook,
     };
   }
 
