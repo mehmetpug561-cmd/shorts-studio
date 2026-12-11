@@ -27,6 +27,11 @@ SCENE_MIN = 2.0            # seconds
 SCENE_MAX = 3.0            # seconds
 LEAD_SILENCE = 0.35        # seconds before the voice starts
 TAIL_SILENCE = 0.55        # seconds after the voice ends
+
+# Cümle arası yapay boşluklar: kısa tutulur, konuşma akıcı kalsın diye.
+PAUSE_SENTENCE = 0.06      # normal cümle sonu
+PAUSE_QUESTION = 0.18      # soru cümlesi sonu
+PAUSE_FIRST = 0.12         # ilk cümleden sonra
 TARGET_DURATION = 38.0     # seconds, inside the required 30-45 range
 
 VOICES = {
