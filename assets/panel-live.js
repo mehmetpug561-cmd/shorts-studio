@@ -31,6 +31,26 @@
     return { bar, txt };
   }
 
+  // İş kendi yüzdesini progress.json olarak main'e yazar (herkese açık).
+  const REPO_PROGRESS =
+    'https://raw.githubusercontent.com/mehmetpug561-cmd/shorts-studio/main/progress.json';
+
+  async function repoProgress(kind) {
+    try {
+      const res = await fetch(REPO_PROGRESS + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return null;
+      const data = await res.json();
+      if ((data.kind || 'clip') !== kind) return null;
+      const stamp = Date.parse(data.updated_at || '');
+      if (Number.isFinite(stamp) && Date.now() - stamp > 20 * 60 * 1000) return null;
+      const percent = Number(data.percent);
+      if (!Number.isFinite(percent)) return null;
+      return { percent: percent, message: data.message || 'İlerliyor', run: null };
+    } catch (e) {
+      return null;
+    }
+  }
+
   async function progressData(kind) {
     const path = kind === 'video' ? '/progress?workflow=make-video.yml' : '/progress';
     if (typeof window.call === 'function') return window.call(path);
@@ -50,7 +70,7 @@
     while (true) {
       let data = null;
       try {
-        data = await progressData(kind);
+        data = (await repoProgress(kind)) || (await progressData(kind));
         lastData = Date.now();
       } catch (e) {
         ui.txt.textContent = 'Durum alınamadı: ' + e.message + ' · Son güncelleme: ' + fmtAge(Date.now() - lastData);
