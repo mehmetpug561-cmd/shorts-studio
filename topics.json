@@ -255,6 +255,40 @@
         "yawning human",
         "animal stretching"
       ]
+    },
+    {
+      "title": "Neden İnsanlar Düşünebilir",
+      "aliases": [
+        "neden insanlar düşünebilir",
+        "neden düşünebiliriz",
+        "insan neden düşünür",
+        "düşünmek"
+      ],
+      "hook": "Beynin sadece bir buçuk kilo. Peki nasıl oluyor da düşünebiliyor?",
+      "lines": [
+        "Cevap nöronlarda: beyinde yaklaşık 86 milyar sinir hücresi var ve her biri binlerce başka hücreyle bağlantı kuruyor.",
+        "Nöronlar birbiriyle elektrik ve kimyasal sinyalle konuşur, bu yüzden bilgi beyinde yol alır.",
+        "Bir bağlantı sık kullanıldığında güçlenir, bu yüzden tekrar edilen şey öğrenilir ve kalıcı olur.",
+        "Beyin bu ağı ayakta tutmak için çok enerji harcar: vücut enerjisinin yaklaşık yüzde yirmisi beyne gider.",
+        "Yani düşünmek sihir değil; milyarlarca küçük bağlantının birlikte çalışmasıdır."
+      ],
+      "closing": "Sence düşünmek öğrenilebilen bir beceri mi? Yorumlara yaz.",
+      "video_title": "Beyninin nasıl düşündüğünü biliyor musun?",
+      "tags": [
+        "beyin",
+        "düşünmek",
+        "nöron",
+        "insan beyni",
+        "bilim"
+      ],
+      "scenes": [
+        "human brain neurons",
+        "neuron synapse microscope",
+        "brain mri scan",
+        "thinking person close up",
+        "synapse electrical signal",
+        "nerve cells network"
+      ]
     }
   ],
   "used": []
