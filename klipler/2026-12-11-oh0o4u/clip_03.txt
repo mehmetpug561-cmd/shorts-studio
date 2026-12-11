@@ -1,0 +1,17 @@
+Klip: clip_03.mp4
+Başlangıç: 359.30 sn
+Bitiş: 370.08 sn
+Süre: 22.37 sn
+Puan: 0.4784
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 4
+Parça 1: 246.0-250.0 sn
+Parça 2: 359.3-370.1 sn
+Parça 3: 523.0-527.0 sn (zoom)
+Parça 4: 3016.0-3020.0 sn
+Kanca yazısı: Neden olmasın zaten
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

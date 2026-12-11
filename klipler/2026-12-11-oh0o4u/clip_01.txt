@@ -1,0 +1,17 @@
+Klip: clip_01.mp4
+Başlangıç: 5.28 sn
+Bitiş: 15.40 sn
+Süre: 21.71 sn
+Puan: 0.4451
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 4
+Parça 1: 5.3-15.4 sn
+Parça 2: 246.0-250.0 sn
+Parça 3: 363.0-367.0 sn (zoom)
+Parça 4: 523.0-527.0 sn
+Kanca yazısı: playable archive adlı
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
