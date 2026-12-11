@@ -2,7 +2,8 @@
 
 Her cümle ayrı ayrı ve farklı ton/hızda seslendirilir: kanca yavaş ve
 yukarı tonlu, sorular meraklı tonda, sayılı cümleler vurgulu okunur.
-Cümle aralarına kısa duraklama girer; böylece ses düz ve duygusuz kalmaz.
+Cümle sonundaki sessizlik kırpılır, aralara çok kısa duraklama girer;
+böylece ses düz ve duygusuz kalmaz, cümleler kopuk kopuk okunmaz.
 """
 from __future__ import annotations
 
@@ -50,6 +51,8 @@ def _sentence_plan(sentences: list[str]) -> list[tuple[str, int, str]]:
             rate, pitch = -8, "+2Hz"
         elif sentence.strip().endswith("?"):
             rate, pitch = -6, "+3Hz"
+        elif sentence.strip().endswith("!"):
+            rate, pitch = -3, "+3Hz"
         elif re.search(r"\d", sentence):
             rate, pitch = -7, "-1Hz"
         elif "çünkü" in low or "bu yüzden" in low or "sayesinde" in low:
@@ -58,6 +61,38 @@ def _sentence_plan(sentences: list[str]) -> list[tuple[str, int, str]]:
             rate -= 2
         plan.append((sentence, rate, pitch))
     return plan
+
+
+def _join(left: str, right: str) -> str:
+    """İki cümleyi tek nefeste okunacak biçimde birleştir."""
+    left = left.rstrip()
+    if left.endswith(("!", "?")):
+        return f"{left} {right.strip()}"
+    if left.endswith("…") or left.endswith("..."):
+        return f"{left} {right.strip()}"
+    if left.endswith("."):
+        left = left[:-1] + ","
+    return f"{left} {right.strip()}"
+
+
+def _merge_short(sentences: list[str]) -> list[str]:
+    """Kısa ve virgülle biten parçaları komşusuna ekle.
+
+    Böylece "Ama. Şimdi." gibi kopuk cümleler ve virgül sonrası boşluk kalmaz.
+    """
+    merged: list[str] = []
+    for sentence in sentences:
+        if not merged:
+            merged.append(sentence)
+            continue
+        previous = merged[-1]
+        words = len(_TOKEN.findall(sentence))
+        room = len(_TOKEN.findall(previous)) + words <= 16
+        if room and (previous.rstrip().endswith(",") or words <= 4):
+            merged[-1] = _join(previous, sentence)
+        else:
+            merged.append(sentence)
+    return merged
 
 
 async def _synthesize(
@@ -110,6 +145,27 @@ def _duration(path: Path) -> float:
     return float(out.stdout.strip())
 
 
+def _trim_tail(source: Path, out: Path) -> float:
+    """Parçanın sonundaki sessizliği kırp ve gerçek süreyi döndür."""
+    subprocess.run(
+        [
+            config.ffmpeg(), "-y", "-v", "error", "-i", str(source),
+            "-af",
+            "areverse,"
+            "silenceremove=start_periods=1:start_duration=0.01:"
+            "start_threshold=-45dB:detection=peak,"
+            "areverse",
+            "-c:a", "libmp3lame", "-b:a", "64k", "-ar", "24000", str(out),
+        ],
+        check=True,
+    )
+    trimmed = _duration(out)
+    if trimmed < 0.05:
+        out.write_bytes(source.read_bytes())
+        return _duration(out)
+    return trimmed
+
+
 def _silence(path: Path, seconds: float) -> None:
     if path.exists():
         return
@@ -136,21 +192,28 @@ def _render(
     words: list[Word] = []
     offset = 0.0
     for index, (sentence, rate, pitch) in enumerate(plan):
-        part = parts_dir / f"part_{index:02d}.mp3"
+        raw = parts_dir / f"raw_{index:02d}.mp3"
         spoken = asyncio.run(
-            _synthesize(sentence, voice, _rate(rate + delta), pitch, part)
+            _synthesize(sentence, voice, _rate(rate + delta), pitch, raw)
         )
-        part_duration = _duration(part)
-        words.extend(Word(w.text, w.start + offset, w.end + offset) for w in spoken)
+        # Parça sonundaki sessizliği kırp; kelime zamanları yeni süreye kayar.
+        part = parts_dir / f"part_{index:02d}.mp3"
+        part_duration = _trim_tail(raw, part)
+        for word in spoken:
+            start_w = word.start + offset
+            end_w = min(word.end, part_duration) + offset
+            words.append(Word(word.text, start_w, max(start_w + 0.02, end_w)))
         parts.append(part)
         offset += part_duration
         if index < len(plan) - 1:
-            pause = 0.14
-            if sentence.strip().endswith("?"):
-                pause = 0.32
+            text = sentence.strip()
+            if text.endswith(("?", "!")):
+                pause = config.PAUSE_QUESTION
             elif index == 0:
-                pause = 0.24
-            silence = parts_dir / f"sil_{index:02d}.mp3"
+                pause = config.PAUSE_FIRST
+            else:
+                pause = config.PAUSE_SENTENCE
+            silence = parts_dir / f"sil_{index:02d}_{pause:.2f}.mp3"
             _silence(silence, pause)
             parts.append(silence)
             offset += pause
@@ -182,6 +245,7 @@ def narrate(
     sentences = [s.strip() for s in _SENT_SPLIT.split(text.strip()) if s.strip()]
     if not sentences:
         sentences = [text.strip()]
+    sentences = _merge_short(sentences)
     plan = _sentence_plan(sentences)
 
     attempts: list[tuple[float, int, list[Word]]] = []
