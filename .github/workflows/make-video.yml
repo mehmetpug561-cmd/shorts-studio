@@ -58,7 +58,28 @@ jobs:
       - name: Produce video
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python make_video.py --topic "${{ steps.topic.outputs.name }}"
+        run: |
+          set +e
+          python make_video.py --topic "${{ steps.topic.outputs.name }}" > make.log 2>&1
+          code=$?
+          tail -80 make.log
+          if [ "$code" -ne 0 ]; then
+            {
+              echo "CIKIS KODU: $code"
+              echo "--- hata satirlari ---"
+              grep -iE "error|hata|Traceback|Exception|raise|failed|bulunamadi" make.log | tail -30
+              echo "--- son 40 satir ---"
+              tail -40 make.log
+            } > last-error.log
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git fetch origin main >/dev/null 2>&1 || true
+            git reset --soft FETCH_HEAD >/dev/null 2>&1 || true
+            git add -f last-error.log
+            git commit -m "log: video uretim hatasi" >/dev/null 2>&1 || true
+            git push origin HEAD:main >/dev/null 2>&1 || true
+            exit "$code"
+          fi
 
       - name: Mark topic as used
         if: steps.topic.outputs.auto == '1'
