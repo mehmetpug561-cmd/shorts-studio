@@ -1,4 +1,9 @@
-"""Turkish narration with edge-tts (free, no API key)."""
+"""Turkish narration with edge-tts (free, no API key).
+
+Her cümle ayrı ayrı ve farklı ton/hızda seslendirilir: kanca yavaş ve
+yukarı tonlu, sorular meraklı tonda, sayılı cümleler vurgulu okunur.
+Cümle aralarına kısa duraklama girer; böylece ses düz ve duygusuz kalmaz.
+"""
 from __future__ import annotations
 
 import asyncio
@@ -27,12 +32,40 @@ class Narration:
     rate: int
 
 
+_SENT_SPLIT = re.compile(r"(?<=[.!?])\s+")
+_TOKEN = re.compile(r"\S+")
+
+
 def _rate(delta: int) -> str:
     return f"{delta:+d}%"
 
 
-async def _synthesize(text: str, voice: str, rate: str, mp3_path: Path) -> list[Word]:
-    communicator = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+def _sentence_plan(sentences: list[str]) -> list[tuple[str, int, str]]:
+    """Cümle başına (metin, hız farkı, ton) planı üretir."""
+    plan: list[tuple[str, int, str]] = []
+    for index, sentence in enumerate(sentences):
+        low = sentence.casefold()
+        rate, pitch = 0, "+0Hz"
+        if index == 0:
+            rate, pitch = -8, "+2Hz"
+        elif sentence.strip().endswith("?"):
+            rate, pitch = -6, "+3Hz"
+        elif re.search(r"\d", sentence):
+            rate, pitch = -7, "-1Hz"
+        elif "çünkü" in low or "bu yüzden" in low or "sayesinde" in low:
+            rate, pitch = -4, "+1Hz"
+        if index == len(sentences) - 1:
+            rate -= 2
+        plan.append((sentence, rate, pitch))
+    return plan
+
+
+async def _synthesize(
+    text: str, voice: str, rate: str, pitch: str, mp3_path: Path
+) -> list[Word]:
+    communicator = edge_tts.Communicate(
+        text, voice, rate=rate, pitch=pitch, boundary="WordBoundary"
+    )
     words: list[Word] = []
     with mp3_path.open("wb") as fh:
         async for chunk in communicator.stream():
@@ -50,15 +83,8 @@ async def _synthesize(text: str, voice: str, rate: str, mp3_path: Path) -> list[
     return words
 
 
-_TOKEN = re.compile(r"\S+")
-
-
 def align_to_text(words: list[Word], text: str) -> list[Word]:
-    """Put the original punctuation back on the spoken words.
-
-    edge-tts word boundaries often drop punctuation. When both word lists
-    line up one to one, the script words are used instead.
-    """
+    """Put the original punctuation back on the spoken words."""
     tokens = _TOKEN.findall(text)
     if len(tokens) != len(words):
         return words
@@ -84,6 +110,67 @@ def _duration(path: Path) -> float:
     return float(out.stdout.strip())
 
 
+def _silence(path: Path, seconds: float) -> None:
+    if path.exists():
+        return
+    subprocess.run(
+        [
+            config.ffmpeg(), "-y", "-v", "error",
+            "-f", "lavfi", "-i", "anullsrc=r=24000:cl=mono",
+            "-t", f"{seconds:.2f}",
+            "-c:a", "libmp3lame", "-b:a", "48k", str(path),
+        ],
+        check=True,
+    )
+
+
+def _render(
+    plan: list[tuple[str, int, str]],
+    voice: str,
+    delta: int,
+    out_mp3: Path,
+) -> tuple[list[Word], float]:
+    parts_dir = out_mp3.parent / "tts_parts"
+    parts_dir.mkdir(parents=True, exist_ok=True)
+    parts: list[Path] = []
+    words: list[Word] = []
+    offset = 0.0
+    for index, (sentence, rate, pitch) in enumerate(plan):
+        part = parts_dir / f"part_{index:02d}.mp3"
+        spoken = asyncio.run(
+            _synthesize(sentence, voice, _rate(rate + delta), pitch, part)
+        )
+        part_duration = _duration(part)
+        words.extend(Word(w.text, w.start + offset, w.end + offset) for w in spoken)
+        parts.append(part)
+        offset += part_duration
+        if index < len(plan) - 1:
+            pause = 0.14
+            if sentence.strip().endswith("?"):
+                pause = 0.32
+            elif index == 0:
+                pause = 0.24
+            silence = parts_dir / f"sil_{index:02d}.mp3"
+            _silence(silence, pause)
+            parts.append(silence)
+            offset += pause
+    list_file = parts_dir / "list.txt"
+    list_file.write_text(
+        "".join(f"file '{p.as_posix()}'\n" for p in parts), encoding="utf-8"
+    )
+    subprocess.run(
+        [
+            config.ffmpeg(), "-y", "-v", "error",
+            "-f", "concat", "-safe", "0", "-i", str(list_file),
+            "-c:a", "libmp3lame", "-b:a", "64k", "-ar", "24000", str(out_mp3),
+        ],
+        check=True,
+    )
+    duration = _duration(out_mp3)
+    full_text = " ".join(sentence for sentence, _, _ in plan)
+    return align_to_text(words, full_text), duration
+
+
 def narrate(
     text: str,
     out_mp3: Path,
@@ -91,27 +178,30 @@ def narrate(
     target: float = config.TARGET_DURATION,
     log=print,
 ) -> Narration:
-    """Synthesize speech and tune the speaking rate to land near target seconds."""
+    """Seslendirir ve konuşma hızını hedef süreye yaklaştırır."""
+    sentences = [s.strip() for s in _SENT_SPLIT.split(text.strip()) if s.strip()]
+    if not sentences:
+        sentences = [text.strip()]
+    plan = _sentence_plan(sentences)
+
     attempts: list[tuple[float, int, list[Word]]] = []
     delta = 0
-    for attempt in range(4):
-        words = asyncio.run(_synthesize(text, voice, _rate(delta), out_mp3))
-        dur = _duration(out_mp3)
-        attempts.append((dur, delta, words))
-        log(f"  seslendirme denemesi {attempt + 1}: {dur:.1f} sn (hız {_rate(delta)})")
-        if 32.0 <= dur <= 41.0:
+    for attempt in range(3):
+        words, duration = _render(plan, voice, delta, out_mp3)
+        attempts.append((duration, delta, words))
+        log(f"  seslendirme denemesi {attempt + 1}: {duration:.1f} sn (hız {_rate(delta)})")
+        if 32.0 <= duration <= 41.0:
             break
-        wanted = int(round((dur / target - 1) * 100))
-        wanted = max(-15, min(25, wanted))
+        wanted = int(round((duration / target - 1) * 100))
+        wanted = max(-15, min(30, wanted))
         if wanted == delta:
             break
         delta = wanted
-    # Keep the attempt that is closest to the target length.
-    dur, delta, words = min(attempts, key=lambda item: abs(item[0] - target))
-    words = align_to_text(words, text)
-    if dur > 43.5:
-        log(f"  uyarı: seslendirme {dur:.1f} sn, hedefin üzerinde.")
-    return Narration(audio_path=out_mp3, words=words, duration=dur, rate=delta)
+
+    duration, delta, words = min(attempts, key=lambda item: abs(item[0] - target))
+    if duration > 43.5:
+        log(f"  uyarı: seslendirme {duration:.1f} sn, hedefin üzerinde.")
+    return Narration(audio_path=out_mp3, words=words, duration=duration, rate=delta)
 
 
 def to_wav(mp3: Path, wav: Path) -> None:
