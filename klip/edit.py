@@ -10,11 +10,13 @@ from . import config
 from .whisper import Word
 
 ACCENT = "&H004AD5FF&"
+ACCENT_DIM = "&H001E5A78&"
 MAX_CAPTION_WORDS = 3
 MAX_LINE_WIDTH = 940
 FACE_POSITIONS = ("sol-ust", "sol-alt", "sag-ust", "sag-alt")
-GAME_MAX_ZOOM = 1.3
 FACE_PANEL_H = 700
+FACE_ZOOM = 1.8
+MAX_FACE_KEYS = 8
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont:
@@ -53,7 +55,7 @@ def caption_groups(words: list[Word], start: float, end: float) -> list[list[Wor
     current: list[Word] = []
     for word in clip_words:
         current.append(word)
-        ends_sentence = word.text.rstrip("\"'”’)").endswith((".", "!", "?", ":"))
+        ends_sentence = word.text.rstrip("\"'”’").endswith((".", "!", "?", ":"))
         if ends_sentence or len(current) >= MAX_CAPTION_WORDS:
             groups.append(current)
             current = []
@@ -62,14 +64,18 @@ def caption_groups(words: list[Word], start: float, end: float) -> list[list[Wor
     return groups
 
 
+def _fit_size(text: str, size: int) -> int:
+    width = _font(size).getlength(text)
+    if width <= MAX_LINE_WIDTH:
+        return size
+    return max(int(size * MAX_LINE_WIDTH / max(width, 1)), 50)
+
+
 def _wrap(text: str, size: int) -> tuple[int, str]:
     words = text.split()
     width = _font(size).getlength(text)
     if width <= MAX_LINE_WIDTH or len(words) < 2:
-        fitted = size if width <= MAX_LINE_WIDTH else max(
-            int(size * MAX_LINE_WIDTH / max(width, 1)), 50
-        )
-        return fitted, _escape(text)
+        return _fit_size(text, size), _escape(text)
     mid = (len(words) + 1) // 2
     first, second = " ".join(words[:mid]), " ".join(words[mid:])
     widest = max(_font(size).getlength(first), _font(size).getlength(second))
@@ -77,6 +83,20 @@ def _wrap(text: str, size: int) -> tuple[int, str]:
         int(size * MAX_LINE_WIDTH / widest), 50
     )
     return fitted, f"{_escape(first)}\\N{_escape(second)}"
+
+
+def _karaoke(group: list[Word]) -> str:
+    """Kelime kelime dolan altyazı: konuşulan kelime vurgu renginden beyaza döner."""
+    parts: list[str] = []
+    cursor = group[0].start
+    for index, word in enumerate(group):
+        begin = max(cursor, word.start)
+        centis = max(1, int(round((word.end - begin) * 100)))
+        cursor = max(cursor, word.end)
+        parts.append(f"{{\\k{centis}}}{_escape(word.text)}")
+        if index < len(group) - 1:
+            parts.append(" ")
+    return "".join(parts)
 
 
 def build_ass(
@@ -103,7 +123,7 @@ YCbCr Matrix: TV.709
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Hook,Archivo Black,96,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,8,0,8,60,60,300,1
-Style: Sub,Archivo Black,86,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,50,50,430,1
+Style: Sub,Archivo Black,86,&H00FFFFFF,{ACCENT_DIM},&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,50,50,430,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -111,18 +131,20 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     events = []
     if hook:
         events.append(
-        f"Dialogue: 0,{_ts(0)},{_ts(hook_end)},Hook,,0,0,0,,{{\\fs{hook_size}}}"
-        f"{{\\1c{ACCENT}}}{hook_body}{{\\1c&H00FFFFFF&}}\n"
+            f"Dialogue: 0,{_ts(0)},{_ts(hook_end)},Hook,,0,0,0,,"
+            f"{{\\fs{hook_size}\\fad(120,200)\\t(0,260,\\fscx105\\fscy105)}}"
+            f"{{\\1c{ACCENT}}}{hook_body}{{\\1c&H00FFFFFF&}}" + "\n"
         )
     for group in caption_groups(words, start, end):
-        begin = max(0.0, group[0].start - start)
+        begin = max(0.0, group[0].start - start - 0.08)
         finish = min(duration, group[-1].end - start + 0.25)
         if finish <= begin:
             continue
-        text = " ".join(_escape(w.text) for w in group)
-        size, body = _wrap(text, 86)
+        plain = " ".join(w.text for w in group)
+        size = _fit_size(plain, 86)
         events.append(
-            f"Dialogue: 0,{_ts(begin)},{_ts(finish)},Sub,,0,0,0,,{{\\fs{size}}}{body}\n"
+            f"Dialogue: 0,{_ts(begin)},{_ts(finish)},Sub,,0,0,0,,"
+            f"{{\\fs{size}}}{_karaoke(group)}\n"
         )
     path.write_text(header + "".join(events), encoding="utf-8")
 
@@ -160,30 +182,17 @@ def _content_rect(source: Path) -> tuple[int, int, int, int, int, int]:
     return src_w, src_h, rw, rh, rx, ry
 
 
-def _gameplay_crop(rw: int, rh: int, centre: float) -> tuple[int, int, int, int]:
-    """9:16 kırpma (content rect içinde), merkez hareketine göre."""
-    target = 9 / 16
-    if rw / rh > target:
-        crop_h = rh
-        crop_w = int(rh * target) // 2 * 2
-        crop_x = int(min(max(centre * rw - crop_w / 2, 0), rw - crop_w))
-        crop_y = 0
-    else:
-        crop_w = rw
-        crop_h = int(rw / target) // 2 * 2
-        crop_x = 0
-        crop_y = int((rh - crop_h) / 2)
-    return crop_w, crop_h, crop_x, crop_y
-
-
 def _detect_face(
     source: Path, start: float, end: float, rw: int, rh: int, rx: int, ry: int
-) -> tuple[float, float, int] | None:
-    """Klip içinden kareler örnekleyip yüzü bulur: (merkez_x, merkez_y, yükseklik)."""
+) -> list[tuple[float, float, float, int]]:
+    """Klip içinden kareler örnekleyip yüzü bulur.
+
+    Döner: [(klip içi saniye, merkez_x, merkez_y, yüz yüksekliği), ...]
+    """
     try:
         import cv2
     except Exception:
-        return None
+        return []
     model = Path(__file__).resolve().parent.parent / "models" / "yunet.onnx"
     if not model.exists():
         try:
@@ -196,16 +205,19 @@ def _detect_face(
             )
             urllib.request.urlretrieve(url, model)
         except Exception:
-            return None
+            return []
     cap = cv2.VideoCapture(str(source))
     if not cap.isOpened():
-        return None
+        return []
     detector = cv2.FaceDetectorYN.create(str(model), "", (rw, rh), 0.6, 0.3, 5000)
     detector.setInputSize((rw, rh))
     span = max(0.5, end - start)
-    points: list[tuple[float, float, int]] = []
+    # Kısa klipte az, uzun klipte çok örnek; en çok 16 kare.
+    count = max(3, min(16, int(span / 1.2) + 1))
+    fractions = [(i + 1) / (count + 1) for i in range(count)]
+    points: list[tuple[float, float, float, int]] = []
     try:
-        for fraction in (0.1, 0.25, 0.4, 0.55, 0.7, 0.85):
+        for fraction in fractions:
             cap.set(cv2.CAP_PROP_POS_MSEC, (start + span * fraction) * 1000)
             ok, frame = cap.read()
             if not ok:
@@ -213,53 +225,121 @@ def _detect_face(
             frame = frame[ry:ry + rh, rx:rx + rw]
             if frame.size == 0:
                 continue
-            count, faces = detector.detect(frame)
-            if faces is None or count == 0:
+            found, faces = detector.detect(frame)
+            if faces is None or found == 0:
                 continue
             best = max(faces, key=lambda f: float(f[2]) * float(f[3]))
             x, y, w, h = (float(v) for v in best[:4])
-            points.append((x + w / 2, y + h / 2, int(h)))
+            points.append((span * fraction, x + w / 2, y + h / 2, int(h)))
     finally:
         cap.release()
-    if not points:
+    return points
+
+
+def _smooth(values: list[float], window: int = 3) -> list[float]:
+    if len(values) < 3:
+        return values
+    half = window // 2
+    out = []
+    for i in range(len(values)):
+        chunk = values[max(0, i - half): i + half + 1]
+        out.append(sum(chunk) / len(chunk))
+    return out
+
+
+def _pick_keys(
+    times: list[float], values: list[float], limit: int = MAX_FACE_KEYS
+) -> tuple[list[float], list[float]]:
+    if len(times) <= limit:
+        return times, values
+    step = (len(times) - 1) / (limit - 1)
+    keep = sorted({int(round(i * step)) for i in range(limit)})
+    return [times[i] for i in keep], [values[i] for i in keep]
+
+
+def _expr(times: list[float], values: list[float]) -> str:
+    """Zamanla değişen kırpma konumu için ffmpeg ifadesi (parça parça doğru)."""
+    if not times:
+        return "0"
+    if len(times) == 1:
+        return f"{values[0]:.2f}"
+    pieces = []
+    for i in range(len(times) - 1):
+        t0, t1 = times[i], times[i + 1]
+        gain = max(0.05, t1 - t0)
+        v0, v1 = values[i], values[i + 1]
+        pieces.append(f"({v0:.2f}+({v1 - v0:.2f})*(t-{t0:.2f})/{gain:.2f})")
+    expr = f"{values[-1]:.2f}"
+    for i in range(len(times) - 2, -1, -1):
+        expr = f"if(lt(t,{times[i + 1]:.2f}),{pieces[i]},{expr})"
+    return expr
+
+
+def _face_track(
+    samples: list[tuple[float, float, float, int]],
+    duration: float,
+    rw: int,
+    rh: int,
+    panel_h: int,
+    face_size: float,
+) -> tuple[int, int, str, str] | None:
+    """Yüz panelinin kırpması: (w, h, x_ifadesi, y_ifadesi).
+
+    Kırpma boyu klibin tamamında sabit; yeri yüzü izleyerek değişir.
+    """
+    if not samples:
         return None
-    xs = sorted(p[0] for p in points)
-    ys = sorted(p[1] for p in points)
-    hs = sorted(p[2] for p in points)
-    mid = len(points) // 2
-    return xs[mid], ys[mid], hs[mid]
+    aspect = config.WIDTH / max(1, panel_h)
+    zoom = FACE_ZOOM * (0.4 / max(0.2, float(face_size or 0.4)))
+    heights = sorted(s[3] for s in samples)
+    median_h = heights[len(heights) // 2]
+    fh = max(80, min(int(median_h * zoom), rh // 2))
+    fw = min(max(16, int(fh * aspect)), rw)
+    if fw < 16 or fh < 16:
+        return None
+    xs: list[float] = []
+    ys: list[float] = []
+    times: list[float] = []
+    for t, cx, cy, _h in samples:
+        if t > duration:
+            continue
+        xs.append(float(min(max(cx - fw / 2, 0), max(0, rw - fw))))
+        ys.append(float(min(max(cy - fh / 2, 0), max(0, rh - fh))))
+        times.append(max(0.0, t))
+    if not times:
+        return None
+    xs, ys = _smooth(xs), _smooth(ys)
+    key_t, key_x = _pick_keys(times, xs)
+    _, key_y = _pick_keys(times, ys)
+    # Klip başı ve sonu sabit kalsın diye uçları ekle.
+    if key_t[0] > 0.01:
+        key_t.insert(0, 0.0)
+        key_x.insert(0, key_x[0])
+        key_y.insert(0, key_y[0])
+    if key_t[-1] < duration - 0.01:
+        key_t.append(duration)
+        key_x.append(key_x[-1])
+        key_y.append(key_y[-1])
+    return fw, fh, _expr(key_t, key_x), _expr(key_t, key_y)
 
 
 def _face_crop(
     rw: int, rh: int, position: str, panel_h: int,
-    centre: tuple[float, float, int] | None = None,
 ) -> tuple[int, int, int, int]:
-    """Yüz panelinin kaynak bölgesi: (w, h, x, y).
-
-    Yüz bulunduysa yüzün çevresini panel oranında kırpar; bulunamazsa
-    seçilen köşeden sabit bir bölge alır.
-    """
+    """Yüz bulunamazsa seçilen köşeden sabit kırpma: (w, h, x, y)."""
     aspect = config.WIDTH / max(1, panel_h)
-    if centre is not None:
-        fcx, fcy, fh_px = centre
-        fh = max(80, min(int(fh_px * 1.8), rh // 2))
-        fw = min(int(fh * aspect), rw)
-        fx = int(fcx - fw / 2)
-        fy = int(fcy - fh / 2)
+    fh = max(64, rh // 3)
+    fw = min(max(16, int(fh * aspect)), rw)
+    if position == "sol-alt":
+        fx, fy = 0, rh - fh
+    elif position == "sag-ust":
+        fx, fy = rw - fw, 0
+    elif position == "sag-alt":
+        fx, fy = rw - fw, rh - fh
     else:
-        fh = max(64, rh // 3)
-        fw = min(int(fh * aspect), rw)
-        if position == "sol-alt":
-            fx, fy = 0, rh - fh
-        else:
-            if position == "sag-ust":
-                fx, fy = rw - fw, 0
-            elif position == "sag-alt":
-                fx, fy = rw - fw, rh - fh
-            else:
-                fx, fy = 0, 0
-    fx = max(0, min(fx, rw - fw))
-    fy = max(0, min(fy, rh - fh))
+        fx, fy = 0, 0
+    fx = max(0, min(fx, max(0, rw - fw)))
+    fy = max(0, min(fy, max(0, rh - fh)))
     return fw, fh, fx, fy
 
 
@@ -284,13 +364,17 @@ def render_clip(
     ass_file = work_dir / f"clip_{index:02d}.ass"
     build_ass(ass_file, start, end, words, hook)
 
-    src_w, src_h, rw, rh, rx, ry = _content_rect(source)
     if content_rect:
+        info = config.probe(source)
+        video = next(s for s in info["streams"] if s["codec_type"] == "video")
+        src_w, src_h = int(video["width"]), int(video["height"])
         crw, crh, crx, cry = content_rect
         rw = min(int(crw), src_w)
         rh = min(int(crh), src_h)
         rx = max(0, min(int(crx), src_w - rw))
         ry = max(0, min(int(cry), src_h - rh))
+    else:
+        src_w, src_h, rw, rh, rx, ry = _content_rect(source)
 
     panel = 0
     if face_region in FACE_POSITIONS:
@@ -306,44 +390,72 @@ def render_clip(
     else:
         gc_x = int(min(max(centre * rw - gc_w / 2, 0), rw - gc_w))
     gc_y = int((rh - gc_h) / 2)
-    graph = (
-        f"[0:v]crop={rw}:{rh}:{rx}:{ry},split=2[fgsrc][facesrc]"
-        f";[fgsrc]crop={gc_w}:{gc_h}:{gc_x}:{gc_y},"
-        f"scale={config.WIDTH}:{game_h}:flags=lanczos,setsar=1[game]"
-    )
 
-    base = "[game]"
+    def base_graph() -> tuple[str, str]:
+        graph = (
+            f"[0:v]crop={rw}:{rh}:{rx}:{ry},split=2[fgsrc][facesrc]"
+            f";[fgsrc]crop={gc_w}:{gc_h}:{gc_x}:{gc_y},"
+            f"scale={config.WIDTH}:{game_h}:flags=lanczos,setsar=1[game]"
+        )
+        base = "[game]"
+        if panel:
+            fw, fh, fx, fy = _face_crop(rw, rh, face_region or "sol-ust", panel)
+            graph += (
+                f";[facesrc]crop={fw}:{fh}:{fx}:{fy},setsar=1,"
+                f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
+                f"crop={config.WIDTH}:{panel},unsharp=5:5:1.0:5:5:0.0[face]"
+                f";[face][game]vstack=inputs=2[stacked]"
+            )
+            base = "[stacked]"
+        graph += f";{base}ass=filename={ass_file}:fontsdir={config.FONTS},format=yuv420p[vout]"
+        return graph, base
+
+    graph, base = base_graph()
+    moving = False
     if panel:
-        face_centre = _detect_face(source, start, end, rw, rh, rx, ry)
-        fw, fh, fx, fy = _face_crop(
-            rw, rh, face_region, panel, face_centre
-        )
-        graph += (
-            f";[facesrc]crop={fw}:{fh}:{fx}:{fy},setsar=1,"
-            f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
-            f"crop={config.WIDTH}:{panel},unsharp=5:5:1.0:5:5:0.0[face]"
-            f";[face][game]vstack=inputs=2[stacked]"
-        )
-        base = "[stacked]"
-
-    graph += f";{base}ass=filename={ass_file}:fontsdir={config.FONTS},format=yuv420p[vout]"
+        samples = _detect_face(source, start, end, rw, rh, rx, ry)
+        track = _face_track(samples, duration, rw, rh, panel, face_size)
+        if track:
+            fw, fh, xexpr, yexpr = track
+            graph = (
+                f"[0:v]crop={rw}:{rh}:{rx}:{ry},split=2[fgsrc][facesrc]"
+                f";[fgsrc]crop={gc_w}:{gc_h}:{gc_x}:{gc_y},"
+                f"scale={config.WIDTH}:{game_h}:flags=lanczos,setsar=1[game]"
+                f";[facesrc]crop=w={fw}:h={fh}:x='{xexpr}':y='{yexpr}',setsar=1,"
+                f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
+                f"crop={config.WIDTH}:{panel},unsharp=5:5:1.0:5:5:0.0[face]"
+                f";[face][game]vstack=inputs=2[stacked]"
+                f";[stacked]ass=filename={ass_file}:fontsdir={config.FONTS},format=yuv420p[vout]"
+            )
+            moving = True
 
     fade_out = max(0.0, duration - 0.4)
     af = (
         f"loudnorm=I=-16:TP=-1.5:LRA=11,"
         f"afade=t=in:st=0:d=0.15,afade=t=out:st={fade_out:.2f}:d=0.35"
     )
-    config.run(
-        [
-            config.ffmpeg(), "-y", "-v", "error",
-            "-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", str(source),
-            "-filter_complex", graph, "-map", "[vout]", "-map", "0:a?",
-            "-af", af,
-            "-r", str(config.FPS),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-            "-pix_fmt", "yuv420p", "-profile:v", "high",
-            "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
-            "-movflags", "+faststart",
-            str(out),
-        ]
-    )
+
+    def encode(graph_text: str) -> None:
+        config.run(
+            [
+                config.ffmpeg(), "-y", "-v", "error",
+                "-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", str(source),
+                "-filter_complex", graph_text, "-map", "[vout]", "-map", "0:a?",
+                "-af", af,
+                "-r", str(config.FPS),
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+                "-pix_fmt", "yuv420p", "-profile:v", "high",
+                "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+                "-movflags", "+faststart",
+                str(out),
+            ]
+        )
+
+    try:
+        encode(graph)
+    except RuntimeError:
+        if not moving:
+            raise
+        # Hareketli kırpma bazı ffmpeg sürümlerinde reddedilirse sabit kırpmaya dön.
+        static_graph, _ = base_graph()
+        encode(static_graph)
