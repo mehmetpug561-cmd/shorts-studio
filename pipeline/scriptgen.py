@@ -1,39 +1,22 @@
-"""Script creation.
+"""Senaryo üretimi.
 
-Scripts come from two places:
-1. topics.json: curated topics with checked, general facts.
-2. A topic typed with --topic or entered in the panel: generated with
-   GitHub Models when it is not a curated topic.
-   If the model cannot produce a factual answer, generation fails with a
-   clear error instead of a generic template.
+Senaryo iki yerden gelir:
+1. topics.json: doğrulanmış hazır konular.
+2. --topic veya panelden yazılan konu: hazır konu değilse model ile üretilir
+   (github.ai, yoksa anahtarsız pollinations).
 """
 from __future__ import annotations
 
 import json
-import os
 import re
 import time
 import unicodedata
-import urllib.error
-import urllib.request
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
 from . import config
-
-
-MODEL_ENDPOINTS = [
-    "https://models.github.ai/inference/chat/completions",
-    "https://models.inference.ai.azure.com/chat/completions",
-]
-GITHUB_MODELS_MODEL = os.environ.get("GITHUB_MODELS_MODEL", "openai/gpt-4o-mini")
-MODEL_FALLBACKS = [
-    GITHUB_MODELS_MODEL,
-    "openai/gpt-4.1-mini",
-    "openai/gpt-4o",
-    "openai/gpt-4.1",
-]
+from .models import ModelError, generate
 
 
 class ScriptGenerationError(Exception):
@@ -136,10 +119,59 @@ def _normalize(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
+# Soru/edat kelimeleri eşleştirmede puan saymaz ("neden", "nasıl" gibi).
+_QUESTION_WORDS = {
+    "neden", "niye", "nicin", "nasil", "gibi", "acaba", "nedir", "ne", "kim",
+    "hangi", "kac", "ki", "mi", "mu", "midir", "misin", "bir", "ve", "ile",
+}
+# Türkçe çekim ekleri: "gemiler" ~ "gemi", "batmaz" ~ "batmadan".
+_SUFFIXES = (
+    "madan", "meden", "diklari", "dikleri", "leri", "lari", "lar", "ler",
+    "dan", "den", "tan", "ten", "dir", "dur", "da", "de", "ta", "te",
+    "nin", "nun", "in", "un", "si", "su", "yi", "yu", "na", "ne", "ya", "ye",
+    "maz", "mez", "lik", "luk", "ci", "cu",
+)
+
+
+def _stem(word: str) -> str:
+    """Kaba Türkçe gövde: en uzun eki at, en az 3 harf bırak."""
+    for suffix in sorted(_SUFFIXES, key=len, reverse=True):
+        if word.endswith(suffix) and len(word) - len(suffix) >= 3:
+            return word[: -len(suffix)]
+    return word
+
+
+def _content_stems(text: str) -> list[str]:
+    stems: list[str] = []
+    for word in _normalize(text).split():
+        if len(word) < 3 or word in _QUESTION_WORDS:
+            continue
+        stem = _stem(word)
+        if stem not in stems:
+            stems.append(stem)
+    return stems
+
+
+def _stem_hits(want: list[str], got: list[str]) -> int:
+    hits = 0
+    for stem in want:
+        for other in got:
+            if stem == other:
+                hits += 1
+                break
+            if len(stem) >= 4 and len(other) >= 4 and (
+                stem.startswith(other) or other.startswith(stem)
+            ):
+                hits += 1
+                break
+    return hits
+
+
 def find_curated(topic: str) -> Optional[dict]:
     want = _normalize(topic)
     if not want:
         return None
+    want_stems = _content_stems(topic)
     best = None
     for entry in _load_json_topics():
         names = [entry.get("title", ""), *entry.get("aliases", [])]
@@ -149,9 +181,12 @@ def find_curated(topic: str) -> Optional[dict]:
                 continue
             if want == got or want in got or got in want:
                 return entry
-            score = len(set(want.split()) & set(got.split()))
-            # Tek ortak kelime (ör. "neden") yanlış eşleşme yapmasın.
-            if score >= 2 and (best is None or score > best[0]):
+            if not want_stems:
+                continue
+            score = _stem_hits(want_stems, _content_stems(name))
+            # Tek kelimelik konuda 1, uzun konuda en az 2 ve yarısı eşleşmeli.
+            need = 1 if len(want_stems) == 1 else max(2, (len(want_stems) + 1) // 2)
+            if score >= need and (best is None or score > best[0]):
                 best = (score, entry)
     return best[1] if best else None
 
@@ -194,75 +229,12 @@ def _extract_json(text: str) -> dict:
         raise ScriptGenerationError(f"Model JSON'u okunamadı: {error}")
 
 
-def _call_model(topic: str, token: str, model: str, url: str) -> str:
-    """Tek model çağrısı. Sorun olursa ScriptGenerationError yükseltir."""
-    payload = {
-        "model": model,
-        "temperature": 0.3,
-        "max_tokens": 900,
-        "messages": [
-            {"role": "system", "content": _SYSTEM_PROMPT},
-            {"role": "user", "content": f"Konu: {topic}"},
-        ],
-    }
-    request = urllib.request.Request(
-        url,
-        data=json.dumps(payload).encode("utf-8"),
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "User-Agent": "shorts-studio/1.0",
-        },
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=90) as response:
-            body = response.read().decode("utf-8", errors="replace")
-    except urllib.error.HTTPError as error:
-        detail = error.read().decode("utf-8", errors="replace").strip()
-        raise ScriptGenerationError(f"HTTP {error.code}: {detail[:200]}") from None
-    except (urllib.error.URLError, TimeoutError) as error:
-        raise ScriptGenerationError(f"baglanti hatasi: {error}") from None
-
-    if not body.strip():
-        raise ScriptGenerationError("bos yanit")
-    if len(body) < 20:
-        raise ScriptGenerationError(f"kisa yanit: {body[:60]}")
-    try:
-        data = json.loads(body)
-    except json.JSONDecodeError:
-        raise ScriptGenerationError(f"JSON degil: {body[:160]}") from None
-    try:
-        return data["choices"][0]["message"]["content"]
-    except (KeyError, IndexError, TypeError):
-        raise ScriptGenerationError(f"beklenmeyen yanit: {body[:160]}") from None
-
-
 def _model_script(topic: str) -> Script:
-    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
-    if not token:
-        raise ScriptGenerationError(
-            "Model çağrısı için GITHUB_TOKEN gerekli. GitHub Actions içinde secrets.GITHUB_TOKEN kullanın."
-        )
-
-    content = ""
-    problems: list[str] = []
-    for url in MODEL_ENDPOINTS:
-        for model in dict.fromkeys(MODEL_FALLBACKS):
-            try:
-                content = _call_model(topic, token, model, url)
-            except ScriptGenerationError as error:
-                problems.append(f"{model}: {error}")
-                continue
-            if content:
-                break
-        if content:
-            break
-    if not content:
-        raise ScriptGenerationError(
-            "Model çağrısı başarısız: " + " | ".join(problems[-4:])
-        )
+    # Uçlar ve tüm denemelerin hata raporu pipeline/models.py içinde.
+    try:
+        content = generate(topic, _SYSTEM_PROMPT)
+    except ModelError as error:
+        raise ScriptGenerationError(str(error)) from None
 
     parsed = _extract_json(content)
     if parsed.get("ok") is False:
