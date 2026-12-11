@@ -1,22 +1,45 @@
-"""Yüz paneli yardımcıları: siyah bant ölçümü, YuNet yüz takibi ve kırpma.
+"""Yüz paneli yardımcıları: siyah bant ölçümü, YuNet yüz örnekleme ve kırpma.
 
-`klip/edit.py: render_clip` bu modülü kullanır. Fonksiyonlar tek başına
-çalışır ve ffmpeg komutu üretmez; konum ifadeleri döner.
+Karar KLİP BAŞINA bir kez verilir (`build_face_plan`). Parçalar aynı planla
+render edilir; panel klip içinde açılıp kapanmaz.
 """
 from __future__ import annotations
 
+import shutil
+import statistics
+import subprocess
+import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 from . import config
 
-FACE_ZOOM = 1.8
-MAX_FACE_KEYS = 8
+PANEL_ASPECT = config.WIDTH / 700.0   # 1080x700 panel oranı
+WINDOW_W = 2.2                        # kamera penceresi: yüz genişliğinin katı
+WINDOW_H = 1.6                        # kamera penceresi: yüz yüksekliğinin katı
+
+
+@dataclass
+class FaceBox:
+    """Bir karede bulunan yüz: zaman ve piksel kutusu."""
+
+    t: float
+    x: float
+    y: float
+    w: float
+    h: float
+
+    @property
+    def cx(self) -> float:
+        return self.x + self.w / 2
+
+    @property
+    def cy(self) -> float:
+        return self.y + self.h / 2
 
 
 def content_rect(source: Path) -> tuple[int, int, int, int, int, int]:
     """Siyah bantları bul; döner (src_w, src_h, rect_w, rect_h, rect_x, rect_y)."""
-    import subprocess
-
     info = config.probe(source)
     video = next(s for s in info["streams"] if s["codec_type"] == "video")
     src_w, src_h = int(video["width"]), int(video["height"])
@@ -46,164 +69,177 @@ def content_rect(source: Path) -> tuple[int, int, int, int, int, int]:
     return src_w, src_h, rw, rh, rx, ry
 
 
-def _pick_face(faces, rw: int, rh: int):
-    """En büyük yüz; eşitse kare merkezine en yakın olanı seç."""
-    centre_x, centre_y = rw / 2, rh / 2
-    scored = []
-    for face in faces:
-        x, y, w, h = (float(v) for v in face[:4])
-        area = max(0.0, w) * max(0.0, h)
-        distance = ((x + w / 2) - centre_x) ** 2 + ((y + h / 2) - centre_y) ** 2
-        scored.append((area, -distance, face))
-    if not scored:
+def _model_path() -> Path | None:
+    model = Path(__file__).resolve().parent.parent / "models" / "yunet.onnx"
+    if model.exists():
+        return model
+    try:
+        import urllib.request
+
+        model.parent.mkdir(parents=True, exist_ok=True)
+        url = (
+            "https://github.com/opencv/opencv_zoo/raw/main/models/"
+            "face_detection_yunet/face_detection_yunet_2023mar.onnx"
+        )
+        urllib.request.urlretrieve(url, model)
+    except Exception:  # noqa: BLE001
         return None
-    top = max(item[0] for item in scored)
-    candidates = [item for item in scored if item[0] >= top * 0.99]
-    return max(candidates, key=lambda item: item[1])[2]
+    return model if model.exists() else None
 
 
-def detect_face(
-    source: Path, start: float, end: float, rw: int, rh: int, rx: int, ry: int
-) -> list[tuple[float, float, float, int]]:
-    """Klip içinden kareler örnekleyip yüzü bulur.
+def sample_frames(
+    source: Path, start: float, end: float, rw: int, rh: int, rx: int, ry: int,
+    limit: int = 16,
+) -> list[list[FaceBox]]:
+    """Klip aralığından en çok 16 kare çekip her karedeki tüm yüzleri döndürür.
 
-    Yüz tüm karede aranır; köşe sınırı yoktur (oto mod).
-    Döner: [(klip içi saniye, merkez_x, merkez_y, yüz yüksekliği), ...]
+    Kareler ffmpeg ile alınır (-ss ... -frames:v 1); CAP_PROP_POS_MSEC
+    anahtar kareye düşüp yanlış anı okuyabildiği için kullanılmaz.
     """
     try:
         import cv2
-    except Exception:
+    except Exception:  # noqa: BLE001
         return []
-    model = Path(__file__).resolve().parent.parent / "models" / "yunet.onnx"
-    if not model.exists():
-        try:
-            import urllib.request
-
-            model.parent.mkdir(parents=True, exist_ok=True)
-            url = (
-                "https://github.com/opencv/opencv_zoo/raw/main/models/"
-                "face_detection_yunet/face_detection_yunet_2023mar.onnx"
-            )
-            urllib.request.urlretrieve(url, model)
-        except Exception:
-            return []
-    cap = cv2.VideoCapture(str(source))
-    if not cap.isOpened():
+    model = _model_path()
+    if model is None:
         return []
+    span = max(0.5, end - start)
+    count = max(4, min(limit, int(span / 4) + 1))
+    times = [start + span * (i + 1) / (count + 1) for i in range(count)]
     detector = cv2.FaceDetectorYN.create(str(model), "", (rw, rh), 0.6, 0.3, 5000)
     detector.setInputSize((rw, rh))
-    span = max(0.5, end - start)
-    # Kısa klipte az, uzun klipte çok örnek; en çok 16 kare.
-    count = max(3, min(16, int(span / 1.2) + 1))
-    fractions = [(i + 1) / (count + 1) for i in range(count)]
-    points: list[tuple[float, float, float, int]] = []
+    tmp = Path(tempfile.mkdtemp(prefix="yunet_"))
+    found: list[list[FaceBox]] = []
     try:
-        for fraction in fractions:
-            cap.set(cv2.CAP_PROP_POS_MSEC, (start + span * fraction) * 1000)
-            ok, frame = cap.read()
-            if not ok:
+        for stamp in times:
+            frame_file = tmp / f"f_{stamp:.2f}.png"
+            subprocess.run(
+                [
+                    config.ffmpeg(), "-v", "error", "-ss", f"{stamp:.3f}",
+                    "-i", str(source), "-frames:v", "1",
+                    "-vf", f"crop={rw}:{rh}:{rx}:{ry}", "-y", str(frame_file),
+                ],
+                capture_output=True,
+            )
+            if not frame_file.exists():
                 continue
-            frame = frame[ry:ry + rh, rx:rx + rw]
-            if frame.size == 0:
+            image = cv2.imread(str(frame_file))
+            if image is None:
                 continue
-            found, faces = detector.detect(frame)
-            if faces is None or found == 0:
+            _ok, faces = detector.detect(image)
+            if faces is None:
+                found.append([])
                 continue
-            best = _pick_face(faces, rw, rh)
-            if best is None:
-                continue
-            x, y, w, h = (float(v) for v in best[:4])
-            points.append((span * fraction, x + w / 2, y + h / 2, int(h)))
+            boxes = [
+                FaceBox(stamp, float(f[0]), float(f[1]), float(f[2]), float(f[3]))
+                for f in faces
+                if float(f[2]) > 8 and float(f[3]) > 8
+            ]
+            found.append(boxes)
     finally:
-        cap.release()
-    return points
+        shutil.rmtree(tmp, ignore_errors=True)
+    return found
 
 
-def _smooth(values: list[float], window: int = 3) -> list[float]:
-    if len(values) < 3:
-        return values
-    half = window // 2
-    out = []
-    for i in range(len(values)):
-        chunk = values[max(0, i - half): i + half + 1]
-        out.append(sum(chunk) / len(chunk))
-    return out
+def choose_camera(frames: list[list[FaceBox]]) -> tuple[FaceBox, int] | None:
+    """En çok karede tekrar eden, boyutu tutarlı yüzü seç.
 
-
-def _pick_keys(
-    times: list[float], values: list[float], limit: int = MAX_FACE_KEYS
-) -> tuple[list[float], list[float]]:
-    if len(times) <= limit:
-        return times, values
-    step = (len(times) - 1) / (limit - 1)
-    keep = sorted({int(round(i * step)) for i in range(limit)})
-    return [times[i] for i in keep], [values[i] for i in keep]
-
-
-def _expr(times: list[float], values: list[float]) -> str:
-    """Zamanla değişen kırpma konumu için ffmpeg ifadesi (parça parça doğru)."""
-    if not times:
-        return "0"
-    if len(times) == 1:
-        return f"{values[0]:.2f}"
-    pieces = []
-    for i in range(len(times) - 1):
-        t0, t1 = times[i], times[i + 1]
-        gain = max(0.05, t1 - t0)
-        v0, v1 = values[i], values[i + 1]
-        pieces.append(f"({v0:.2f}+({v1 - v0:.2f})*(t-{t0:.2f})/{gain:.2f})")
-    expr = f"{values[-1]:.2f}"
-    for i in range(len(times) - 2, -1, -1):
-        expr = f"if(lt(t,{times[i + 1]:.2f}),{pieces[i]},{expr})"
-    return expr
-
-
-def face_track(
-    samples: list[tuple[float, float, float, int]],
-    duration: float,
-    rw: int,
-    rh: int,
-    panel_h: int,
-    face_size: float,
-) -> tuple[int, int, str, str] | None:
-    """Yüz panelinin kırpması: (w, h, x_ifadesi, y_ifadesi).
-
-    Kırpma boyu klibin tamamında sabit; yeri yüzü izleyerek değişir.
+    Sabit kamera yüzü aynı boyutta ve yerde kalır; oyun ekranındaki yüzler
+    birkaç karede belirir. Bu yüzden "en büyük" değil "en çok tekrar eden"
+    yüz kazanır.
     """
-    if not samples:
+    flat = [box for boxes in frames for box in boxes]
+    if not flat:
         return None
-    aspect = config.WIDTH / max(1, panel_h)
-    zoom = FACE_ZOOM * (0.4 / max(0.2, float(face_size or 0.4)))
-    heights = sorted(s[3] for s in samples)
-    median_h = heights[len(heights) // 2]
-    fh = max(80, min(int(median_h * zoom), rh // 2))
-    fw = min(max(16, int(fh * aspect)), rw)
-    if fw < 16 or fh < 16:
+    best: tuple[FaceBox, int] | None = None
+    for candidate in flat:
+        support = [
+            box for box in flat
+            if 0.4 * candidate.h <= box.h <= 1.6 * candidate.h
+            and abs(box.cx - candidate.cx) <= 1.5 * candidate.w
+            and abs(box.cy - candidate.cy) <= 1.5 * candidate.h
+        ]
+        frames_seen = len({round(box.t, 2) for box in support})
+        if best is None or frames_seen > best[1]:
+            best = (candidate, frames_seen)
+    if best is None or best[1] < 2:
         return None
-    xs: list[float] = []
-    ys: list[float] = []
-    times: list[float] = []
-    for t, cx, cy, _h in samples:
-        if t > duration:
-            continue
-        xs.append(float(min(max(cx - fw / 2, 0), max(0, rw - fw))))
-        ys.append(float(min(max(cy - fh / 2, 0), max(0, rh - fh))))
-        times.append(max(0.0, t))
-    if not times:
-        return None
-    xs, ys = _smooth(xs), _smooth(ys)
-    key_t, key_x = _pick_keys(times, xs)
-    _, key_y = _pick_keys(times, ys)
-    # Klip başı ve sonu sabit kalsın diye uçları ekle.
-    if key_t[0] > 0.01:
-        key_t.insert(0, 0.0)
-        key_x.insert(0, key_x[0])
-        key_y.insert(0, key_y[0])
-    if key_t[-1] < duration - 0.01:
-        key_t.append(duration)
-        key_x.append(key_x[-1])
-        key_y.append(key_y[-1])
-    return fw, fh, _expr(key_t, key_x), _expr(key_t, key_y)
+    candidate = best[0]
+    support = [
+        box for box in flat
+        if 0.4 * candidate.h <= box.h <= 1.6 * candidate.h
+        and abs(box.cx - candidate.cx) <= 1.5 * candidate.w
+        and abs(box.cy - candidate.cy) <= 1.5 * candidate.h
+    ]
+    median_h = statistics.median(box.h for box in support)
+    centre_x = statistics.median(box.cx for box in support)
+    centre_y = statistics.median(box.cy for box in support)
+    average_w = statistics.median(box.w for box in support)
+    chosen = FaceBox(0.0, centre_x - average_w / 2, centre_y - median_h / 2, average_w, median_h)
+    return chosen, best[1]
+
+
+def camera_window(face: FaceBox, rw: int, rh: int) -> tuple[int, int, int, int]:
+    """Yüzün çevresinden sabit kamera penceresi: (w, h, x, y)."""
+    height = max(float(face.h) * WINDOW_H, float(face.w) * WINDOW_W / PANEL_ASPECT)
+    width = height * PANEL_ASPECT
+    if width > rw:
+        width = float(rw)
+        height = width / PANEL_ASPECT
+    if height > rh:
+        height = float(rh)
+        width = height * PANEL_ASPECT
+    width = int(round(width)) // 2 * 2
+    height = int(round(height)) // 2 * 2
+    x = int(round(face.cx - width / 2))
+    y = int(round(face.cy - height / 2))
+    x = max(0, min(x, max(0, rw - width)))
+    y = max(0, min(y, max(0, rh - height)))
+    return width, height, x, y
+
+
+def build_face_plan(
+    source: Path,
+    start: float,
+    end: float,
+    content_rect_value: tuple[int, int, int, int] | None,
+    face_region: str | None,
+    log=print,
+) -> dict:
+    """Klip için tek yüz planı: {"panel": bool, "rect": (w,h,x,y)} veya köşe."""
+    if not face_region or face_region == "kapali":
+        return {"panel": False}
+    if face_region != "oto":
+        return {"panel": True, "corner": face_region}
+
+    if content_rect_value:
+        info = config.probe(source)
+        video = next(s for s in info["streams"] if s["codec_type"] == "video")
+        src_w, src_h = int(video["width"]), int(video["height"])
+        crw, crh, crx, cry = content_rect_value
+        rw = min(int(crw), src_w)
+        rh = min(int(crh), src_h)
+        rx = max(0, min(int(crx), src_w - rw))
+        ry = max(0, min(int(cry), src_h - rh))
+    else:
+        _sw, _sh, rw, rh, rx, ry = content_rect(source)
+
+    frames = sample_frames(source, start, end, rw, rh, rx, ry)
+    chosen = choose_camera(frames)
+    if chosen is None:
+        log(
+            "[klip] oto: klipte yüz bulunamadı; tüm klip tam kare (panel yok).",
+            flush=True,
+        )
+        return {"panel": False}
+    face, seen = chosen
+    rect = camera_window(face, rw, rh)
+    log(
+        f"[klip] oto: kamera yüzü seçildi (yükseklik {face.h:.0f} px, "
+        f"{seen} karede görüldü); pencere {rect[0]}x{rect[1]}+{rect[2]}+{rect[3]}.",
+        flush=True,
+    )
+    return {"panel": True, "rect": rect}
 
 
 def face_crop(
