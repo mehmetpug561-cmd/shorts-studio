@@ -94,6 +94,63 @@ def _snap_to_words(
     return round(new_start, 2), round(best_end, 2)
 
 
+def extra_parts(
+    track: ScoreTrack,
+    main: tuple[float, float],
+    max_total: float,
+    limit: int = 3,
+    min_len: float = 3.5,
+    max_len: float = 8.0,
+    gap: float = 1.5,
+    overlap: float = 0.15,
+) -> list[tuple[float, float]]:
+    """Ana aralığa ek "güzel anlar" seçer: 3-8 sn, çakışmayan, yüksek puanlı.
+
+    Toplam süre (geçişler dahil) max_total sınırını aşmaz.
+    """
+    span = float(track.duration)
+    if span <= 0:
+        return []
+    prefix = [0.0]
+    for value in track.total:
+        prefix.append(prefix[-1] + value)
+
+    def mean_score(a: float, b: float) -> float:
+        first, last = track.index(a), track.index(b)
+        if last <= first:
+            return 0.0
+        return (prefix[last] - prefix[first]) / (last - first)
+
+    lengths = (4.0, 5.0, 6.0, 7.0)
+    candidates: list[tuple[float, float, float]] = []
+    t = 2.0
+    while t + min_len <= span - 1.0:
+        for length in lengths:
+            end = t + length
+            if length < min_len or length > max_len or end > span - 1.0:
+                continue
+            if not (end <= main[0] - gap or t >= main[1] + gap):
+                continue
+            score = mean_score(t, end)
+            if score > 0:
+                candidates.append((score, t, end))
+        t += 1.0
+    candidates.sort(key=lambda item: item[0], reverse=True)
+
+    chosen: list[tuple[float, float]] = []
+    total = main[1] - main[0]
+    for _score, start, end in candidates:
+        if len(chosen) >= limit:
+            break
+        if any(not (end <= other[0] - gap or start >= other[1] + gap) for other in chosen):
+            continue
+        if total + (end - start) - overlap > max_total + 1e-6:
+            continue
+        chosen.append((round(start, 2), round(end, 2)))
+        total += (end - start) - overlap
+    return chosen
+
+
 def pick(
     track: ScoreTrack,
     count: int,
