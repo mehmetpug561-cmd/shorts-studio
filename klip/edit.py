@@ -14,7 +14,7 @@ ACCENT = "&H004AD5FF&"
 ACCENT_DIM = "&H001E5A78&"
 MAX_CAPTION_WORDS = 3
 MAX_LINE_WIDTH = 940
-FACE_POSITIONS = ("sol-ust", "sol-alt", "sag-ust", "sag-alt")
+FACE_POSITIONS = ("sol-ust", "sol-alt", "sag-ust", "sag-alt", "oto")
 FACE_PANEL_H = 700
 XFADE = 0.15          # parçalar arası yumuşak geçiş (saniye)
 ZOOM_AMOUNT = 0.04    # yavaş içeri yaklaşma (%4)
@@ -188,6 +188,17 @@ def render_clip(
     else:
         src_w, src_h, rw, rh, rx, ry = content_rect_of(source)
 
+    # "oto": yüz tüm karede aranır. Bulunamazsa panel kapanır (tam kare).
+    auto_samples = None
+    if face_region == "oto":
+        auto_samples = detect_face(source, start, end, rw, rh, rx, ry)
+        if not auto_samples:
+            print(
+                "[klip] oto mod: videoda yüz bulunamadı; panel kapalı, tam kare.",
+                flush=True,
+            )
+            face_region = None
+
     panel = 0
     if face_region in FACE_POSITIONS:
         panel = FACE_PANEL_H
@@ -245,7 +256,9 @@ def render_clip(
     graph, base = base_graph()
     moving = False
     if panel:
-        samples = detect_face(source, start, end, rw, rh, rx, ry)
+        samples = auto_samples if auto_samples is not None else detect_face(
+            source, start, end, rw, rh, rx, ry
+        )
         track = face_track(samples, duration, rw, rh, panel, face_size)
         if track:
             fw, fh, xexpr, yexpr = track
