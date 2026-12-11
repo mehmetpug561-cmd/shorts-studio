@@ -32,9 +32,9 @@ on:
       face:
         description: "Yüz kamerası bölgesi"
         required: true
-        default: "kapali"
+        default: "oto"
         type: choice
-        options: ["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"]
+        options: ["oto", "sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"]
       face_size:
         description: "Yüz kamerası boyutu"
         required: true
