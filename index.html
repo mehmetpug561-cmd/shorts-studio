@@ -83,7 +83,9 @@
       <h2>Klip kes</h2>
       <label for="clip-url">Video linki</label>
       <input id="clip-url" type="text" placeholder="https://ornek.com/video.mp4" inputmode="url">
-      <p class="hint">YouTube linki değil, doğrudan video dosyası linki yapıştır.</p>
+      <p class="hint">Doğrudan video dosyası veya YouTube linki yapıştır.</p>
+      <label for="clip-hook">Kanca yazısı (isteğe bağlı)</label>
+      <input id="clip-hook" type="text" maxlength="60" placeholder="Boş kalırsa klibin ilk cümlesinden üretilir">
       <p class="hint">Çalışan örnek: https://media.w3.org/2010/05/sintel/trailer.mp4</p>
       <div class="chips">
         <button class="chip" id="clip-example" type="button">Örnek linki yaz</button>
@@ -137,13 +139,41 @@
       <div id="clip-result"></div>
     </div></div>
     <h2>Yayındaki klipler</h2>
-    <p class="hint">Yalnızca son klip çalışması yayında kalır.</p>
+    <p class="hint">Son 5 klip çalışması yayında kalır.</p>
     
+      <article class="card">
+        <video src="klipler/2026-12-11-tears-of-steel-720p/clip_01.mp4" poster="klipler/2026-12-11-tears-of-steel-720p/clip_01_frame.jpg" controls playsinline preload="metadata"></video>
+        <div class="body">
+          <h3>Klip 01</h3>
+          <p class="meta">27.1 sn · 16.69 MB · 11 Aralık 2026</p>
+          <p class="meta">Kanca: All systems Yeah</p>
+          
+          <div class="links">
+            <a class="button" href="klipler/2026-12-11-tears-of-steel-720p/clip_01.mp4" download>Klibi indir</a>
+          </div>
+          <p class="meta">Whisper: 252 kelime zamanlandı (İngilizce).</p>
+        </div>
+      </article>
+      <article class="card">
+        <video src="klipler/2026-12-11-tears-of-steel-720p/clip_02.mp4" poster="klipler/2026-12-11-tears-of-steel-720p/clip_02_frame.jpg" controls playsinline preload="metadata"></video>
+        <div class="body">
+          <h3>Klip 02</h3>
+          <p class="meta">12.3 sn · 6.7 MB · 11 Aralık 2026</p>
+          <p class="meta">Kanca: This time</p>
+          
+          <div class="links">
+            <a class="button" href="klipler/2026-12-11-tears-of-steel-720p/clip_02.mp4" download>Klibi indir</a>
+          </div>
+          <p class="meta">Whisper: 252 kelime zamanlandı (İngilizce).</p>
+        </div>
+      </article>
       <article class="card">
         <video src="klipler/2026-12-10-25lraxmhkmlh8lql/clip_01.mp4" controls playsinline preload="metadata"></video>
         <div class="body">
           <h3>Klip 01</h3>
           <p class="meta">18.3 sn · 3.52 MB · 10 Aralık 2026</p>
+          <p class="meta">Kanca: Staggers benziyor</p>
+          
           <div class="links">
             <a class="button" href="klipler/2026-12-10-25lraxmhkmlh8lql/clip_01.mp4" download>Klibi indir</a>
           </div>
@@ -155,6 +185,8 @@
         <div class="body">
           <h3>Klip 02</h3>
           <p class="meta">13.9 sn · 1.8 MB · 10 Aralık 2026</p>
+          <p class="meta">Kanca: investigator undisturbed</p>
+          
           <div class="links">
             <a class="button" href="klipler/2026-12-10-25lraxmhkmlh8lql/clip_02.mp4" download>Klibi indir</a>
           </div>
@@ -166,8 +198,8 @@
   <section class="panel" id="watch" hidden>
     <div class="card"><div class="body">
       <h2>Kanal izle</h2>
-      <p class="hint">Kanal saatte bir kontrol edilir. Yeni video bulunursa yalnız kaydedilir; indirme kapalıdır. Klip için doğrudan video linki gerekir.</p>
-      <p class="meta">Kanal izleme açık. Yeni video yalnız kaydedilir, indirme kapalı. Kanal: UCJJMvEnTWsITUvH_K1fycIQ. Son işlenen video: Harbiden Yes BBS #bmw.</p>
+      <p class="hint">Kanal saatte bir kontrol edilir. Yeni video bulunursa klip kesme işi kendiliğinden başlar.</p>
+      <p class="meta">Kanal izleme açık. Yeni video bulununca klip kesme işi başlar. Kanal: UCJJMvEnTWsITUvH_K1fycIQ. Son işlenen video: Harbiden Yes BBS #bmw.</p>
       <div class="links">
         <button class="button" id="watch-start">Şimdi kontrol et</button>
       </div>
@@ -243,7 +275,7 @@
 
   <footer>GitHub Pages üzerinde yayınlanır. Videolar her gün otomatik üretilir.</footer>
 </div>
-<script>window.PANEL = {"worker": "https://shorts-studio.mehmetpug561.workers.dev", "watch": {"enabled": true, "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"}, "videos": ["videos/2026-12-11-neden-insanlar-dusunebilir/video.mp4", "videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/video.mp4", "videos/2026-12-09-selam-neden-verilir/video.mp4", "videos/2026-12-09-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4"], "clips": ["klipler/2026-12-10-25lraxmhkmlh8lql/clip_01.mp4", "klipler/2026-12-10-25lraxmhkmlh8lql/clip_02.mp4"]};</script>
+<script>window.PANEL = {"worker": "https://shorts-studio.mehmetpug561.workers.dev", "watch": {"enabled": true, "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"}, "videos": ["videos/2026-12-11-neden-insanlar-dusunebilir/video.mp4", "videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/video.mp4", "videos/2026-12-09-selam-neden-verilir/video.mp4", "videos/2026-12-09-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4"], "clips": ["klipler/2026-12-11-tears-of-steel-720p/clip_01.mp4", "klipler/2026-12-11-tears-of-steel-720p/clip_02.mp4", "klipler/2026-12-10-25lraxmhkmlh8lql/clip_01.mp4", "klipler/2026-12-10-25lraxmhkmlh8lql/clip_02.mp4"]};</script>
 <script>
 const P = window.PANEL || { worker: "", videos: [], clips: [] };
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -303,14 +335,6 @@ $$('#face-size .chip').forEach((chip) => chip.addEventListener('click', () => {
 }));
 
 const EXAMPLE_URL = 'https://media.w3.org/2010/05/sintel/trailer.mp4';
-const YT_MSG = 'YouTube linki desteklenmiyor. Doğrudan video dosyası linki kullan. Örnek: ' + EXAMPLE_URL;
-const YT_HOSTS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com'];
-function isYoutubeLink(url) {
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    return YT_HOSTS.some((name) => host === name || host.endsWith('.' + name));
-  } catch (e) { return false; }
-}
 $('#clip-example').addEventListener('click', () => {
   $('#clip-url').value = EXAMPLE_URL;
   note($('#clip-note'), 'Örnek link yazıldı. Tamam düğmesine bas.', 'ok');
@@ -378,7 +402,6 @@ $('#clip-start').addEventListener('click', async () => {
   const box = $('#clip-note');
   const url = $('#clip-url').value.trim();
   if (!/^https?:\/\/\S+$/i.test(url)) { note(box, 'Video linki geçersiz. http ile başlayan bir link yazın.', 'warn'); return; }
-  if (isYoutubeLink(url)) { note(box, YT_MSG, 'warn'); return; }
   if (serverMissing(box)) return;
   const min = Number(clipState.min);
   const max = Number(clipState.max);
@@ -387,7 +410,8 @@ $('#clip-start').addEventListener('click', async () => {
   button.disabled = true;
   note(box, 'Gönderiliyor...', '');
   try {
-    await call('/start', { kind: 'clip', url, count: clipState.count, start: min, end: max, face: faceState.value, face_size: faceState.size });
+    const hook = ($('#clip-hook').value || '').trim();
+    await call('/start', { kind: 'clip', url, count: clipState.count, start: min, end: max, face: faceState.value, face_size: faceState.size, hook });
     note(box, 'İş başladı. Klip sayısı ' + clipState.count + ', süre ' + min + '-' + max + ' sn.', 'ok');
     const prog = $('#clip-progress');
     const bar = $('#clip-progress-bar');

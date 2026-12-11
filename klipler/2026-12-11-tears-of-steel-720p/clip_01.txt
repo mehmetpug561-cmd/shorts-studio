@@ -1,0 +1,16 @@
+Klip: clip_01.mp4
+Başlangıç: 204.68 sn
+Bitiş: 224.09 sn
+Süre: 27.13 sn
+Puan: 0.3906
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 3
+Parça 1: 204.7-224.1 sn
+Parça 2: 469.0-473.0 sn (zoom)
+Parça 3: 489.0-493.0 sn
+Kanca yazısı: All systems Yeah
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
