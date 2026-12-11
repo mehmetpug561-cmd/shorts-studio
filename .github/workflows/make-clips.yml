@@ -1,8 +1,9 @@
 name: Klip kes
 
 # GitHub → Actions → "Klip kes" → Run workflow.
-# Video linki (doğrudan dosya veya YouTube), klip sayısı ve süre aralığı girilir.
-# Klipler gh-pages dalına yayınlanır; son 5 çalışma tutulur.
+# Doğrudan video dosyası linki (mp4/webm), klip sayısı ve süre aralığı girilir.
+# YouTube linki desteklenmez.
+# Klipler gh-pages dalına yayınlanır; yalnızca son çalışma tutulur.
 
 on:
   workflow_dispatch:
@@ -82,6 +83,8 @@ jobs:
         run: bash setup.sh --font-only
 
       - name: Cut clips
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python3 make_clips.py \
             --url "${{ inputs.url }}" \
@@ -108,6 +111,7 @@ jobs:
           fi
           out_dir="$(ls -1dt output/*/ | head -1)"
           python3 publish.py --site site --kind clip --source "${out_dir%/}"
+          python3 panel_patch.py site
           cd site
           git add -A
           git commit -m "Klipler yayında: ${out_dir%/}" || echo "değişiklik yok"
