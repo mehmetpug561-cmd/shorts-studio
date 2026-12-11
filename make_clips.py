@@ -22,9 +22,9 @@ def main() -> int:
                         help="En kısa klip (saniye).")
     parser.add_argument("--max", type=float, default=60.0, dest="max_s",
                         help="En uzun klip (saniye).")
-    parser.add_argument("--face", default="kapali",
-                        choices=["sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"],
-                        help="Yüz kamerası bölgesi.")
+    parser.add_argument("--face", default="oto",
+                        choices=["oto", "sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"],
+                        help="Yüz kamerası: oto (tüm karede ara) veya köşe; kapali = panel yok.")
     parser.add_argument("--face-size", type=float, default=0.4, choices=[0.35, 0.4, 0.5],
                         help="Yüz kamerası boyutu (ekran yüksekliğinin yüzdesi).")
     parser.add_argument("--hook", default="",
