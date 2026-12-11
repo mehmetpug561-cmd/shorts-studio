@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import math
+import shutil
+import subprocess
+import tempfile
 from array import array
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -52,6 +55,53 @@ def _normalise(values: list[float], low_pct: float = 0.10, high_pct: float = 0.9
     return [min(1.0, max(0.0, (v - low) / (high - low))) for v in values]
 
 
+def _decode_raw(path: Path, work_dir: Path | None = None) -> tuple[bytes, bytes] | None:
+    """Tek ffmpeg geçişi: ses (16 kHz mono) ve gri kareler (8 fps, 96x54).
+
+    Video bir kez çözülür; hem ses hem görüntü ölçümü aynı geçişten gelir.
+    """
+    temp = Path(work_dir) if work_dir else Path(tempfile.mkdtemp(prefix="klip-raw-"))
+    temp.mkdir(parents=True, exist_ok=True)
+    video_raw = temp / "raw_video.gray"
+    audio_raw = temp / "raw_audio.pcm"
+    graph = (
+        f"[0:v]fps={VIDEO_FPS},scale={FRAME_W}:{FRAME_H},format=gray[v];"
+        "[0:a]aresample=16000,aformat=sample_fmts=s16:channel_layouts=mono[a]"
+    )
+    process = subprocess.run(
+        [config.ffmpeg(), "-v", "error", "-i", str(path),
+         "-filter_complex", graph,
+         "-map", "[v]", "-f", "rawvideo", "-pix_fmt", "gray", "-y", str(video_raw),
+         "-map", "[a]", "-f", "s16le", "-y", str(audio_raw)],
+        capture_output=True, text=True,
+    )
+    result = None
+    if process.returncode == 0 and video_raw.is_file() and audio_raw.is_file():
+        result = (video_raw.read_bytes(), audio_raw.read_bytes())
+    for item in (video_raw, audio_raw):
+        item.unlink(missing_ok=True)
+    if not work_dir:
+        shutil.rmtree(temp, ignore_errors=True)
+    return result
+
+
+def _levels_from_pcm(data: bytes) -> list[float]:
+    """0,25 sn'lik pencerelerde RMS ses seviyesi (dB)."""
+    chunk_bytes = int(16000 * AUDIO_STEP) * 2
+    levels: list[float] = []
+    for start in range(0, len(data), chunk_bytes):
+        piece = data[start:start + chunk_bytes]
+        piece = piece[: len(piece) - (len(piece) % 2)]
+        samples = array("h")
+        samples.frombytes(piece)
+        if not samples:
+            levels.append(-90.0)
+            continue
+        energy = sum(s * s for s in samples) / len(samples)
+        levels.append(10 * math.log10(energy / 32768 ** 2 + 1e-12))
+    return levels
+
+
 def audio_levels(path: Path, duration: float) -> list[float]:
     """0,25 sn'lik pencerelerde RMS ses seviyesi (dB)."""
     process = __import__("subprocess").Popen(
@@ -96,6 +146,38 @@ def detect_content_rect(path: Path) -> tuple[int, int, int, int] | None:
             except ValueError:
                 continue
     return best
+
+
+def _frames_from_raw(data: bytes) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
+    """Hareket, kesme zamanları, yatay ilgi merkezi ve düzlük (0-1)."""
+    frame_size = FRAME_W * FRAME_H
+    prev: bytes | None = None
+    motion: list[float] = []
+    times: list[float] = []
+    cuts: list[float] = []
+    centers: list[float] = []
+    flat: list[float] = []
+    index = 0
+    for offset in range(0, len(data) - frame_size + 1, frame_size):
+        frame = data[offset:offset + frame_size]
+        mean = sum(frame) / frame_size
+        sampled = frame[::7]
+        variance = sum((v - mean) ** 2 for v in sampled) / len(sampled)
+        if index > 0:
+            flat.append(1.0 if (mean < 22 or mean > 236 or variance < 18) else 0.0)
+        if prev is not None:
+            diffs = [abs(a - b) for a, b in zip(frame, prev)]
+            mean_diff = sum(diffs) / frame_size / 255.0
+            motion.append(min(1.0, mean_diff * 6.0))
+            times.append(index / VIDEO_FPS)
+            if mean_diff > 0.18:
+                cuts.append(index / VIDEO_FPS)
+            total = sum(diffs) or 1
+            center = sum((i % FRAME_W) * d for i, d in enumerate(diffs)) / total
+            centers.append(center / FRAME_W)
+        prev = frame
+        index += 1
+    return motion, times, cuts, centers, flat
 
 
 def motion_and_center(path: Path, duration: float) -> tuple[list[float], list[float], list[float], list[float], list[float]]:
@@ -145,12 +227,20 @@ def build_track(
     path: Path,
     duration: float,
     words: list | None = None,
+    work_dir: Path | None = None,
 ) -> ScoreTrack:
     """Ses + hareket/sahne + (varsa) konuşma puanlarını birleştir."""
     step = AUDIO_STEP
     bucket_count = max(1, int(math.ceil(duration / step)))
 
-    levels = audio_levels(path, duration)
+    raw = _decode_raw(path, work_dir)
+    if raw is not None:
+        levels = _levels_from_pcm(raw[1])
+        motion, times, cuts, centers, flat = _frames_from_raw(raw[0])
+    else:
+        # Tek geçiş başarısız olduysa (ses yok gibi) eski iki geçişe dön.
+        levels = audio_levels(path, duration)
+        motion, times, cuts, centers, flat = motion_and_center(path, duration)
     audio_norm = _normalise(levels)
     audio = (audio_norm + [0.0] * bucket_count)[:bucket_count]
     # Ani yükselmeler (bağırma, gülme, tepki) için fark sinyali.
@@ -162,7 +252,6 @@ def build_track(
         min(1.0, 0.65 * audio[i] + 0.35 * novelty[i]) for i in range(bucket_count)
     ]
 
-    motion, times, cuts, centers, flat = motion_and_center(path, duration)
     motion_buckets = [0.0] * bucket_count
     counts = [0] * bucket_count
     for value, t in zip(motion, times):
