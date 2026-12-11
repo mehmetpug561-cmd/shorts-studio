@@ -46,11 +46,28 @@ def content_rect(source: Path) -> tuple[int, int, int, int, int, int]:
     return src_w, src_h, rw, rh, rx, ry
 
 
+def _pick_face(faces, rw: int, rh: int):
+    """En büyük yüz; eşitse kare merkezine en yakın olanı seç."""
+    centre_x, centre_y = rw / 2, rh / 2
+    scored = []
+    for face in faces:
+        x, y, w, h = (float(v) for v in face[:4])
+        area = max(0.0, w) * max(0.0, h)
+        distance = ((x + w / 2) - centre_x) ** 2 + ((y + h / 2) - centre_y) ** 2
+        scored.append((area, -distance, face))
+    if not scored:
+        return None
+    top = max(item[0] for item in scored)
+    candidates = [item for item in scored if item[0] >= top * 0.99]
+    return max(candidates, key=lambda item: item[1])[2]
+
+
 def detect_face(
     source: Path, start: float, end: float, rw: int, rh: int, rx: int, ry: int
 ) -> list[tuple[float, float, float, int]]:
     """Klip içinden kareler örnekleyip yüzü bulur.
 
+    Yüz tüm karede aranır; köşe sınırı yoktur (oto mod).
     Döner: [(klip içi saniye, merkez_x, merkez_y, yüz yüksekliği), ...]
     """
     try:
@@ -92,7 +109,9 @@ def detect_face(
             found, faces = detector.detect(frame)
             if faces is None or found == 0:
                 continue
-            best = max(faces, key=lambda f: float(f[2]) * float(f[3]))
+            best = _pick_face(faces, rw, rh)
+            if best is None:
+                continue
             x, y, w, h = (float(v) for v in best[:4])
             points.append((span * fraction, x + w / 2, y + h / 2, int(h)))
     finally:
