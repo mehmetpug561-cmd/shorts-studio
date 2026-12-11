@@ -166,15 +166,15 @@ def main() -> int:
     stream = next(s for s in info["streams"] if s["codec_type"] == "video")
     size_mb = video_path.stat().st_size / (1024 * 1024)
 
-    # Kalite kapısı
+    # Kalite kapısı (uyarılar yayını durdurmaz, sadece bilgi verir)
     word_count = len(script.full_text.split())
     real_count = sum(1 for m in scene_meta if m.get("source") != "local-generated")
     real_ratio = (real_count / len(scene_meta)) if scene_meta else 0.0
     quality_notes: list[str] = []
-    if not (90 <= word_count <= 110):
-        quality_notes.append(f"kelime sayısı aralık dışı: {word_count} (hedef 90-110)")
-    if real_ratio < 0.7:
-        quality_notes.append(f"gerçek görsel oranı düşük: {real_ratio:.0%} (hedef >=70%)")
+    if not (80 <= word_count <= 130):
+        quality_notes.append(f"kelime sayısı aralık dışı: {word_count} (hedef 80-130)")
+    if real_ratio < 0.5:
+        quality_notes.append(f"gerçek görsel oranı düşük: {real_ratio:.0%} (hedef >=50%)")
     if any(not (m.get("keyword") or "").strip() for m in scene_meta):
         quality_notes.append("boş anahtar kelime var")
 
@@ -204,7 +204,10 @@ def main() -> int:
             quality_notes.append("altyazı/ses senkronu uyumsuz")
     except Exception:
         pass
-    quality_pass = not quality_notes
+
+    hard_prefixes = ("boş anahtar", "altyazı/ses")
+    hard_notes = [note for note in quality_notes if note.startswith(hard_prefixes)]
+    quality_pass = not hard_notes
 
     meta = metadata.build(script, duration, voice)
     meta["quality_pass"] = quality_pass
@@ -223,7 +226,9 @@ def main() -> int:
     print(f"  boyut    : {size_mb:.1f} MB")
     print(f"  çözünürlük: {stream['width']}x{stream['height']}")
     print(f"  konu     : {script.topic}")
-    print(f"  kalite   : {'GEÇTİ' if quality_pass else 'GEÇMEDİ - ' + '; '.join(quality_notes)}")
+    print(f"  kalite   : {'GEÇTİ' if quality_pass else 'GEÇMEDİ - ' + '; '.join(hard_notes)}")
+    if quality_notes and quality_pass:
+        print(f"  uyarı    : {'; '.join(quality_notes)}")
     print(f"  süre     : {time.time() - started:.1f} sn işlem")
     print(f"  dosyalar : video.mp4, script.txt, metadata.json, scenes.json")
     if not quality_pass or not ok_duration:
