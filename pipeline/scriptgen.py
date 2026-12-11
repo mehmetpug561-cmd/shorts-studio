@@ -23,7 +23,10 @@ from typing import Optional
 from . import config
 
 
-GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
+MODEL_ENDPOINTS = [
+    "https://models.github.ai/inference/chat/completions",
+    "https://models.inference.ai.azure.com/chat/completions",
+]
 GITHUB_MODELS_MODEL = os.environ.get("GITHUB_MODELS_MODEL", "openai/gpt-4o-mini")
 MODEL_FALLBACKS = [
     GITHUB_MODELS_MODEL,
@@ -191,7 +194,7 @@ def _extract_json(text: str) -> dict:
         raise ScriptGenerationError(f"Model JSON'u okunamadı: {error}")
 
 
-def _call_model(topic: str, token: str, model: str) -> str:
+def _call_model(topic: str, token: str, model: str, url: str) -> str:
     """Tek model çağrısı. Sorun olursa ScriptGenerationError yükseltir."""
     payload = {
         "model": model,
@@ -203,7 +206,7 @@ def _call_model(topic: str, token: str, model: str) -> str:
         ],
     }
     request = urllib.request.Request(
-        GITHUB_MODELS_URL,
+        url,
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {token}",
@@ -224,6 +227,8 @@ def _call_model(topic: str, token: str, model: str) -> str:
 
     if not body.strip():
         raise ScriptGenerationError("bos yanit")
+    if len(body) < 20:
+        raise ScriptGenerationError(f"kisa yanit: {body[:60]}")
     try:
         data = json.loads(body)
     except json.JSONDecodeError:
@@ -243,15 +248,15 @@ def _model_script(topic: str) -> Script:
 
     content = ""
     problems: list[str] = []
-    for model in dict.fromkeys(MODEL_FALLBACKS):
-        for attempt in (1, 2):
+    for url in MODEL_ENDPOINTS:
+        for model in dict.fromkeys(MODEL_FALLBACKS):
             try:
-                content = _call_model(topic, token, model)
+                content = _call_model(topic, token, model, url)
             except ScriptGenerationError as error:
-                problems.append(f"{model} ({attempt}): {error}")
-                time.sleep(2)
+                problems.append(f"{model}: {error}")
                 continue
-            break
+            if content:
+                break
         if content:
             break
     if not content:
