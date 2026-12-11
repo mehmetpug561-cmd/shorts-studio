@@ -59,7 +59,6 @@ def _crop_to_vertical(src: Path, dst: Path) -> bool:
 
 
 def _pexels(keyword: str, out_path: Path, key: str) -> tuple[bool, str]:
-    # Fotoğraf denemesi
     try:
         url = "https://api.pexels.com/v1/search?" + urllib.parse.urlencode(
             {"query": keyword, "per_page": 1, "orientation": "portrait"}
@@ -76,7 +75,6 @@ def _pexels(keyword: str, out_path: Path, key: str) -> tuple[bool, str]:
                     return True, "pexels:photo"
     except Exception:
         pass
-    # Video karesi denemesi
     try:
         url = "https://api.pexels.com/videos/search?" + urllib.parse.urlencode(
             {"query": keyword, "per_page": 1, "orientation": "portrait"}
@@ -113,7 +111,7 @@ def _openverse(keyword: str, out_path: Path, used: set[str] | None = None) -> tu
     try:
         params = {
             "q": keyword,
-            "page_size": "5",
+            "page_size": "10",
             "license_type": "all",
             "orientation": "tall",
             "mature": "false",
@@ -122,7 +120,11 @@ def _openverse(keyword: str, out_path: Path, used: set[str] | None = None) -> tu
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=20) as resp:
             data = json.loads(resp.read())
-        skip_words = ("diagram", "schema", "chart", "label", "map of", "poster")
+        skip_words = (
+            "diagram", "schema", "chart", "label", "map of", "poster", "flyer",
+            "exhibition", "gallery", "print", "sale", "cover", "banner",
+            "infographic", "illustration of", "drawing of", "poster for",
+        )
         for item in (data.get("results") or []):
             src = item.get("url")
             if not src:
@@ -134,6 +136,8 @@ def _openverse(keyword: str, out_path: Path, used: set[str] | None = None) -> tu
             if any(word in title for word in skip_words):
                 continue
             if str(item.get("mature") or "false").casefold() == "true":
+                continue
+            if int(item.get("width") or 0) < 1000:
                 continue
             if _download(src, out_path.with_suffix(".src.jpg")):
                 if _crop_to_vertical(out_path.with_suffix(".src.jpg"), out_path):
@@ -180,7 +184,7 @@ def _wikimedia(keyword: str, out_path: Path, used: set[str] | None = None) -> tu
                 mime = info.get("mime", "")
                 if mime not in allowed:
                     continue
-                if int(info.get("width") or 0) < 800:
+                if int(info.get("width") or 0) < 1000:
                     continue
                 src = info.get("thumburl") or info.get("url")
                 if not src:
