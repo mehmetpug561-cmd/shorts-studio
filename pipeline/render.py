@@ -30,18 +30,32 @@ def _filter_path(path: Path) -> str:
 
 
 def scene_clip(image: Path, duration: float, out: Path, index: int) -> None:
-    """One still image with a slow zoom or pan (Ken Burns)."""
+    """One still image with a slow zoom or pan (Ken Burns) and a light grade."""
     frames = max(2, int(round(duration * config.FPS)))
-    if index % 2 == 0:
-        zoom = f"1.02+0.10*on/{frames}"
+    mode = index % 4
+    if mode == 0:
+        zoom = f"1.02+0.12*on/{frames}"
+        pan_x = f"iw/2-(iw/zoom/2)"
+        pan_y = f"ih/2-(ih/zoom/2)"
+    elif mode == 1:
+        zoom = f"1.16-0.12*on/{frames}"
+        pan_x = f"iw/2-(iw/zoom/2)"
+        pan_y = f"ih/2-(ih/zoom/2)"
+    elif mode == 2:
+        zoom = "1.10"
+        pan_x = f"(iw-iw/zoom)*on/{frames}"
+        pan_y = f"ih/2-(ih/zoom/2)"
     else:
-        zoom = f"1.12-0.10*on/{frames}"
-    pan_x = f"iw/2-(iw/zoom/2)+sin(on/{frames}*3.1415)*iw*0.012"
-    pan_y = f"ih/2-(ih/zoom/2)+cos(on/{frames}*3.1415)*ih*0.010"
+        zoom = "1.10"
+        pan_x = f"(iw-iw/zoom)*(1-on/{frames})"
+        pan_y = f"ih/2-(ih/zoom/2)"
     vf = (
         f"scale={PREP_W}:{PREP_H}:flags=lanczos,"
         f"zoompan=z='{zoom}':x='{pan_x}':y='{pan_y}':d=1:"
         f"s={config.WIDTH}x{config.HEIGHT}:fps={config.FPS},"
+        "eq=saturation=1.12:contrast=1.06:gamma=1.02,"
+        "unsharp=5:5:0.7:5:5:0.0,"
+        "vignette=PI/6,"
         "format=yuv420p"
     )
     run(
@@ -51,7 +65,7 @@ def scene_clip(image: Path, duration: float, out: Path, index: int) -> None:
             "-i", str(image),
             "-vf", vf,
             "-r", str(config.FPS),
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+            "-c:v", "libx264", "-preset", "fast", "-crf", "19",
             "-pix_fmt", "yuv420p", "-an",
             str(out),
         ]
@@ -147,7 +161,7 @@ def assemble(
         "-map", "[vout]", "-map", "[aout]",
         "-t", f"{_even(total)}",
         "-r", str(config.FPS),
-        "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+        "-c:v", "libx264", "-preset", "medium", "-crf", "18",
         "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.1",
         "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
         "-movflags", "+faststart",
