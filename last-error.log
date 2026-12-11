@@ -1,0 +1,6 @@
+CIKIS KODU: 1
+--- hata satirlari ---
+HATA: Senaryo üretilemedi. Video üretilmedi.
+--- son 40 satir ---
+HATA: Senaryo üretilemedi. Video üretilmedi.
+  sebep: Model çağrısı başarısız: Expecting value: line 1 column 1 (char 0)
