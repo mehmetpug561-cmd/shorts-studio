@@ -14,7 +14,7 @@ from pathlib import Path
 PROGRESS_FILE = Path(__file__).resolve().parent.parent / "progress.json"
 
 
-def publish_progress(percent: float, message: str) -> bool:
+def publish_progress(percent: float, message: str, kind: str = "clip") -> bool:
     """Dosyayı yaz, commit et, main'e gönder. Hata işi durdurmaz."""
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return False
@@ -24,6 +24,7 @@ def publish_progress(percent: float, message: str) -> bool:
         return False
     payload = {
         "run_id": os.environ.get("GITHUB_RUN_ID", ""),
+        "kind": kind,
         "percent": int(round(max(0.0, min(100.0, percent)))),
         "message": message,
         "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
