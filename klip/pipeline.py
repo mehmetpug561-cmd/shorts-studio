@@ -11,17 +11,16 @@ from pathlib import Path
 from . import analyze, config, download, edit, quality, select, whisper
 from .whisper import Word
 
+
 def _speech_peaks(track, words, start, end):
     """Konuşma enerjisi yüksek anlar (punch-in için)."""
     peaks = []
-    # Whisper kelime işaretleri
     for word in words:
         if not (start - 0.2 <= word.start <= end):
             continue
         text = word.text.strip()
         if text.endswith(("!", "?")) or (text.isupper() and len(text) > 2):
             peaks.append(word.start)
-    # Ses enerjisi yerel maksimumları
     levels = getattr(track, "audio", [])
     step = getattr(track, "step", 0.25)
     first = track.index(start)
@@ -33,7 +32,6 @@ def _speech_peaks(track, words, start, end):
             t = i * step
             if start <= t <= end:
                 peaks.append(t)
-    # Tekrarları ve yakınları temizle
     peaks = sorted(set(round(p, 2) for p in peaks))
     filtered = []
     for p in peaks:
@@ -113,7 +111,7 @@ def make_clips(
         source, slug = download.download(url, work, progress)
     except download.DownloadError as error:
         raise RuntimeError(str(error)) from error
-    except Exception:  # noqa: BLE001 - teknik ayrıntı kullanıcıya yazılmaz
+    except Exception:
         raise RuntimeError(download.BAD_LINK_MSG) from None
 
     duration = config.duration_of(source)
@@ -129,7 +127,7 @@ def make_clips(
             words, language = whisper.transcribe(
                 source, progress=lambda p, m: progress(30 + p * 0.1, m)
             )
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             words = None
             whisper_note = f"Whisper çalışmadı: {error}"
             progress(30, f"Whisper hatası: {error}")
@@ -152,6 +150,8 @@ def make_clips(
     for index, window in enumerate(windows, start=1):
         percent = 62 + (index - 1) / total * 30
         progress(percent, f"Klipler kesiliyor ({index}/{total})...")
+        if window.end - window.start < min_s:
+            window.end = min(duration, window.start + min_s)
         clip_hook = (hook or "").strip()[:60] or _hook_words(
             slug.replace("-", " ").title(), words or [], window.start, window.end
         )
@@ -163,7 +163,6 @@ def make_clips(
         )
         clip_path = out_dir / f"clip_{index:02d}.mp4"
         try:
-            peaks = _speech_peaks(track, words or [], window.start, window.end)
             part_meta = edit.render_sequence(
                 source=source,
                 parts=part_spans,
@@ -178,7 +177,7 @@ def make_clips(
                 face_size=face_size,
                 zoom_part=zoom_index,
             )
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:
             raise RuntimeError(
                 f"{index}. klip kesilemedi: {str(error)[:300]}"
             ) from error
@@ -220,8 +219,8 @@ def make_clips(
             "index": index,
             "file": clip_path.name,
             "note": note.name,
-            "start": part_meta[0]["start"],
-            "end": part_meta[-1]["end"],
+            "start": round(window.start, 2),
+            "end": round(window.end, 2),
             "duration": round(real_duration, 2),
             "score": window.score,
             "reasons": window.reasons,
