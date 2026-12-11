@@ -8,7 +8,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import analyze, config, download, edit, select, whisper
+from . import analyze, config, download, edit, quality, select, whisper
 from .whisper import Word
 
 def _speech_peaks(track, words, start, end):
@@ -42,6 +42,40 @@ def _speech_peaks(track, words, start, end):
     return filtered[:6]
 
 
+STOPWORDS = {
+    "bir", "ve", "bu", "da", "de", "ile", "için", "ama", "çok", "daha", "gibi",
+    "olarak", "ne", "ki", "mi", "mı", "mu", "mü", "the", "and", "you", "that",
+}
+
+
+def _hook_from_speech(words: list[Word], start: float, end: float, limit: int = 3) -> str:
+    """Klibin açılış cümlesinden kanca: ilk anlamlı kelimeler."""
+    picked: list[str] = []
+    for word in words:
+        if not (start - 0.2 <= word.start <= end):
+            continue
+        clean = re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", word.text)
+        if len(clean) < 3 or clean.casefold() in STOPWORDS:
+            continue
+        picked.append(clean)
+        if len(picked) >= limit or len(" ".join(picked)) >= 24:
+            break
+    return " ".join(picked)[:32].strip()
+
+
+def _hook_words(title: str, words: list[Word], start: float, end: float) -> str:
+    spoken = _hook_from_speech(words, start, end)
+    if spoken:
+        return spoken
+    candidates = [
+        w for w in re.split(r"\s+", title or "")
+        if len(re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", w)) >= 4
+        and w.casefold() not in STOPWORDS
+        and not re.search(r"\d{3,}|mp4|webm|video|trailer|final", w, re.IGNORECASE)
+    ]
+    return " ".join(candidates[:2]) or "İZLE"
+
+
 def _unique_dir(base: Path) -> Path:
     path = base
     index = 2
@@ -61,6 +95,7 @@ def make_clips(
     progress=print,
     face_region: str | None = None,
     face_size: float = 0.4,
+    hook: str | None = None,
 ) -> dict:
     """Klipleri üret. Hata durumunda Türkçe RuntimeError yükseltir."""
     started = time.time()
@@ -87,17 +122,26 @@ def make_clips(
 
     progress(28, "Ses analiz ediliyor...")
     words: list[Word] | None = None
+    language: str | None = None
     whisper_note = "Whisper yok: altyazı ve konuşma analizi atlandı."
     if whisper.available():
         try:
-            words = whisper.transcribe(source, progress=lambda p, m: progress(30 + p * 0.1, m))
-        except Exception:  # noqa: BLE001
+            words, language = whisper.transcribe(
+                source, progress=lambda p, m: progress(30 + p * 0.1, m)
+            )
+        except Exception as error:  # noqa: BLE001
             words = None
-            whisper_note = "Whisper çalışmadı: altyazısız devam edildi."
+            whisper_note = f"Whisper çalışmadı: {error}"
+            progress(30, f"Whisper hatası: {error}")
     if words:
-        whisper_note = f"Whisper: {len(words)} kelime zamanlandı."
+        whisper_note = (
+            f"Whisper: {len(words)} kelime zamanlandı "
+            f"({whisper.language_label(language)})."
+        )
+    elif whisper.available():
+        whisper_note = "Whisper: konuşma bulunamadı, altyazı yok."
 
-    track = analyze.build_track(source, duration, words)
+    track = analyze.build_track(source, duration, words, work_dir=work)
     content_rect = analyze.detect_content_rect(source)
     progress(58, "En çekici anlar seçiliyor...")
     windows = select.pick(track, count, min_s, max_s, words)
@@ -108,7 +152,9 @@ def make_clips(
     for index, window in enumerate(windows, start=1):
         percent = 62 + (index - 1) / total * 30
         progress(percent, f"Klipler kesiliyor ({index}/{total})...")
-        hook = ""  # kanca yazısı kapalı: anlamsız kelimeler çıkıyordu
+        clip_hook = (hook or "").strip()[:60] or _hook_words(
+            slug.replace("-", " ").title(), words or [], window.start, window.end
+        )
         clip_path = out_dir / f"clip_{index:02d}.mp4"
         try:
             peaks = _speech_peaks(track, words or [], window.start, window.end)
@@ -118,7 +164,7 @@ def make_clips(
                 end=window.end,
                 out=clip_path,
                 words=words or [],
-                hook=hook,
+                hook=clip_hook,
                 centre=analyze.centre_for(track, window.start, window.end),
                 work_dir=work,
                 index=index,
@@ -131,6 +177,12 @@ def make_clips(
             raise RuntimeError(
                 f"{index}. klip kesilemedi: {str(error)[:300]}"
             ) from error
+        check = quality.inspect(clip_path, out_dir, index, min_s, max_s)
+        if not check["passed"]:
+            raise RuntimeError(
+                f"{index}. klip kalite kontrolünden geçmedi: "
+                + " ".join(check["problems"])
+            )
         info = config.probe(clip_path)
         real_duration = float(info["format"]["duration"])
         size_mb = round(clip_path.stat().st_size / (1024 * 1024), 2)
@@ -143,8 +195,10 @@ def make_clips(
                 f"Süre: {real_duration:.2f} sn",
                 f"Puan: {window.score:.4f}",
                 f"Neden seçildi: {', '.join(window.reasons)}",
-                f"Kanca yazısı: {hook or 'yok'}",
+                f"Kanca yazısı: {clip_hook}",
                 f"Altyazı: {'var' if words else 'yok'}",
+                f"Kalite: {'geçti' if check['passed'] else 'geçmedi'}",
+                *([f"Kalite notu: {', '.join(check['notes'])}"] if check["notes"] else []),
                 "",
                 "Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),",
                 "sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.",
@@ -160,8 +214,10 @@ def make_clips(
             "duration": round(real_duration, 2),
             "score": window.score,
             "reasons": window.reasons,
-            "hook": hook,
+            "hook": clip_hook,
             "size_mb": size_mb,
+            "check": check,
+            "frame": check["frame"],
             "url": f"/output/{out_dir.name}/{clip_path.name}",
             "download_url": f"/download-output/{out_dir.name}/{clip_path.name}",
         })
@@ -172,6 +228,8 @@ def make_clips(
         for clip in clips:
             archive.write(out_dir / clip["file"], clip["file"])
             archive.write(out_dir / clip["note"], clip["note"])
+            if clip.get("frame") and (out_dir / clip["frame"]).is_file():
+                archive.write(out_dir / clip["frame"], clip["frame"])
     summary = {
         "source_url": url,
         "source_duration": round(duration, 2),
@@ -180,6 +238,8 @@ def make_clips(
         "requested_max": max_s,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "whisper_note": whisper_note,
+        "whisper_lang": language,
+        "hook_override": bool((hook or "").strip()),
         "clips": clips,
         "elapsed_seconds": round(time.time() - started, 1),
     }
