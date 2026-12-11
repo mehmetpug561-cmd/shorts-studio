@@ -58,7 +58,8 @@ def _snap_to_words(
     spans = _sentence_spans(words)
     if not spans:
         return start, end
-    duration = float(words[-1].end) if hasattr(words[-1], "end") else end
+    # Sesin bittiği yer videonun sonu değildir; pencere sonunu da kapsa.
+    duration = max(float(words[-1].end) if hasattr(words[-1], "end") else end, end)
     # En yakın cümle başlangıcını bul.
     start_span = min(spans, key=lambda span: abs(span[0] - start))
     new_start = max(0.0, start_span[0] - 0.3)
@@ -160,7 +161,6 @@ def pick(
 ) -> list[Window]:
     duration = track.duration
     min_s, max_s = _clamp_range(duration, min_s, max_s)
-    step = track.step
     prefix = [0.0]
     for value in track.total:
         prefix.append(prefix[-1] + value)
@@ -172,7 +172,6 @@ def pick(
             return 0.0
         return (prefix[last] - prefix[first]) / (last - first)
 
-    # Her başlangıç için aralık içindeki en iyi bitişi bul.
     candidates: list[Window] = []
     t = 0.0
     while t + min_s <= duration + 1e-6:
@@ -184,7 +183,6 @@ def pick(
             if score > best_score:
                 best_score, best_end = score, t + length
             length += 1.0 if max_s - min_s > 20 else 0.5
-        # ses enerjisi ortalaması (sessiz yerleri elemek için)
         audio_mean = 0.0
         try:
             chunk = track.audio[track.index(t):track.index(t + min_s) + 1]
@@ -196,13 +194,11 @@ def pick(
         candidates.append(window)
         t += 1.0 if duration > 240 else 0.5
 
-    # Açılış ve kapanış kartlarını dışarıda bırak.
     edge = 2.0 if duration > 20 else 0.5
     candidates = [
         w for w in candidates
         if w.start >= edge and w.end <= duration - edge
     ] or candidates
-    # Sessiz bölgeleri elemeye çalış; yeterli aday yoksa tümünü kullan.
     high_audio = [w for w in candidates if getattr(w, "_audio_mean", 0.0) >= 0.2]
     if len(high_audio) >= count:
         pool = high_audio
@@ -231,7 +227,6 @@ def pick(
         if _too_close(window, chosen, min_gap):
             continue
         chosen.append(window)
-    # Yeterli klip yoksa: aralığı daralt.
     if len(chosen) < count:
         for window in pool:
             if len(chosen) >= count:
@@ -241,7 +236,6 @@ def pick(
             if any(window.start < c.end and window.end > c.start for c in chosen):
                 continue
             chosen.append(window)
-    # Hâlâ eksikse: çakışmaya izin ver.
     if len(chosen) < count:
         for window in candidates:
             if len(chosen) >= count:
