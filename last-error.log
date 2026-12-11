@@ -1,25 +1,7 @@
-CIKIS KODU: 2
+CIKIS KODU: 1
 --- hata satirlari ---
+HATA: Senaryo üretilemedi. Video üretilmedi.
+  sebep: Model çağrısı başarısız: openai/gpt-4o-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4o: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1: baglanti hatasi: <urlopen error [Errno -2] Name or service not known>
 --- son 40 satir ---
-Konu: Neden İnsanlar Düşünebilir
-Çıktı: /home/runner/work/shorts-studio/shorts-studio/videos/neden-insanlar-dusunebilir
-[1/6] Seslendirme (edge-tts)...
-  seslendirme denemesi 1: 47.5 sn (hız +0%)
-  seslendirme denemesi 2: 38.0 sn (hız +25%)
-[2/6] Altyazı (ASS)...
-  32 altyazı grubu
-[3/6] Sahne görselleri (Pexels/Wikimedia/yerel)...
-  15 görsel, 9 gerçek, sahne süresi 3.01 sn
-[4/6] Sahneler ve zoom...
-[5/6] Arka plan müziği...
-[6/6] Birleştirme ve altyazı yakma...
-  birleştirme çalışıyor...
-
-Bitti: /home/runner/work/shorts-studio/shorts-studio/videos/neden-insanlar-dusunebilir/video.mp4
-  süre     : 38.93 sn (30-45 aralığında)
-  boyut    : 12.0 MB
-  çözünürlük: 1080x1920
-  konu     : Neden İnsanlar Düşünebilir
-  kalite   : GEÇMEDİ - kelime sayısı aralık dışı: 87 (hedef 90-110); gerçek görsel oranı düşük: 60% (hedef >=70%)
-  süre     : 69.5 sn işlem
-  dosyalar : video.mp4, script.txt, metadata.json, scenes.json
+HATA: Senaryo üretilemedi. Video üretilmedi.
+  sebep: Model çağrısı başarısız: openai/gpt-4o-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4o: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1: baglanti hatasi: <urlopen error [Errno -2] Name or service not known>
