@@ -3,4 +3,8 @@ CIKIS KODU: 1
 HATA: Senaryo üretilemedi. Video üretilmedi.
 --- son 40 satir ---
 HATA: Senaryo üretilemedi. Video üretilmedi.
-  sebep: Model çağrısı başarısız: Expecting value: line 1 column 1 (char 0)
+  sebep: Model çağrısı başarısız: openai/gpt-4o (1): JSON degil: OK
+ | openai/gpt-4o (2): JSON degil: OK
+ | openai/gpt-4.1 (1): JSON degil: OK
+ | openai/gpt-4.1 (2): JSON degil: OK
+
