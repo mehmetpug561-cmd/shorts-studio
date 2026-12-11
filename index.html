@@ -145,13 +145,13 @@
         <video src="klipler/2026-12-11-tears-of-steel-720p/clip_01.mp4" poster="klipler/2026-12-11-tears-of-steel-720p/clip_01_frame.jpg" controls playsinline preload="metadata"></video>
         <div class="body">
           <h3>Klip 01</h3>
-          <p class="meta">20.8 sn · 14.41 MB · 11 Aralık 2026</p>
+          <p class="meta">20.8 sn · 12.45 MB · 11 Aralık 2026</p>
           <p class="meta">Kanca: This time</p>
           
           <div class="links">
             <a class="button" href="klipler/2026-12-11-tears-of-steel-720p/clip_01.mp4" download>Klibi indir</a>
           </div>
-          <p class="meta">Whisper: 252 kelime zamanlandı (İngilizce).</p>
+          <p class="meta">Whisper: 259 kelime zamanlandı (İngilizce).</p>
         </div>
       </article>
       <article class="card">
@@ -418,23 +418,7 @@ $('#clip-start').addEventListener('click', async () => {
     prog.hidden = false;
     bar.style.width = '0%';
     txt.textContent = 'Hazırlanıyor...';
-    for (let i = 0; i < 360; i += 1) {
-      let data;
-      try { data = await call('/progress'); } catch (e) { txt.textContent = 'Durum alınamadı: ' + e.message; await sleep(5000); continue; }
-      const pct = Math.max(0, Math.min(100, Number(data.percent || 0)));
-      bar.style.width = pct + '%';
-      txt.textContent = (data.message || 'Çalışıyor') + ' · %' + pct;
-      if (pct >= 100) {
-        note(box, 'Bitti. Sonuç yayında.', 'ok');
-        setTimeout(() => { location.reload(); }, 4000);
-        break;
-      }
-      if (data.run && data.run.conclusion && data.run.conclusion !== 'success') {
-        note(box, 'Çalışma ' + data.run.conclusion + '. ' + (data.run.url || ''), 'err');
-        break;
-      }
-      await sleep(5000);
-    }
+    await window.watchProgress({ kind: 'clip', box, bar, txt });
     showClips(null);
   } catch (e) {
     note(box, 'Başlatılamadı: ' + e.message, 'err');
@@ -452,7 +436,7 @@ $('#video-start').addEventListener('click', async () => {
   try {
     await call('/start', { kind: 'video', topic: $('#video-topic').value.trim() });
     note(box, 'İş başladı. Video yaklaşık 2 dakikada hazır olur.', 'ok');
-    await poll(box, 'video');
+    await window.watchProgress({ kind: 'video', box });
   } catch (e) {
     note(box, 'Başlatılamadı: ' + e.message, 'err');
   } finally {
@@ -477,5 +461,6 @@ $('#watch-start').addEventListener('click', async () => {
   }
 });
 </script>
+<script src="./panel-live.js"></script>
 </body>
 </html>

@@ -4,8 +4,8 @@
   "clip_count": 1,
   "requested_min": 10.0,
   "requested_max": 30.0,
-  "created_at": "2026-12-11T11:25:42",
-  "whisper_note": "Whisper: 252 kelime zamanlandı (İngilizce).",
+  "created_at": "2026-12-11T12:31:49",
+  "whisper_note": "Whisper: 259 kelime zamanlandı (İngilizce).",
   "whisper_lang": "en",
   "hook_override": false,
   "clips": [
@@ -50,7 +50,7 @@
       "part_count": 4,
       "zoom_part": 3,
       "hook": "This time",
-      "size_mb": 14.41,
+      "size_mb": 12.45,
       "check": {
         "passed": true,
         "problems": [],
@@ -65,5 +65,5 @@
       "download_url": "/download-output/tears-of-steel-720p/clip_01.mp4"
     }
   ],
-  "elapsed_seconds": 73.8
+  "elapsed_seconds": 99.9
 }
