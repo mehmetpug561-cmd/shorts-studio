@@ -1,15 +1,15 @@
 Klip: clip_01.mp4
-Başlangıç: 5.28 sn
-Bitiş: 15.40 sn
-Süre: 21.71 sn
-Puan: 0.4451
+Başlangıç: 151.60 sn
+Bitiş: 155.34 sn
+Süre: 15.33 sn
+Puan: 0.4823
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
-Parça 1: 5.3-15.4 sn
-Parça 2: 246.0-250.0 sn
-Parça 3: 363.0-367.0 sn (zoom)
-Parça 4: 523.0-527.0 sn
-Kanca yazısı: playable archive adlı
+Parça 1: 151.6-155.3 sn
+Parça 2: 174.0-178.0 sn
+Parça 3: 364.0-368.0 sn
+Parça 4: 523.0-527.0 sn (zoom)
+Kanca yazısı: gerek var Yeni
 Altyazı: var
 Kalite: geçti
 

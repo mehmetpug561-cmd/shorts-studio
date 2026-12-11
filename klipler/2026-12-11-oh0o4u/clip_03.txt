@@ -1,15 +1,15 @@
 Klip: clip_03.mp4
-Başlangıç: 359.30 sn
-Bitiş: 370.08 sn
-Süre: 22.37 sn
-Puan: 0.4784
+Başlangıç: 363.80 sn
+Bitiş: 366.34 sn
+Süre: 14.13 sn
+Puan: 0.5447
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
-Parça 1: 246.0-250.0 sn
-Parça 2: 359.3-370.1 sn
-Parça 3: 523.0-527.0 sn (zoom)
-Parça 4: 3016.0-3020.0 sn
-Kanca yazısı: Neden olmasın zaten
+Parça 1: 174.0-178.0 sn
+Parça 2: 363.8-366.3 sn (zoom)
+Parça 3: 523.0-527.0 sn
+Parça 4: 604.0-608.0 sn
+Kanca yazısı: Bunlar zaten Amerikan
 Altyazı: var
 Kalite: geçti
 
