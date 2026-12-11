@@ -1,7 +1,7 @@
 Klip: clip_02.mp4
-Başlangıç: 421.96 sn
-Bitiş: 431.96 sn
-Süre: 21.59 sn
+Başlangıç: 421.98 sn
+Bitiş: 431.98 sn
+Süre: 20.80 sn
 Puan: 0.3241
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
