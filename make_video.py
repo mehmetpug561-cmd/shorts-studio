@@ -179,6 +179,10 @@ def main() -> int:
     stream = next(s for s in info["streams"] if s["codec_type"] == "video")
     size_mb = video_path.stat().st_size / (1024 * 1024)
 
+    # Konuşma boşlukları: 1 sn üstü uyarı, 1.5 sn üstü hata.
+    longest_gap = render.longest_silence(video_path)
+    print(f"  en uzun boşluk: {longest_gap:.2f} sn")
+
     # Kalite kapısı
     word_count = len(script.full_text.split())
     real_count = sum(1 for m in scene_meta if m.get("source") != "local-generated")
@@ -190,6 +194,12 @@ def main() -> int:
         quality_notes.append(f"gerçek görsel oranı düşük: {real_ratio:.0%} (hedef >=70%)")
     if any(not (m.get("keyword") or "").strip() for m in scene_meta):
         quality_notes.append("boş anahtar kelime var")
+    if longest_gap > 1.5:
+        raise RuntimeError(
+            f"Konuşmada {longest_gap:.2f} sn boşluk var; üst sınır 1.5 sn. Video yayınlanmadı."
+        )
+    if longest_gap > 1.0:
+        quality_notes.append(f"uzun sessizlik: {longest_gap:.2f} sn")
 
     # Nedensellik ve sayı kontrolü (model ile üretilen senaryolar için)
     full_text = script.full_text
@@ -224,6 +234,7 @@ def main() -> int:
     meta["quality_notes"] = quality_notes
     meta["scene_count"] = len(scene_meta)
     meta["real_image_count"] = real_count
+    meta["longest_silence"] = round(longest_gap, 2)
     metadata.save(meta, out_dir / "metadata.json")
 
     if not args.keep_temp:
@@ -237,6 +248,7 @@ def main() -> int:
     print(f"  boyut    : {size_mb:.1f} MB")
     print(f"  çözünürlük: {stream['width']}x{stream['height']}")
     print(f"  konu     : {script.topic}")
+    print(f"  boşluk   : en uzun {longest_gap:.2f} sn")
     print(f"  kalite   : {'GEÇTİ' if quality_pass else 'GEÇMEDİ - ' + '; '.join(quality_notes)}")
     print(f"  süre     : {time.time() - started:.1f} sn işlem")
     print(f"  dosyalar : video.mp4, script.txt, metadata.json, scenes.json")
