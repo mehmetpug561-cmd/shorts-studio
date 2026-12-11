@@ -42,33 +42,6 @@ def _speech_peaks(track, words, start, end):
     return filtered[:6]
 
 
-STOPWORDS = {
-    "bir", "ve", "bu", "da", "de", "ile", "için", "ama", "çok", "daha", "gibi",
-    "olarak", "ne", "ki", "mi", "mı", "mu", "mü", "the", "and", "you", "that",
-}
-
-
-def _hook_words(title: str, words: list[Word], start: float, end: float) -> str:
-    counts: dict[str, int] = {}
-    for word in words:
-        if not (start - 0.2 <= word.start <= end):
-            continue
-        clean = re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", word.text)
-        if len(clean) < 4 or clean.casefold() in STOPWORDS:
-            continue
-        counts[clean] = counts.get(clean, 0) + 1
-    if counts:
-        best = sorted(counts.items(), key=lambda kv: (-kv[1], -len(kv[0])))[:2]
-        return " ".join(word for word, _ in best)
-    candidates = [
-        w for w in re.split(r"\s+", title or "")
-        if len(re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", w)) >= 4
-        and w.casefold() not in STOPWORDS
-        and not re.search(r"\d{3,}|mp4|webm|video|trailer|final", w, re.IGNORECASE)
-    ]
-    return " ".join(candidates[:2]) or "İZLE"
-
-
 def _unique_dir(base: Path) -> Path:
     path = base
     index = 2
@@ -118,10 +91,9 @@ def make_clips(
     if whisper.available():
         try:
             words = whisper.transcribe(source, progress=lambda p, m: progress(30 + p * 0.1, m))
-        except Exception as error:  # noqa: BLE001
+        except Exception:  # noqa: BLE001
             words = None
-            whisper_note = f"Whisper çalışmadı: {error}"
-            progress(30, f"Whisper hatası: {error}")
+            whisper_note = "Whisper çalışmadı: altyazısız devam edildi."
     if words:
         whisper_note = f"Whisper: {len(words)} kelime zamanlandı."
 
@@ -136,7 +108,7 @@ def make_clips(
     for index, window in enumerate(windows, start=1):
         percent = 62 + (index - 1) / total * 30
         progress(percent, f"Klipler kesiliyor ({index}/{total})...")
-        hook = _hook_words(slug.replace("-", " ").title(), words or [], window.start, window.end)
+        hook = ""  # kanca yazısı kapalı: anlamsız kelimeler çıkıyordu
         clip_path = out_dir / f"clip_{index:02d}.mp4"
         try:
             peaks = _speech_peaks(track, words or [], window.start, window.end)
@@ -171,7 +143,7 @@ def make_clips(
                 f"Süre: {real_duration:.2f} sn",
                 f"Puan: {window.score:.4f}",
                 f"Neden seçildi: {', '.join(window.reasons)}",
-                f"Kanca yazısı: {hook}",
+                f"Kanca yazısı: {hook or 'yok'}",
                 f"Altyazı: {'var' if words else 'yok'}",
                 "",
                 "Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),",
