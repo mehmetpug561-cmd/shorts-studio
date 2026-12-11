@@ -1,15 +1,14 @@
 name: Klip kes
 
 # GitHub → Actions → "Klip kes" → Run workflow.
-# Doğrudan video dosyası linki (mp4/webm), klip sayısı ve süre aralığı girilir.
-# YouTube linki desteklenmez.
-# Klipler gh-pages dalına yayınlanır; yalnızca son çalışma tutulur.
+# Video linki (doğrudan dosya veya YouTube), klip sayısı ve süre aralığı girilir.
+# Klipler gh-pages dalına yayınlanır; son 5 çalışma tutulur.
 
 on:
   workflow_dispatch:
     inputs:
       url:
-        description: "Doğrudan video dosyası linki (mp4/webm). YouTube linki çalışmaz."
+        description: "Video linki: doğrudan dosya (mp4/webm) veya YouTube linki."
         required: true
         default: "https://media.w3.org/2010/05/sintel/trailer.mp4"
         type: string
@@ -41,6 +40,11 @@ on:
         default: "0.4"
         type: choice
         options: ["0.35", "0.4", "0.5"]
+      hook:
+        description: "Kanca yazısı (boşsa klibin ilk cümlesinden üretilir)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: write
@@ -66,6 +70,14 @@ jobs:
       - name: Install Python packages
         run: pip install -r requirements.txt
 
+      - name: Cache models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            models
+          key: klip-models-${{ runner.os }}-small-yunet-v1
+
       - name: Install subtitle font
         run: bash setup.sh --font-only
 
@@ -77,7 +89,8 @@ jobs:
             --min "${{ inputs.start }}" \
             --max "${{ inputs.end }}" \
             --face "${{ inputs.face }}" \
-            --face-size "${{ inputs.face_size }}"
+            --face-size "${{ inputs.face_size }}" \
+            --hook "${{ inputs.hook }}"
 
       - name: Publish to GitHub Pages
         env:
