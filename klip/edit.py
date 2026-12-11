@@ -7,7 +7,7 @@ from PIL import ImageFont
 
 from . import config
 from .face import content_rect as content_rect_of
-from .face import detect_face, face_crop, face_track
+from .face import face_crop
 from .whisper import Word
 
 ACCENT = "&H004AD5FF&"
@@ -165,6 +165,7 @@ def render_clip(
     peaks: list[float] | None = None,
     face_size: float = 0.4,
     zoom: float = 0.0,
+    face_plan: dict | None = None,
 ) -> None:
     """Bir klibi dikey (1080x1920) üretir. İsteğe bağlı üstte yüz kamerası paneli.
 
@@ -188,20 +189,22 @@ def render_clip(
     else:
         src_w, src_h, rw, rh, rx, ry = content_rect_of(source)
 
-    # "oto": yüz tüm karede aranır. Bulunamazsa panel kapanır (tam kare).
-    auto_samples = None
-    if face_region == "oto":
-        auto_samples = detect_face(source, start, end, rw, rh, rx, ry)
-        if not auto_samples:
-            print(
-                "[klip] oto mod: videoda yüz bulunamadı; panel kapalı, tam kare.",
-                flush=True,
-            )
-            face_region = None
-
+    # Karar klip başına bir kez verilir (join.build_face_plan); parça kendi
+    # kararını vermez, panel klip içinde açılıp kapanmaz.
+    plan = face_plan or {}
     panel = 0
-    if face_region in FACE_POSITIONS:
+    panel_rect: tuple[int, int, int, int] | None = None
+    corner = "sol-ust"
+    if plan:
+        if plan.get("panel"):
+            panel = FACE_PANEL_H
+            rect = plan.get("rect")
+            if rect:
+                panel_rect = tuple(int(v) for v in rect)  # type: ignore[assignment]
+            corner = str(plan.get("corner") or "sol-ust")
+    elif face_region in FACE_POSITIONS:
         panel = FACE_PANEL_H
+        corner = face_region if face_region != "oto" else "sol-ust"
     game_h = config.HEIGHT - panel
 
     # Oyun alanı: sadece siyah boşluk kalmasın diye gerektiği kadar kırpılır.
@@ -239,7 +242,10 @@ def render_clip(
                 f";[fgsrc]crop={gc_w}:{gc_h}:{gc_x}:{gc_y},"
                 f"scale={config.WIDTH}:{game_h}:flags=lanczos,setsar=1[game]"
             )
-            fw, fh, fx, fy = face_crop(rw, rh, face_region or "sol-ust", panel)
+            if panel_rect:
+                fw, fh, fx, fy = panel_rect
+            else:
+                fw, fh, fx, fy = face_crop(rw, rh, corner, panel)
             graph += (
                 f";[facesrc]crop={fw}:{fh}:{fx}:{fy},setsar=1,"
                 f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
@@ -255,25 +261,6 @@ def render_clip(
 
     graph, base = base_graph()
     moving = False
-    if panel:
-        samples = auto_samples if auto_samples is not None else detect_face(
-            source, start, end, rw, rh, rx, ry
-        )
-        track = face_track(samples, duration, rw, rh, panel, face_size)
-        if track:
-            fw, fh, xexpr, yexpr = track
-            graph = (
-                f"[0:v]crop={rw}:{rh}:{rx}:{ry},split=2[fgsrc][facesrc]"
-                f";[fgsrc]crop={gc_w}:{gc_h}:{gc_x}:{gc_y},"
-                f"scale={config.WIDTH}:{game_h}:flags=lanczos,setsar=1[game]"
-                f";[facesrc]crop=w={fw}:h={fh}:x='{xexpr}':y='{yexpr}',setsar=1,"
-                f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
-                f"crop={config.WIDTH}:{panel},unsharp=5:5:1.0:5:5:0.0[face]"
-                f";[face][game]vstack=inputs=2[stacked]"
-                f";[stacked]{zoom_chain}ass=filename={ass_file}"
-                f":fontsdir={config.FONTS},format=yuv420p[vout]"
-            )
-            moving = True
 
     fade_out = max(0.0, duration - 0.4)
     af = (
