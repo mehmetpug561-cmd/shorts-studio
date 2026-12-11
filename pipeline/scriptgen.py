@@ -3,7 +3,7 @@
 Scripts come from two places:
 1. topics.json: curated topics with checked, general facts.
 2. A topic typed with --topic or entered in the panel: generated with
-   GitHub Models (openai/gpt-4o-mini) when it is not a curated topic.
+   GitHub Models when it is not a curated topic.
    If the model cannot produce a factual answer, generation fails with a
    clear error instead of a generic template.
 """
@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import unicodedata
 import urllib.error
 import urllib.request
@@ -24,6 +25,12 @@ from . import config
 
 GITHUB_MODELS_URL = "https://models.github.ai/inference/chat/completions"
 GITHUB_MODELS_MODEL = os.environ.get("GITHUB_MODELS_MODEL", "openai/gpt-4o-mini")
+MODEL_FALLBACKS = [
+    GITHUB_MODELS_MODEL,
+    "openai/gpt-4.1-mini",
+    "openai/gpt-4o",
+    "openai/gpt-4.1",
+]
 
 
 class ScriptGenerationError(Exception):
@@ -184,15 +191,10 @@ def _extract_json(text: str) -> dict:
         raise ScriptGenerationError(f"Model JSON'u okunamadı: {error}")
 
 
-def _model_script(topic: str) -> Script:
-    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
-    if not token:
-        raise ScriptGenerationError(
-            "Model çağrısı için GITHUB_TOKEN gerekli. GitHub Actions içinde secrets.GITHUB_TOKEN kullanın."
-        )
-
+def _call_model(topic: str, token: str, model: str) -> str:
+    """Tek model çağrısı. Sorun olursa ScriptGenerationError yükseltir."""
     payload = {
-        "model": GITHUB_MODELS_MODEL,
+        "model": model,
         "temperature": 0.3,
         "max_tokens": 900,
         "messages": [
@@ -200,33 +202,62 @@ def _model_script(topic: str) -> Script:
             {"role": "user", "content": f"Konu: {topic}"},
         ],
     }
-    data = json.dumps(payload).encode("utf-8")
     request = urllib.request.Request(
         GITHUB_MODELS_URL,
-        data=data,
+        data=json.dumps(payload).encode("utf-8"),
         headers={
             "Authorization": f"Bearer {token}",
             "Content-Type": "application/json",
-            "Accept": "application/vnd.github+json",
+            "Accept": "application/json",
             "User-Agent": "shorts-studio/1.0",
         },
         method="POST",
     )
     try:
         with urllib.request.urlopen(request, timeout=90) as response:
-            raw = json.loads(response.read().decode("utf-8"))
+            body = response.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as error:
-        body = error.read().decode("utf-8", errors="replace")
-        raise ScriptGenerationError(
-            f"Model çağrısı başarısız (HTTP {error.code}): {body[:300]}"
-        )
-    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as error:
-        raise ScriptGenerationError(f"Model çağrısı başarısız: {error}")
+        detail = error.read().decode("utf-8", errors="replace").strip()
+        raise ScriptGenerationError(f"HTTP {error.code}: {detail[:200]}") from None
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise ScriptGenerationError(f"baglanti hatasi: {error}") from None
 
+    if not body.strip():
+        raise ScriptGenerationError("bos yanit")
     try:
-        content = raw["choices"][0]["message"]["content"]
+        data = json.loads(body)
+    except json.JSONDecodeError:
+        raise ScriptGenerationError(f"JSON degil: {body[:160]}") from None
+    try:
+        return data["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError):
-        raise ScriptGenerationError("Model yanıtı beklenen formatta değil.")
+        raise ScriptGenerationError(f"beklenmeyen yanit: {body[:160]}") from None
+
+
+def _model_script(topic: str) -> Script:
+    token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN") or "").strip()
+    if not token:
+        raise ScriptGenerationError(
+            "Model çağrısı için GITHUB_TOKEN gerekli. GitHub Actions içinde secrets.GITHUB_TOKEN kullanın."
+        )
+
+    content = ""
+    problems: list[str] = []
+    for model in dict.fromkeys(MODEL_FALLBACKS):
+        for attempt in (1, 2):
+            try:
+                content = _call_model(topic, token, model)
+            except ScriptGenerationError as error:
+                problems.append(f"{model} ({attempt}): {error}")
+                time.sleep(2)
+                continue
+            break
+        if content:
+            break
+    if not content:
+        raise ScriptGenerationError(
+            "Model çağrısı başarısız: " + " | ".join(problems[-4:])
+        )
 
     parsed = _extract_json(content)
     if parsed.get("ok") is False:
