@@ -9,6 +9,7 @@ import zipfile
 from pathlib import Path
 
 from . import analyze, config, download, edit, join, quality, select, whisper
+from .progress import publish_progress
 from .whisper import Word
 
 
@@ -106,7 +107,16 @@ def make_clips(
         shutil.rmtree(work, ignore_errors=True)
         raise RuntimeError(problem)
 
-    progress(2, "Video indiriliyor...")
+    state = {"last": -100.0}
+
+    def step(percent: float, message: str) -> None:
+        """Ekrana yaz ve en az %5 değişimde progress.json'u güncelle."""
+        progress(percent, message)
+        if percent - state["last"] >= 5 or percent >= 100:
+            if publish_progress(percent, message):
+                state["last"] = percent
+
+    step(2, "Video indiriliyor...")
     try:
         source, slug = download.download(url, work, progress)
     except download.DownloadError as error:
@@ -118,7 +128,7 @@ def make_clips(
     if duration < 3:
         raise RuntimeError("Video çok kısa (3 saniyeden az). Başka bir link deneyin.")
 
-    progress(28, "Ses analiz ediliyor...")
+    step(28, "Ses analiz ediliyor...")
     words: list[Word] | None = None
     language: str | None = None
     whisper_note = "Whisper yok: altyazı ve konuşma analizi atlandı."
@@ -141,7 +151,7 @@ def make_clips(
 
     track = analyze.build_track(source, duration, words, work_dir=work)
     content_rect = analyze.detect_content_rect(source)
-    progress(58, "En çekici anlar seçiliyor...")
+    step(58, "En çekici anlar seçiliyor...")
     windows = select.pick(track, count, min_s, max_s, words)
 
     out_dir = _unique_dir(config.OUTPUT / slug)
@@ -149,7 +159,7 @@ def make_clips(
     total = max(1, len(windows))
     for index, window in enumerate(windows, start=1):
         percent = 62 + (index - 1) / total * 30
-        progress(percent, f"Klipler kesiliyor ({index}/{total})...")
+        step(percent, f"Klipler kesiliyor ({index}/{total})...")
         if window.end - window.start < min_s:
             window.end = min(duration, window.start + min_s)
         clip_hook = (hook or "").strip()[:60] or _hook_words(
@@ -235,7 +245,7 @@ def make_clips(
             "download_url": f"/download-output/{out_dir.name}/{clip_path.name}",
         })
 
-    progress(94, "Dosyalar paketleniyor...")
+    step(94, "Dosyalar paketleniyor...")
     zip_path = out_dir / "clips.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as archive:
         for clip in clips:
@@ -260,7 +270,7 @@ def make_clips(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     shutil.rmtree(work, ignore_errors=True)
-    progress(100, "Bitti.")
+    step(100, "Bitti.")
     summary["folder"] = out_dir.name
     summary["zip_url"] = f"/download-output/{out_dir.name}/clips.zip"
     summary["zip_size_mb"] = round(zip_path.stat().st_size / (1024 * 1024), 2)
