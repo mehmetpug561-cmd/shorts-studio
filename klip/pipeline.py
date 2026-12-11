@@ -155,13 +155,18 @@ def make_clips(
         clip_hook = (hook or "").strip()[:60] or _hook_words(
             slug.replace("-", " ").title(), words or [], window.start, window.end
         )
+        extras = select.extra_parts(track, (window.start, window.end), max_s)
+        part_spans = sorted([(window.start, window.end), *extras])
+        zoom_index = max(
+            range(len(part_spans)),
+            key=lambda i: track.mean(part_spans[i][0], part_spans[i][1]),
+        )
         clip_path = out_dir / f"clip_{index:02d}.mp4"
         try:
             peaks = _speech_peaks(track, words or [], window.start, window.end)
-            edit.render_clip(
+            part_meta = edit.render_sequence(
                 source=source,
-                start=window.start,
-                end=window.end,
+                parts=part_spans,
                 out=clip_path,
                 words=words or [],
                 hook=clip_hook,
@@ -170,8 +175,8 @@ def make_clips(
                 index=index,
                 content_rect=content_rect,
                 face_region=face_region,
-                peaks=peaks,
                 face_size=face_size,
+                zoom_part=zoom_index,
             )
         except Exception as error:  # noqa: BLE001
             raise RuntimeError(
@@ -195,6 +200,12 @@ def make_clips(
                 f"Süre: {real_duration:.2f} sn",
                 f"Puan: {window.score:.4f}",
                 f"Neden seçildi: {', '.join(window.reasons)}",
+                f"Parça sayısı: {len(part_meta)}",
+                *[
+                    f"Parça {i}: {p['start']:.1f}-{p['end']:.1f} sn"
+                    + (" (zoom)" if p["zoom"] else "")
+                    for i, p in enumerate(part_meta, start=1)
+                ],
                 f"Kanca yazısı: {clip_hook}",
                 f"Altyazı: {'var' if words else 'yok'}",
                 f"Kalite: {'geçti' if check['passed'] else 'geçmedi'}",
@@ -209,11 +220,14 @@ def make_clips(
             "index": index,
             "file": clip_path.name,
             "note": note.name,
-            "start": window.start,
-            "end": window.end,
+            "start": part_meta[0]["start"],
+            "end": part_meta[-1]["end"],
             "duration": round(real_duration, 2),
             "score": window.score,
             "reasons": window.reasons,
+            "parts": part_meta,
+            "part_count": len(part_meta),
+            "zoom_part": zoom_index + 1,
             "hook": clip_hook,
             "size_mb": size_mb,
             "check": check,
