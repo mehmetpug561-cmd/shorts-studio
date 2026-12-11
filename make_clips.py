@@ -31,7 +31,7 @@ def main() -> int:
                         help="Kanca yazısı. Boşsa klibin ilk cümlesinden üretilir.")
     args = parser.parse_args()
 
-    if not (1 <= args.min_s < args.max_s <= 600):
+    if not (0 <= args.min_s < args.max_s <= 3600):
         print("HATA: Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı.")
         return 2
 
