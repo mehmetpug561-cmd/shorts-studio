@@ -1,14 +1,14 @@
 Klip: clip_02.mp4
-Başlangıç: 421.98 sn
-Bitiş: 431.98 sn
-Süre: 20.80 sn
-Puan: 0.3241
+Başlangıç: 421.96 sn
+Bitiş: 481.96 sn
+Süre: 70.80 sn
+Puan: 0.3727
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
 Parça 1: 205.0-209.0 sn
-Parça 2: 422.0-432.0 sn
-Parça 3: 469.0-473.0 sn (zoom)
-Parça 4: 489.0-493.0 sn
+Parça 2: 422.0-482.0 sn
+Parça 3: 489.0-493.0 sn (zoom)
+Parça 4: 496.0-500.0 sn
 Kanca yazısı: This time
 Altyazı: var
 Kalite: geçti

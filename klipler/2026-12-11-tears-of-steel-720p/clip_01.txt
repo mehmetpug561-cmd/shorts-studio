@@ -1,15 +1,12 @@
 Klip: clip_01.mp4
-Başlangıç: 421.96 sn
-Bitiş: 431.96 sn
-Süre: 20.80 sn
-Puan: 0.3241
+Başlangıç: 301.80 sn
+Bitiş: 388.99 sn
+Süre: 87.20 sn
+Puan: 0.2943
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 4
-Parça 1: 205.0-209.0 sn
-Parça 2: 422.0-432.0 sn
-Parça 3: 469.0-473.0 sn (zoom)
-Parça 4: 489.0-493.0 sn
-Kanca yazısı: This time
+Parça sayısı: 1
+Parça 1: 301.8-389.0 sn (zoom)
+Kanca yazısı: sorry Sorry Look
 Altyazı: var
 Kalite: geçti
 
