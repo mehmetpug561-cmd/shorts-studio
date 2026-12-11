@@ -17,7 +17,7 @@
   "slug": "gemiler-nasil-batmadan-yuzer",
   "curated": true,
   "language": "tr",
-  "duration_seconds": 41.13,
+  "duration_seconds": 38.73,
   "resolution": "1080x1920",
   "aspect_ratio": "9:16",
   "voice": "tr-TR-EmelNeural",
@@ -27,13 +27,14 @@
     "#fizikgercekleri",
     "#gizemliolaylar"
   ],
-  "created_at": "2026-12-11T12:55:21+00:00",
+  "created_at": "2026-12-11T13:14:25+00:00",
   "files": {
     "video": "video.mp4",
     "script": "script.txt"
   },
   "quality_pass": true,
   "quality_notes": [],
-  "scene_count": 16,
-  "real_image_count": 16
+  "scene_count": 15,
+  "real_image_count": 15,
+  "longest_silence": 0.0
 }
