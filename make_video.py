@@ -16,7 +16,13 @@ import sys
 import time
 from pathlib import Path
 
+from klip.progress import publish_progress
 from pipeline import config, metadata, music, render, scriptgen, scene_images, subtitles, tts, visuals
+
+
+def mark(percent: float, message: str) -> None:
+    """Panel için gerçek ilerleme: progress.json (kind=video)."""
+    publish_progress(percent, message, kind="video")
 
 
 def parse_args() -> argparse.Namespace:
@@ -79,9 +85,11 @@ def main() -> int:
 
     print(f"Konu: {script.topic}")
     print(f"Çıktı: {out_dir}")
+    mark(35, "Senaryo hazır")
 
     # 1) Seslendirme + kelime zamanlaması
     print(f"[1/6] Seslendirme (edge-tts)...")
+    mark(42, "Seslendirme hazırlanıyor")
     try:
         narration = tts.narrate(
             script.full_text, work / "narration.mp3", voice=voice, log=print
@@ -103,6 +111,7 @@ def main() -> int:
     if total < 30.0:
         print(f"  uyarı: toplam süre {total:.1f} sn, 30 sn altında.")
     scriptgen.save_script(script, out_dir / "script.txt")
+    mark(50, "Seslendirme bitti")
 
     # 2) Altyazı
     print("[2/6] Altyazı (ASS)...")
@@ -110,6 +119,7 @@ def main() -> int:
     ass_file = work / "subs.ass"
     subtitles.build_ass(captions, ass_file)
     print(f"  {len(captions)} altyazı grubu")
+    mark(56, "Altyazı hazır")
 
     # 3) Görseller (sahne sahne)
     print("[3/6] Sahne görselleri (Pexels/Wikimedia/yerel)...")
@@ -130,6 +140,7 @@ def main() -> int:
     )
     real_count = sum(1 for m in scene_meta if m.get("source") != "local-generated")
     print(f"  {len(images)} görsel, {real_count} gerçek, sahne süresi {durations[0]:.2f} sn")
+    mark(66, f"{len(images)} görsel indirildi")
 
     # 4) Sahneler (Ken Burns)
     print("[4/6] Sahneler ve zoom...")
@@ -138,6 +149,7 @@ def main() -> int:
         clip = clips_dir / f"clip_{index:02d}.mp4"
         render.scene_clip(image, duration, clip, index)
         clips.append(clip)
+    mark(78, "Sahneler hazır")
 
     # 5) Müzik
     music_path: Path | None = None
@@ -147,6 +159,7 @@ def main() -> int:
 
     # 6) Birleştirme
     print("[6/6] Birleştirme ve altyazı yakma...")
+    mark(86, "Birleştiriliyor")
     video_path = out_dir / "video.mp4"
     render.assemble(
         clips=clips,
@@ -166,15 +179,15 @@ def main() -> int:
     stream = next(s for s in info["streams"] if s["codec_type"] == "video")
     size_mb = video_path.stat().st_size / (1024 * 1024)
 
-    # Kalite kapısı (uyarılar yayını durdurmaz, sadece bilgi verir)
+    # Kalite kapısı
     word_count = len(script.full_text.split())
     real_count = sum(1 for m in scene_meta if m.get("source") != "local-generated")
     real_ratio = (real_count / len(scene_meta)) if scene_meta else 0.0
     quality_notes: list[str] = []
-    if not (80 <= word_count <= 130):
-        quality_notes.append(f"kelime sayısı aralık dışı: {word_count} (hedef 80-130)")
-    if real_ratio < 0.5:
-        quality_notes.append(f"gerçek görsel oranı düşük: {real_ratio:.0%} (hedef >=50%)")
+    if not (90 <= word_count <= 110):
+        quality_notes.append(f"kelime sayısı aralık dışı: {word_count} (hedef 90-110)")
+    if real_ratio < 0.7:
+        quality_notes.append(f"gerçek görsel oranı düşük: {real_ratio:.0%} (hedef >=70%)")
     if any(not (m.get("keyword") or "").strip() for m in scene_meta):
         quality_notes.append("boş anahtar kelime var")
 
@@ -204,10 +217,7 @@ def main() -> int:
             quality_notes.append("altyazı/ses senkronu uyumsuz")
     except Exception:
         pass
-
-    hard_prefixes = ("boş anahtar", "altyazı/ses")
-    hard_notes = [note for note in quality_notes if note.startswith(hard_prefixes)]
-    quality_pass = not hard_notes
+    quality_pass = not quality_notes
 
     meta = metadata.build(script, duration, voice)
     meta["quality_pass"] = quality_pass
@@ -220,15 +230,14 @@ def main() -> int:
         shutil.rmtree(work, ignore_errors=True)
 
     ok_duration = 30.0 <= duration <= 45.0
+    mark(100, "Bitti")
     print("")
     print(f"Bitti: {video_path}")
     print(f"  süre     : {duration:.2f} sn {'(30-45 aralığında)' if ok_duration else '(ARALIK DIŞI)'}")
     print(f"  boyut    : {size_mb:.1f} MB")
     print(f"  çözünürlük: {stream['width']}x{stream['height']}")
     print(f"  konu     : {script.topic}")
-    print(f"  kalite   : {'GEÇTİ' if quality_pass else 'GEÇMEDİ - ' + '; '.join(hard_notes)}")
-    if quality_notes and quality_pass:
-        print(f"  uyarı    : {'; '.join(quality_notes)}")
+    print(f"  kalite   : {'GEÇTİ' if quality_pass else 'GEÇMEDİ - ' + '; '.join(quality_notes)}")
     print(f"  süre     : {time.time() - started:.1f} sn işlem")
     print(f"  dosyalar : video.mp4, script.txt, metadata.json, scenes.json")
     if not quality_pass or not ok_duration:
