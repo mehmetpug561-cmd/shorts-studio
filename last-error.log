@@ -1,10 +1,7 @@
 CIKIS KODU: 1
 --- hata satirlari ---
 HATA: Senaryo üretilemedi. Video üretilmedi.
+  sebep: Model çağrısı başarısız: openai/gpt-4o-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4o: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1: baglanti hatasi: <urlopen error [Errno -2] Name or service not known>
 --- son 40 satir ---
 HATA: Senaryo üretilemedi. Video üretilmedi.
-  sebep: Model çağrısı başarısız: openai/gpt-4o (1): JSON degil: OK
- | openai/gpt-4o (2): JSON degil: OK
- | openai/gpt-4.1 (1): JSON degil: OK
- | openai/gpt-4.1 (2): JSON degil: OK
-
+  sebep: Model çağrısı başarısız: openai/gpt-4o-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1-mini: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4o: baglanti hatasi: <urlopen error [Errno -2] Name or service not known> | openai/gpt-4.1: baglanti hatasi: <urlopen error [Errno -2] Name or service not known>
