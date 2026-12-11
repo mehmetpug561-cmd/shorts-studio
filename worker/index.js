@@ -174,6 +174,37 @@ async function status(env, request) {
   );
 }
 
+// Klip işi gerçek yüzdeyi progress.json olarak main'e yazar. Run numarası
+// eşleşirse bu dosya kullanılır; yoksa adım tahminine dönülür.
+async function repoProgress(env, runId) {
+  const res = await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/progress.json?ref=main`);
+  if (!res.ok || !res.data) return null;
+  let text = "";
+  if (res.data.content) {
+    try {
+      text = atob(String(res.data.content).replace(/\n/g, ""));
+    } catch (_) {
+      text = "";
+    }
+  } else if (res.data.download_url) {
+    const raw = await fetch(res.data.download_url);
+    if (raw.ok) text = await raw.text();
+  }
+  if (!text) return null;
+  let data = null;
+  try {
+    data = JSON.parse(text);
+  } catch (_) {
+    return null;
+  }
+  if (String(data.run_id || "") !== String(runId)) return null;
+  const stamp = Date.parse(data.updated_at || "");
+  if (Number.isFinite(stamp) && Date.now() - stamp > 20 * 60 * 1000) return null;
+  const percent = Number(data.percent);
+  if (!Number.isFinite(percent)) return null;
+  return { percent: Math.max(0, Math.min(100, percent)), message: String(data.message || "") };
+}
+
 async function progress(env, request) {
   const url = new URL(request.url);
   const workflow = url.searchParams.get("workflow") || "make-clips.yml";
@@ -181,6 +212,7 @@ async function progress(env, request) {
   if (!run) {
     return json({ ok: true, percent: 0, message: "Çalışma bulunamadı.", run: null, step: "" }, 200, env, request);
   }
+  const real = workflow === "make-clips.yml" ? await repoProgress(env, run.id) : null;
   const jobsRes = await gh(env, `/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/actions/runs/${run.id}/jobs?per_page=20`);
   const job = (jobsRes.ok && jobsRes.data && Array.isArray(jobsRes.data.jobs)) ? jobsRes.data.jobs[0] : null;
   const steps = (job && Array.isArray(job.steps)) ? job.steps : [];
@@ -195,6 +227,10 @@ async function progress(env, request) {
       percent = 0;
       message = "Çalışma " + (run.conclusion || "başarısız") + ".";
     }
+  } else if (real) {
+    percent = real.percent;
+    message = real.message || "İlerliyor";
+    stepName = "progress.json";
   } else {
     const current = steps.find((s) => s.status !== "completed") || (steps.length ? steps[steps.length - 1] : null);
     stepName = current ? current.name : (run.status || "");
@@ -203,16 +239,26 @@ async function progress(env, request) {
       "Run actions/checkout@v4": 8,
       "Install ffmpeg": 12,
       "Install Python packages": 18,
+      "Cache models": 20,
       "Install subtitle font": 22,
+      "Choose topic": 30,
+      "Produce video": 35,
+      "Mark topic as used": 88,
       "Cut clips": 60,
       "Publish to GitHub Pages": 92,
       "Upload clips": 96,
+      "Upload video": 96,
       "Complete job": 100,
     };
     percent = Object.prototype.hasOwnProperty.call(stepMap, stepName) ? stepMap[stepName] : 30;
-    if (stepName === "Cut clips" && current && current.status === "in_progress" && current.started_at) {
+    if (current && current.status === "in_progress" && current.started_at) {
       const elapsed = (Date.now() - new Date(current.started_at).getTime()) / 1000;
-      percent = Math.min(80, 30 + (elapsed / 300) * 50);
+      if (stepName === "Cut clips") percent = Math.min(88, 60 + (elapsed / 240) * 28);
+      if (stepName === "Produce video") {
+        if (elapsed <= 240) percent = 35 + (elapsed / 240) * 40;
+        else if (elapsed <= 960) percent = 75 + ((elapsed - 240) / 720) * 10;
+        else percent = 85;
+      }
     }
     message = stepName || run.status;
   }
