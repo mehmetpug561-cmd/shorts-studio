@@ -8,7 +8,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import analyze, config, download, edit, quality, select, whisper
+from . import analyze, config, download, edit, join, quality, select, whisper
 from .whisper import Word
 
 
@@ -163,7 +163,7 @@ def make_clips(
         )
         clip_path = out_dir / f"clip_{index:02d}.mp4"
         try:
-            part_meta = edit.render_sequence(
+            part_meta = join.render_sequence(
                 source=source,
                 parts=part_spans,
                 out=clip_path,
