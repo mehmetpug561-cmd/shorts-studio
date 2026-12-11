@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 MAX_VIDEOS = 30  # gh-pages üzerinde tutulan en yeni video sayısı
-MAX_CLIP_RUNS = 1  # klip çalışmalarından yalnızca sonuncusu tutulur
+MAX_CLIP_RUNS = 5  # gh-pages üzerinde tutulan en yeni klip çalışması sayısı
 
 MONTHS = [
     "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
@@ -126,11 +126,16 @@ def clip_entries(site: Path) -> list[dict]:
             name = clip.get("file", "")
             if not name or not (folder / name).is_file():
                 continue
+            frame = clip.get("frame") or ""
+            check = clip.get("check") or {}
             clips.append(
                 {
                     "file": f"klipler/{folder.name}/{name}",
                     "duration": clip.get("duration"),
                     "size_mb": clip.get("size_mb"),
+                    "hook": clip.get("hook") or "",
+                    "poster": f"klipler/{folder.name}/{frame}" if frame and (folder / frame).is_file() else "",
+                    "check_notes": check.get("notes") or [],
                 }
             )
         if clips:
@@ -187,13 +192,26 @@ def clip_cards(runs: list[dict]) -> str:
         elif note:
             note_html = f'<p class="meta">{html.escape(note)}</p>'
         for index, clip in enumerate(run["clips"], start=1):
+            poster = f' poster="{html.escape(clip["poster"])}"' if clip.get("poster") else ""
+            hook_html = (
+                f'<p class="meta">Kanca: {html.escape(clip["hook"])}</p>'
+                if clip.get("hook") else ""
+            )
+            check_html = ""
+            if clip.get("check_notes"):
+                check_html = (
+                    '<p class="meta" style="color:var(--warn)">Kontrol: '
+                    + html.escape(", ".join(clip["check_notes"])) + "</p>"
+                )
             blocks.append(
                 f"""
       <article class="card">
-        <video src="{html.escape(clip['file'])}" controls playsinline preload="metadata"></video>
+        <video src="{html.escape(clip['file'])}"{poster} controls playsinline preload="metadata"></video>
         <div class="body">
           <h3>Klip {index:02d}</h3>
           <p class="meta">{float(clip['duration'] or 0):.1f} sn · {clip['size_mb']} MB · {html.escape(run['date_label'])}</p>
+          {hook_html}
+          {check_html}
           <div class="links">
             <a class="button" href="{html.escape(clip['file'])}" download>Klibi indir</a>
           </div>
@@ -311,14 +329,6 @@ $$('#face-size .chip').forEach((chip) => chip.addEventListener('click', () => {
 }));
 
 const EXAMPLE_URL = 'https://media.w3.org/2010/05/sintel/trailer.mp4';
-const YT_MSG = 'YouTube linki desteklenmiyor. Doğrudan video dosyası linki kullan. Örnek: ' + EXAMPLE_URL;
-const YT_HOSTS = ['youtube.com', 'youtu.be', 'youtube-nocookie.com'];
-function isYoutubeLink(url) {
-  try {
-    const host = new URL(url).hostname.toLowerCase();
-    return YT_HOSTS.some((name) => host === name || host.endsWith('.' + name));
-  } catch (e) { return false; }
-}
 $('#clip-example').addEventListener('click', () => {
   $('#clip-url').value = EXAMPLE_URL;
   note($('#clip-note'), 'Örnek link yazıldı. Tamam düğmesine bas.', 'ok');
@@ -386,7 +396,6 @@ $('#clip-start').addEventListener('click', async () => {
   const box = $('#clip-note');
   const url = $('#clip-url').value.trim();
   if (!/^https?:\\/\\/\\S+$/i.test(url)) { note(box, 'Video linki geçersiz. http ile başlayan bir link yazın.', 'warn'); return; }
-  if (isYoutubeLink(url)) { note(box, YT_MSG, 'warn'); return; }
   if (serverMissing(box)) return;
   const min = Number(clipState.min);
   const max = Number(clipState.max);
@@ -395,7 +404,8 @@ $('#clip-start').addEventListener('click', async () => {
   button.disabled = true;
   note(box, 'Gönderiliyor...', '');
   try {
-    await call('/start', { kind: 'clip', url, count: clipState.count, start: min, end: max, face: faceState.value, face_size: faceState.size });
+    const hook = ($('#clip-hook').value || '').trim();
+    await call('/start', { kind: 'clip', url, count: clipState.count, start: min, end: max, face: faceState.value, face_size: faceState.size, hook });
     note(box, 'İş başladı. Klip sayısı ' + clipState.count + ', süre ' + min + '-' + max + ' sn.', 'ok');
     const prog = $('#clip-progress');
     const bar = $('#clip-progress-bar');
@@ -502,7 +512,9 @@ TEMPLATE = """<!DOCTYPE html>
       <h2>Klip kes</h2>
       <label for="clip-url">Video linki</label>
       <input id="clip-url" type="text" placeholder="https://ornek.com/video.mp4" inputmode="url">
-      <p class="hint">YouTube linki değil, doğrudan video dosyası linki yapıştır.</p>
+      <p class="hint">Doğrudan video dosyası veya YouTube linki yapıştır.</p>
+      <label for="clip-hook">Kanca yazısı (isteğe bağlı)</label>
+      <input id="clip-hook" type="text" maxlength="60" placeholder="Boş kalırsa klibin ilk cümlesinden üretilir">
       <p class="hint">Çalışan örnek: https://media.w3.org/2010/05/sintel/trailer.mp4</p>
       <div class="chips">
         <button class="chip" id="clip-example" type="button">Örnek linki yaz</button>
@@ -556,14 +568,14 @@ TEMPLATE = """<!DOCTYPE html>
       <div id="clip-result"></div>
     </div></div>
     <h2>Yayındaki klipler</h2>
-    <p class="hint">Yalnızca son klip çalışması yayında kalır.</p>
+    <p class="hint">Son 5 klip çalışması yayında kalır.</p>
     __CLIPS__
   </section>
 
   <section class="panel" id="watch" hidden>
     <div class="card"><div class="body">
       <h2>Kanal izle</h2>
-      <p class="hint">Kanal saatte bir kontrol edilir. Yeni video bulunursa yalnız kaydedilir; indirme kapalıdır. Klip için doğrudan video linki gerekir.</p>
+      <p class="hint">Kanal saatte bir kontrol edilir. Yeni video bulunursa klip kesme işi kendiliğinden başlar.</p>
       <p class="meta">__WATCH_INFO__</p>
       <div class="links">
         <button class="button" id="watch-start">Şimdi kontrol et</button>
@@ -596,7 +608,7 @@ def build_index(site: Path) -> str:
     runs = clip_entries(site)
 
     if watch.get("enabled"):
-        watch_info = "Kanal izleme açık. Yeni video yalnız kaydedilir, indirme kapalı."
+        watch_info = "Kanal izleme açık. Yeni video bulununca klip kesme işi başlar."
     else:
         watch_info = "Kanal izleme kapalı."
     channel = str(watch.get("channel_id", "") or "").strip()
@@ -646,7 +658,7 @@ def main() -> int:
         prune_videos(site, target.name)
     else:
         target = site / "klipler" / f"{stamp}-{slug}"
-        copied = copy_files(source, target, ["*.mp4", "*.txt", "info.json"])
+        copied = copy_files(source, target, ["*.mp4", "*.txt", "*.jpg", "info.json"])
         if not any(p.suffix == ".mp4" for p in copied):
             print(f"HATA: klip mp4 yok: {source}")
             return 1
