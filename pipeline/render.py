@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -84,6 +85,20 @@ def plan_scenes(total: float, fade: float = config.TRANSITION) -> list[float]:
     lengths = [_even(base) for _ in range(count)]
     lengths[-1] = _even(total + fade * (count - 1) - sum(lengths[:-1]))
     return lengths
+
+
+def longest_silence(path: Path, threshold: str = "-45dB", min_len: float = 0.8) -> float:
+    """Sesteki en uzun boşluğun süresi (saniye)."""
+    result = subprocess.run(
+        [
+            config.ffmpeg(), "-v", "info", "-i", str(path),
+            "-af", f"silencedetect=n={threshold}:d={min_len}",
+            "-f", "null", "-",
+        ],
+        capture_output=True, text=True,
+    )
+    gaps = [float(value) for value in re.findall(r"silence_duration: ([0-9.]+)", result.stderr)]
+    return max(gaps, default=0.0)
 
 
 def probe(path: Path) -> dict:
