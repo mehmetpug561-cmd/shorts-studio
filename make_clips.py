@@ -16,7 +16,7 @@ from klip import pipeline
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Videodan dikey klipler keser.")
-    parser.add_argument("--url", required=True, help="Doğrudan video dosyası linki (mp4/webm).")
+    parser.add_argument("--url", required=True, help="Video linki: doğrudan dosya veya YouTube.")
     parser.add_argument("--count", type=int, default=4, choices=[1, 2, 3, 4, 6, 10, 25])
     parser.add_argument("--min", type=float, default=10.0, dest="min_s",
                         help="En kısa klip (saniye).")
@@ -27,6 +27,8 @@ def main() -> int:
                         help="Yüz kamerası bölgesi.")
     parser.add_argument("--face-size", type=float, default=0.4, choices=[0.35, 0.4, 0.5],
                         help="Yüz kamerası boyutu (ekran yüksekliğinin yüzdesi).")
+    parser.add_argument("--hook", default="",
+                        help="Kanca yazısı. Boşsa klibin ilk cümlesinden üretilir.")
     args = parser.parse_args()
 
     if not (1 <= args.min_s < args.max_s <= 600):
@@ -45,6 +47,7 @@ def main() -> int:
             progress=lambda p, m: print(f"{p:5.1f}% {m}", flush=True),
             face_region=face,
             face_size=args.face_size,
+            hook=args.hook or None,
         )
     except Exception as error:  # noqa: BLE001
         print(f"HATA: {error}")
