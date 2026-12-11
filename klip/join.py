@@ -2,6 +2,8 @@
 
 `klip/edit.py: render_clip` her parçayı tek başına üretir; bu modül parçaları
 sırayla üretir ve xfade (video) + acrossfade (ses) ile tek klibe indirir.
+Yüz/panel kararı burada KLİP BAŞINA bir kez verilir ve tüm parçalara aynı
+plan verilir; böylece panel parçalar arasında açılıp kapanmaz.
 Geçiş ofsetleri dosyadan okunan GERÇEK video süreleriyle hesaplanır; istenen
 süre ile kodlanan süre farklıysa son parça kesilmez.
 """
@@ -12,6 +14,7 @@ from pathlib import Path
 
 from . import config
 from .edit import XFADE, ZOOM_AMOUNT, render_clip
+from .face import build_face_plan
 from .whisper import Word
 
 
@@ -113,6 +116,10 @@ def render_sequence(
     clean = [(float(a), float(b)) for a, b in parts if float(b) - float(a) >= 0.6]
     if not clean:
         raise RuntimeError("Birleştirilecek parça yok.")
+    # Yüz/panel kararı KLİP BAŞINA bir kez: tüm parçalar aynı düzeni kullanır.
+    face_plan = build_face_plan(
+        source, clean[0][0], clean[-1][1], content_rect, face_region
+    )
     meta: list[dict] = []
     files: list[Path] = []
     for i, (start, end) in enumerate(clean):
@@ -124,6 +131,7 @@ def render_sequence(
             index=index * 10 + i, content_rect=content_rect,
             face_region=face_region, face_size=face_size,
             zoom=ZOOM_AMOUNT if zoomed else 0.0,
+            face_plan=face_plan,
         )
         files.append(segment)
         meta.append({
