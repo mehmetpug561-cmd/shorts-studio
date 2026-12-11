@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import shutil
 from pathlib import Path
 
 from PIL import ImageFont
@@ -17,6 +18,8 @@ FACE_POSITIONS = ("sol-ust", "sol-alt", "sag-ust", "sag-alt")
 FACE_PANEL_H = 700
 FACE_ZOOM = 1.8
 MAX_FACE_KEYS = 8
+XFADE = 0.15          # parçalar arası yumuşak geçiş (saniye)
+ZOOM_AMOUNT = 0.04    # yavaş içeri yaklaşma (%4)
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont:
@@ -357,8 +360,12 @@ def render_clip(
     face_region: str | None = None,
     peaks: list[float] | None = None,
     face_size: float = 0.4,
+    zoom: float = 0.0,
 ) -> None:
-    """Bir klibi dikey (1080x1920) üretir. İsteğe bağlı üstte yüz kamerası paneli."""
+    """Bir klibi dikey (1080x1920) üretir. İsteğe bağlı üstte yüz kamerası paneli.
+
+    zoom > 0 ise klip boyunca yavaş içeri yaklaşır (ör. 0.04 = %4).
+    """
     peaks = peaks or []
     duration = max(0.5, end - start)
     ass_file = work_dir / f"clip_{index:02d}.ass"
@@ -391,6 +398,16 @@ def render_clip(
         gc_x = int(min(max(centre * rw - gc_w / 2, 0), rw - gc_w))
     gc_y = int((rh - gc_h) / 2)
 
+    zoom_chain = ""
+    if zoom and zoom > 0:
+        frames = max(2, int(round(duration * config.FPS)))
+        top = 1.0 + float(zoom)
+        zoom_chain = (
+            f"zoompan=z='min(1+{zoom:.4f}*on/{frames},{top:.4f})'"
+            f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1"
+            f":s={config.WIDTH}x{config.HEIGHT}:fps={config.FPS},"
+        )
+
     def base_graph() -> tuple[str, str]:
         graph = (
             f"[0:v]crop={rw}:{rh}:{rx}:{ry},split=2[fgsrc][facesrc]"
@@ -407,7 +424,10 @@ def render_clip(
                 f";[face][game]vstack=inputs=2[stacked]"
             )
             base = "[stacked]"
-        graph += f";{base}ass=filename={ass_file}:fontsdir={config.FONTS},format=yuv420p[vout]"
+        graph += (
+            f";{base}{zoom_chain}ass=filename={ass_file}"
+            f":fontsdir={config.FONTS},format=yuv420p[vout]"
+        )
         return graph, base
 
     graph, base = base_graph()
@@ -425,7 +445,8 @@ def render_clip(
                 f"scale={config.WIDTH}:{panel}:force_original_aspect_ratio=increase:flags=lanczos,"
                 f"crop={config.WIDTH}:{panel},unsharp=5:5:1.0:5:5:0.0[face]"
                 f";[face][game]vstack=inputs=2[stacked]"
-                f";[stacked]ass=filename={ass_file}:fontsdir={config.FONTS},format=yuv420p[vout]"
+                f";[stacked]{zoom_chain}ass=filename={ass_file}"
+                f":fontsdir={config.FONTS},format=yuv420p[vout]"
             )
             moving = True
 
@@ -459,3 +480,116 @@ def render_clip(
         # Hareketli kırpma bazı ffmpeg sürümlerinde reddedilirse sabit kırpmaya dön.
         static_graph, _ = base_graph()
         encode(static_graph)
+
+
+def _has_audio(path: Path) -> bool:
+    try:
+        info = config.probe(path)
+    except Exception:  # noqa: BLE001
+        return False
+    return any(s.get("codec_type") == "audio" for s in info.get("streams", []))
+
+
+def _join_parts(files: list[Path], durations: list[float], out: Path) -> None:
+    """Parçaları 0,15 sn xfade ve ses geçişi ile arka arkaya birleştirir."""
+    if len(files) == 1:
+        shutil.copy2(files[0], out)
+        return
+    d = XFADE
+    args = [config.ffmpeg(), "-y", "-v", "error"]
+    for item in files:
+        args += ["-i", str(item)]
+    filters: list[str] = []
+    previous = "[0:v]"
+    total = durations[0]
+    for i in range(1, len(files)):
+        offset = max(0.0, total - d)
+        label = f"[vx{i}]"
+        filters.append(
+            f"{previous}[{i}:v]xfade=transition=fade:duration={d}:offset={offset:.3f}{label}"
+        )
+        previous = label
+        total += durations[i] - d
+    audio = _has_audio(files[0])
+    audio_label = ""
+    if audio:
+        audio_label = "[0:a]"
+        for i in range(1, len(files)):
+            label = f"[ax{i}]"
+            filters.append(f"{audio_label}[{i}:a]acrossfade=d={d}:c1=tri:c2=tri{label}")
+            audio_label = label
+    args += ["-filter_complex", ";".join(filters), "-map", previous]
+    if audio:
+        args += ["-map", audio_label, "-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
+    else:
+        args += ["-an"]
+    args += [
+        "-r", str(config.FPS),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
+        "-pix_fmt", "yuv420p", "-profile:v", "high",
+        "-movflags", "+faststart",
+        str(out),
+    ]
+    config.run(args)
+
+
+def render_sequence(
+    source: Path,
+    parts: list[tuple[float, float]],
+    out: Path,
+    words: list[Word],
+    hook: str,
+    centre: float,
+    work_dir: Path,
+    index: int,
+    content_rect: tuple[int, int, int, int] | None = None,
+    face_region: str | None = None,
+    face_size: float = 0.4,
+    zoom_part: int = 0,
+) -> list[dict]:
+    """Birden çok aralığı ayrı ayrı üretip yumuşak geçişle birleştirir.
+
+    zoom_part: yalnız bu parça yavaş içeri yaklaşır (0 tabanlı).
+    Döner: her parça için {start, end, duration, zoom} listesi.
+    """
+    clean = [(float(a), float(b)) for a, b in parts if float(b) - float(a) >= 0.6]
+    if not clean:
+        raise RuntimeError("Birleştirilecek parça yok.")
+    meta: list[dict] = []
+    if len(clean) == 1:
+        start, end = clean[0]
+        zoomed = zoom_part == 0
+        render_clip(
+            source=source, start=start, end=end, out=out, words=words,
+            hook=hook, centre=centre, work_dir=work_dir, index=index,
+            content_rect=content_rect, face_region=face_region,
+            face_size=face_size, zoom=ZOOM_AMOUNT if zoomed else 0.0,
+        )
+        meta.append({
+            "start": round(start, 2), "end": round(end, 2),
+            "duration": round(end - start, 2), "zoom": zoomed,
+        })
+        return meta
+
+    files: list[Path] = []
+    durations: list[float] = []
+    for i, (start, end) in enumerate(clean):
+        segment = work_dir / f"seq_{index:02d}_{i:02d}.mp4"
+        zoomed = i == zoom_part
+        render_clip(
+            source=source, start=start, end=end, out=segment, words=words,
+            hook=hook if i == 0 else "", centre=centre, work_dir=work_dir,
+            index=index * 10 + i, content_rect=content_rect,
+            face_region=face_region, face_size=face_size,
+            zoom=ZOOM_AMOUNT if zoomed else 0.0,
+        )
+        files.append(segment)
+        durations.append(end - start)
+        meta.append({
+            "start": round(start, 2), "end": round(end, 2),
+            "duration": round(end - start, 2), "zoom": zoomed,
+        })
+    _join_parts(files, durations, out)
+    for item in files:
+        item.unlink(missing_ok=True)
+    return meta
