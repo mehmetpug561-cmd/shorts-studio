@@ -101,13 +101,14 @@ Uç noktalar: `POST /api/jobs` (`{"topic": "..."}`), `GET /api/jobs/<id>`,
 
 Var olan bir videodan en çekici yerleri bulup dikey klip keser.
 
-Yalnızca **doğrudan video dosyası linki** çalışır: mp4, webm, mov veya m4v.
-Link tarayıcıda açılınca video oynamalı. YouTube linki desteklenmez; öyle bir
-link yapıştırılırsa indirme denenmez ve tek satır uyarı yazılır.
+**Doğrudan video dosyası linki** (mp4, webm, mov, m4v, mkv) ve **YouTube
+linki** çalışır. YouTube ve benzeri sayfa linkleri `yt-dlp` ile indirilir;
+`yt-dlp` kurulu değilse yalnız doğrudan dosya linki kullanılır.
 
 Çalışan örnek link: `https://media.w3.org/2010/05/sintel/trailer.mp4`
 
-İndirme tek denemedir. Link çalışmazsa iş tek satır hata ile durur.
+İndirme üç kez denenir ve yarıda kalırsa kaldığı yerden devam eder.
+Link çalışmazsa iş tek satır hata ile durur.
 
 Sayfa: `http://<makine>:8000/klip` (üstteki "Klip Kesici" bağlantısı).
 
@@ -116,6 +117,8 @@ Ayarlar:
 - **Klip sayısı:** 1, 2, 4, 6, 10, 25. Varsayılan 4.
 - **Klip uzunluğu:** 0-20, 10-30, 20-45, 10-60, 30-90 sn veya serbest
   (alt/üst saniye elle). Varsayılan 10-60 sn.
+- **Kanca yazısı:** isteğe bağlı. Boş kalırsa kanca klibin ilk cümlesinden
+  üretilir.
 - **Tamam:** işlem başlar. Durum yüzde ve adım adım yazılır:
   video indiriliyor → ses analiz ediliyor → klipler kesiliyor → altyazı basılıyor.
 
@@ -139,10 +142,25 @@ başlangıç/bitiş bir kelimeye yaslanır. Açılış ve kapanış 2 saniyesi a
 
 ### Edit
 
-Dikey 9:16 (1080x1920), kaynak genişliğine göre merkez kırpma (hareketin
-yoğun olduğu taraf), %6 zoom ve hafif sürüklenme, üstte 1-2 kelimelik büyük
-kanca yazısı, altyazı (Whisper varsa, 3 kelimelik gruplar), ses `loudnorm`
-ile -16 LUFS'a normalize edilir. Siyah bantlar otomatik kesilir.
+Dikey 9:16 (1080x1920), oyun alanı hareketin yoğun olduğu tarafa göre
+kırpılır. Siyah bantlar otomatik kesilir.
+
+Yüz kamerası açıksa üstte 700 piksel yüz paneli olur. Araç klibin içinden
+kareler örnekler, yüzü YuNet ile bulur ve panel yüzü **klip boyunca izler**;
+yüz bulunamazsa seçilen köşe kullanılır. Yüz boyutu seçimi panelin yakınlığını
+değiştirir. Kanca yazısı üstte büyük ve vurgu renginde görünür.
+
+Altyazı 3 kelimelik gruplar halindedir ve **kelime kelime dolar**: konuşulan
+kelime vurgu renginden beyaza döner. Ses `loudnorm` ile -16 LUFS'a normalize
+edilir.
+
+### Kalite kontrolü
+
+Her klip üretimden sonra denetlenir: çözünürlük 1080x1920 mi, süre doğru mu,
+siyah kare oranı yüksek mi, ses var mı. Ayrıca klipten bir örnek kare
+(`clip_01_frame.jpg`) çıkarılır. Çözünürlük, süre veya siyah kare kontrolü
+düşerse iş net bir hata mesajı ile durur. Sonuçlar `info.json` içinde ve
+sayfada görünür.
 
 ### Whisper (isteğe bağlı)
 
@@ -153,15 +171,16 @@ pip install faster-whisper
 ```
 
 Kurulmazsa klip altyazısız üretilir ve sayfa bunu yazar. İlk çalıştırmada
-model indirilir (internet gerekir).
+model indirilir (internet gerekir). Dil otomatik bulunur; sabitlemek için
+`WHISPER_LANG=tr` ortam değişkenini kullan.
 
 ### Notlar
 
 - **Sadece hakkına sahip olduğun videoları işle.** İndirdiğin videoyu
   paylaşmadan önce kullanım iznini kontrol et.
-- Link herkese açık olmalı ve doğrudan dosya olmalı. Giriş isteyen siteler ve
-  YouTube sayfaları desteklenmez.
-- Dosya en çok 800 MB olabilir.
+- Link herkese açık olmalı. Giriş isteyen siteler desteklenmez; YouTube
+  linkleri `yt-dlp` ile indirilir.
+- Dosya en çok 2000 MB olabilir.
 
 ### Klip kesici komut satırı
 
@@ -175,17 +194,14 @@ python3 make_clips.py --url "https://..." --count 2 --min 10 --max 60
 
 1. `https://github.com/<kullanıcı>/shorts-studio/actions/workflows/make-clips.yml`
 2. **Run workflow** düğmesine bas.
-3. Doğrudan video dosyası linkini yapıştır, klip sayısını ve süre aralığını seç.
+3. Video linkini yapıştır (doğrudan dosya veya YouTube), klip sayısını, süre
+   aralığını ve istersen kanca yazısını seç.
    Örnek: `https://media.w3.org/2010/05/sintel/trailer.mp4`
 4. İş bitince **klipler** artifact'ını indir. İçinde `clip_01.mp4`... ve
    `clips.zip` vardır.
 
 Klipler kalıcı sayfada da yayınlanır (`.../shorts-studio/#` sayfasının altında
-"Son klipler" bölümü). Yalnızca son çalışmanın klipleri tutulur; önceki
-çalışmaların klipleri silinir.
-
-Not: Yalnızca doğrudan video dosyası linki çalışır. YouTube linki verilirse iş
-indirme denemeden tek satır uyarı ile durur.
+"Son klipler" bölümü). Son 5 klip çalışması tutulur; daha eskiler silinir.
 
 ## Günlük otomatik üretim ve kalıcı sayfa
 
@@ -222,7 +238,7 @@ indirebilirsiniz (14 gün saklanır).
 ### Yayın boyutu
 
 - Videolar: en yeni 30 video tutulur, daha eskiler `gh-pages` dalından silinir.
-- Klipler: yalnızca son klip çalışması yayında kalır, eski klipler silinir.
+- Klipler: son 5 klip çalışması yayında kalır, daha eskiler silinir.
 - `gh-pages` dalı küçük kalır; depo 1 GB sınırının çok altındadır.
 
 ### Sayfayı kendiniz üretmek
@@ -251,7 +267,8 @@ Sunucu varken panel ne yapar:
 - **Klip kes:** video linki, klip sayısı (1/2/4/6/10/25), süre aralığı seçilir;
   **Tamam** düğmesi iş akışını başlatır. Durum sayfada yazar.
 - **Video üret:** konu yazılır, **Tamam** düğmesi günlük video işini başlatır.
-- **Kanal izle:** **Şimdi kontrol et** düğmesi kanalı hemen kontrol eder.
+- **Kanal izle:** **Şimdi kontrol et** düğmesi kanalı hemen kontrol eder;
+  yeni video varsa klip kesme işi başlar.
 
 Jeton sadece Worker içinde durur. Sayfaya yazılmaz.
 
@@ -262,10 +279,11 @@ Jeton sadece Worker içinde durur. Sayfaya yazılmaz.
 1. Kanalın RSS beslemesini okur (`youtube.com/feeds/videos.xml`).
 2. Son işlenen video kimliğini `state.json` ile karşılaştırır.
 3. Yeni video yoksa hiçbir şey yapmaz ve çıkar.
-4. Yeni video varsa yalnız **kaydeder**: başlık ve link iş özetinde görünür,
+4. Yeni video varsa **kaydeder**: başlık ve link iş özetinde görünür,
    video `state.json` dosyasına işlendi olarak yazılır.
-5. Klip üretmez ve indirme denemez. **İndirme kapalı, doğrudan link gerekli**
-   notu düşer. Bu yüzden iş hiçbir zaman kırmızıya düşmez.
+5. Klip kesme işini (`make-clips.yml`) kendiliğinden başlatır: 2 klip,
+   10-30 sn, yüz kamerası kapalı. Klip işi ayrı çalışır; bu iş hiçbir zaman
+   kırmızıya düşmez.
 
 Açmak için iki adım (telefondan):
 
@@ -278,13 +296,10 @@ Açmak için iki adım (telefondan):
 Kanal kimliğini bulmak: kanal sayfasında **Paylaş → Kanalı kopyala** ya da
 kanal adresindeki `channel/UC...` bölümü. `@ad` biçimi çalışmaz.
 
-1. **Kanal izle** sekmesi kanalın yeni videosu var mı bakar. Varsa yalnız
-   kaydeder. Klip kesmez.
+1. **Kanal izle** sekmesi kanalın yeni videosu var mı bakar. Varsa kaydeder ve
+   klip kesme işini başlatır.
 
-Klip kesmek için videoyu doğrudan dosya linki olarak bulman gerekir (mp4/webm).
-O linki **Klip kes** sekmesine yapıştır.
-
-Not: Kanal izleme indirme yapmaz. Bu yüzden her saat hata yağmuru olmaz.
+Klip kesmek için videoyu **Klip kes** sekmesine yapıştır (YouTube linki de olur).
 
 ## YouTube'a yükleme (varsayılan kapalı)
 
