@@ -1,11 +1,11 @@
 {
   "source_url": "https://files.catbox.moe/oh0o4u.mp4",
   "source_duration": 3109.84,
-  "clip_count": 1,
-  "requested_min": 10.0,
-  "requested_max": 30.0,
-  "created_at": "2026-12-12T02:21:24",
-  "whisper_note": "Whisper: 3283 kelime zamanlandı (Türkçe).",
+  "clip_count": 2,
+  "requested_min": 0.0,
+  "requested_max": 3600.0,
+  "created_at": "2026-12-12T08:55:35",
+  "whisper_note": "Whisper: 3345 kelime zamanlandı (Türkçe).",
   "whisper_lang": "tr",
   "hook_override": false,
   "clips": [
@@ -13,19 +13,19 @@
       "index": 1,
       "file": "clip_01.mp4",
       "note": "clip_01.txt",
-      "start": 359.34,
-      "end": 370.08,
-      "duration": 22.18,
-      "score": 0.4733,
+      "start": 363.74,
+      "end": 367.3,
+      "duration": 15.12,
+      "score": 0.5345,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 532.24,
-          "end": 536.02,
-          "duration": 3.78,
+          "start": 363.74,
+          "end": 367.3,
+          "duration": 3.56,
           "zoom": false
         },
         {
@@ -35,38 +35,78 @@
           "zoom": false
         },
         {
-          "start": 359.34,
-          "end": 370.08,
-          "duration": 10.74,
-          "zoom": false
-        },
-        {
           "start": 523.02,
           "end": 527.06,
           "duration": 4.04,
           "zoom": true
+        },
+        {
+          "start": 604.02,
+          "end": 607.94,
+          "duration": 3.92,
+          "zoom": false
         }
       ],
       "part_count": 4,
-      "zoom_part": 4,
+      "zoom_part": 3,
       "hook": "koymasaydınız hiç korku efekti kalmayacak",
-      "closing": "SEN NEDEN SANIYORSUN?",
+      "closing": "SENCE BU DOĞRU MU?",
       "lead_part": 1,
-      "lead_excitement": 0.778,
-      "size_mb": 6.48,
+      "lead_excitement": 0.745,
+      "size_mb": 4.15,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_01_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 22.18,
+        "duration": 15.12,
         "black_seconds": 0.0
       },
       "frame": "clip_01_frame.jpg",
       "url": "/output/oh0o4u/clip_01.mp4",
       "download_url": "/download-output/oh0o4u/clip_01.mp4"
+    },
+    {
+      "index": 2,
+      "file": "clip_02.mp4",
+      "note": "clip_02.txt",
+      "start": 1119.86,
+      "end": 1124.08,
+      "duration": 4.3,
+      "score": 0.4569,
+      "reasons": [
+        "sahne değişimi ve hareket yoğun",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 1119.86,
+          "end": 1124.08,
+          "duration": 4.22,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "sarı döktükleri şey mi lan",
+      "closing": "SENCE SEBEBİ NE?",
+      "lead_part": 1,
+      "lead_excitement": 0.698,
+      "size_mb": 1.89,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_02_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 4.3,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_02_frame.jpg",
+      "url": "/output/oh0o4u/clip_02.mp4",
+      "download_url": "/download-output/oh0o4u/clip_02.mp4"
     }
   ],
-  "elapsed_seconds": 619.2
+  "elapsed_seconds": 470.9
 }

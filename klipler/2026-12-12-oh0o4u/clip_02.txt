@@ -1,15 +1,14 @@
 Klip: clip_02.mp4
-Başlangıç: 523.52 sn
-Bitiş: 526.46 sn
-Süre: 14.53 sn
-Puan: 0.5420
-Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 4
-Parça 1: 246.0-250.0 sn
-Parça 2: 363.0-367.0 sn (zoom)
-Parça 3: 523.5-526.5 sn
-Parça 4: 1077.0-1081.0 sn
-Kanca yazısı: Body found track
+Başlangıç: 1119.86 sn
+Bitiş: 1124.08 sn
+Süre: 4.30 sn
+Puan: 0.4569
+Neden seçildi: sahne değişimi ve hareket yoğun, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 1119.9-1124.1 sn (zoom)
+Kanca yazısı: sarı döktükleri şey mi lan
+Kapanış sorusu: SENCE SEBEBİ NE?
+Başa alınan parça: 1 (heyecan 0.70)
 Altyazı: var
 Kalite: geçti
 
