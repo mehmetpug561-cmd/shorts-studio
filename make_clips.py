@@ -14,14 +14,23 @@ from klip import download as download_mod
 from klip import pipeline
 
 
+def _seconds(value: str | None, fallback: float) -> float:
+    """Boş veya sıfır süre değerini varsayılana çevirir."""
+    try:
+        number = float(str(value).strip())
+    except (TypeError, ValueError):
+        return fallback
+    return number if number > 0 else fallback
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Videodan dikey klipler keser.")
     parser.add_argument("--url", required=True, help="Video linki: doğrudan dosya veya YouTube.")
     parser.add_argument("--count", type=int, default=4, choices=[1, 2, 3, 4, 6, 10, 25])
-    parser.add_argument("--min", type=float, default=10.0, dest="min_s",
-                        help="En kısa klip (saniye).")
-    parser.add_argument("--max", type=float, default=60.0, dest="max_s",
-                        help="En uzun klip (saniye).")
+    parser.add_argument("--min", default="10", dest="min_s",
+                        help="En kısa klip (saniye). Boş veya 0: 10 sn.")
+    parser.add_argument("--max", default="60", dest="max_s",
+                        help="En uzun klip (saniye). Boş veya 0: 60 sn.")
     parser.add_argument("--face", default="oto",
                         choices=["oto", "sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"],
                         help="Yüz kamerası: oto (tüm karede ara) veya köşe; kapali = panel yok.")
@@ -30,8 +39,10 @@ def main() -> int:
     parser.add_argument("--hook", default="",
                         help="Kanca yazısı (en fazla 5 kelime). Boşsa konuşmanın en çarpıcı ifadesinden üretilir.")
     args = parser.parse_args()
+    args.min_s = _seconds(args.min_s, 10.0)
+    args.max_s = _seconds(args.max_s, 60.0)
 
-    if not (0 <= args.min_s < args.max_s <= 3600):
+    if not (0 < args.min_s < args.max_s <= 3600):
         print("HATA: Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı.")
         return 2
 
