@@ -1,15 +1,14 @@
 Klip: clip_02.mp4
-Başlangıç: 239.61 sn
-Bitiş: 251.22 sn
-Süre: 15.19 sn
-Puan: 0.4701
+Başlangıç: 359.30 sn
+Bitiş: 370.08 sn
+Süre: 10.80 sn
+Puan: 0.4784
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 2
-Parça 1: 1001.0-1004.7 sn
-Parça 2: 239.6-251.2 sn (zoom)
-Kanca yazısı: vallayı keşke koymasaydınız hiç korku
-Kapanış sorusu: yok
-Başa alınan parça: 1 (heyecan 0.72)
+Parça sayısı: 1
+Parça 1: 359.3-370.1 sn (zoom)
+Kanca yazısı: Neden olmasın zaten temizlenecek bir
+Kapanış sorusu: SEN NEDEN SANIYORSUN?
+Başa alınan parça: 1 (heyecan 0.71)
 Altyazı: var
 Kalite: geçti
 

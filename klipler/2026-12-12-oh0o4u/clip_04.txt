@@ -1,14 +1,14 @@
 Klip: clip_04.mp4
-Başlangıç: 523.52 sn
-Bitiş: 535.52 sn
-Süre: 12.00 sn
-Puan: 0.4900
+Başlangıç: 602.06 sn
+Bitiş: 615.26 sn
+Süre: 13.20 sn
+Puan: 0.4419
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 1
-Parça 1: 523.5-535.5 sn (zoom)
-Kanca yazısı: 4 am this morning
+Parça 1: 602.1-615.3 sn (zoom)
+Kanca yazısı: I ve suggested Detective Dresden
 Kapanış sorusu: SENCE BU DOĞRU MU?
-Başa alınan parça: 1 (heyecan 0.77)
+Başa alınan parça: 1 (heyecan 0.72)
 Altyazı: var
 Kalite: geçti
 

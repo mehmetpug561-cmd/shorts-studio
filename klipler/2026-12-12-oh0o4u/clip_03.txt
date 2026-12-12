@@ -1,14 +1,14 @@
 Klip: clip_03.mp4
-Başlangıç: 359.34 sn
-Bitiş: 370.08 sn
-Süre: 10.80 sn
-Puan: 0.4733
+Başlangıç: 523.52 sn
+Bitiş: 535.54 sn
+Süre: 12.10 sn
+Puan: 0.4900
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 1
-Parça 1: 359.3-370.1 sn (zoom)
-Kanca yazısı: Neden olmasın zaten temizlenecek bir
-Kapanış sorusu: SEN NEDEN SANIYORSUN?
-Başa alınan parça: 1 (heyecan 0.71)
+Parça 1: 523.5-535.5 sn (zoom)
+Kanca yazısı: about 4 am this morning
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.77)
 Altyazı: var
 Kalite: geçti
 

@@ -4,8 +4,8 @@
   "clip_count": 4,
   "requested_min": 10.0,
   "requested_max": 60.0,
-  "created_at": "2026-12-12T09:39:54",
-  "whisper_note": "Whisper: 3333 kelime zamanlandı (Türkçe).",
+  "created_at": "2026-12-12T21:32:37",
+  "whisper_note": "Whisper: 3386 kelime zamanlandı (Türkçe).",
   "whisper_lang": "tr",
   "hook_override": false,
   "clips": [
@@ -13,36 +13,36 @@
       "index": 1,
       "file": "clip_01.mp4",
       "note": "clip_01.txt",
-      "start": 5.36,
-      "end": 15.42,
-      "duration": 10.1,
-      "score": 0.4451,
+      "start": 239.63,
+      "end": 251.22,
+      "duration": 11.6,
+      "score": 0.4701,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 5.36,
-          "end": 15.42,
-          "duration": 10.06,
+          "start": 239.63,
+          "end": 251.22,
+          "duration": 11.59,
           "zoom": true
         }
       ],
       "part_count": 1,
       "zoom_part": 1,
-      "hook": "",
-      "closing": "SENCE SEBEBİ NE?",
+      "hook": "vallayı keşke koymasaydınız hiç korku",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
       "lead_part": 1,
-      "lead_excitement": 0.598,
-      "size_mb": 3.47,
+      "lead_excitement": 0.678,
+      "size_mb": 3.46,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_01_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 10.1,
+        "duration": 11.6,
         "black_seconds": 0.0
       },
       "frame": "clip_01_frame.jpg",
@@ -53,42 +53,36 @@
       "index": 2,
       "file": "clip_02.mp4",
       "note": "clip_02.txt",
-      "start": 239.61,
-      "end": 251.22,
-      "duration": 15.19,
-      "score": 0.4701,
+      "start": 359.3,
+      "end": 370.08,
+      "duration": 10.8,
+      "score": 0.4784,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 1000.99,
-          "end": 1004.69,
-          "duration": 3.7,
-          "zoom": false
-        },
-        {
-          "start": 239.61,
-          "end": 251.22,
-          "duration": 11.61,
+          "start": 359.3,
+          "end": 370.08,
+          "duration": 10.78,
           "zoom": true
         }
       ],
-      "part_count": 2,
-      "zoom_part": 2,
-      "hook": "vallayı keşke koymasaydınız hiç korku",
-      "closing": "",
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Neden olmasın zaten temizlenecek bir",
+      "closing": "SEN NEDEN SANIYORSUN?",
       "lead_part": 1,
-      "lead_excitement": 0.718,
-      "size_mb": 5.1,
+      "lead_excitement": 0.708,
+      "size_mb": 3.56,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_02_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 15.19,
+        "duration": 10.8,
         "black_seconds": 0.0
       },
       "frame": "clip_02_frame.jpg",
@@ -99,36 +93,36 @@
       "index": 3,
       "file": "clip_03.mp4",
       "note": "clip_03.txt",
-      "start": 359.34,
-      "end": 370.08,
-      "duration": 10.8,
-      "score": 0.4733,
+      "start": 523.52,
+      "end": 535.54,
+      "duration": 12.1,
+      "score": 0.49,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 359.34,
-          "end": 370.08,
-          "duration": 10.74,
+          "start": 523.52,
+          "end": 535.54,
+          "duration": 12.02,
           "zoom": true
         }
       ],
       "part_count": 1,
       "zoom_part": 1,
-      "hook": "Neden olmasın zaten temizlenecek bir",
-      "closing": "SEN NEDEN SANIYORSUN?",
+      "hook": "about 4 am this morning",
+      "closing": "SENCE BU DOĞRU MU?",
       "lead_part": 1,
-      "lead_excitement": 0.709,
-      "size_mb": 3.53,
+      "lead_excitement": 0.772,
+      "size_mb": 2.52,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_03_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 10.8,
+        "duration": 12.1,
         "black_seconds": 0.0
       },
       "frame": "clip_03_frame.jpg",
@@ -139,36 +133,36 @@
       "index": 4,
       "file": "clip_04.mp4",
       "note": "clip_04.txt",
-      "start": 523.52,
-      "end": 535.52,
-      "duration": 12.0,
-      "score": 0.49,
+      "start": 602.06,
+      "end": 615.26,
+      "duration": 13.2,
+      "score": 0.4419,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 523.52,
-          "end": 535.52,
-          "duration": 12.0,
+          "start": 602.06,
+          "end": 615.26,
+          "duration": 13.2,
           "zoom": true
         }
       ],
       "part_count": 1,
       "zoom_part": 1,
-      "hook": "4 am this morning",
+      "hook": "I ve suggested Detective Dresden",
       "closing": "SENCE BU DOĞRU MU?",
       "lead_part": 1,
-      "lead_excitement": 0.768,
-      "size_mb": 2.51,
+      "lead_excitement": 0.717,
+      "size_mb": 2.2,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_04_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 12.0,
+        "duration": 13.2,
         "black_seconds": 0.0
       },
       "frame": "clip_04_frame.jpg",
@@ -176,5 +170,5 @@
       "download_url": "/download-output/oh0o4u/clip_04.mp4"
     }
   ],
-  "elapsed_seconds": 842.2
+  "elapsed_seconds": 592.6
 }
