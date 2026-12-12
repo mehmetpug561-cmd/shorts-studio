@@ -108,17 +108,22 @@ def render_sequence(
     face_region: str | None = None,
     face_size: float = 0.4,
     zoom_part: int = 0,
+    closing: str = "",
 ) -> list[dict]:
     """Parçaları ayrı ayrı üretir, xfade ile birleştirir; parça bilgisi döner.
 
     zoom_part: yalnız bu parça yavaş içeri yaklaşır (0 tabanlı).
+    closing: yalnız SON parçada görünen kapanış sorusu.
     """
     clean = [(float(a), float(b)) for a, b in parts if float(b) - float(a) >= 0.6]
     if not clean:
         raise RuntimeError("Birleştirilecek parça yok.")
     # Yüz/panel kararı KLİP BAŞINA bir kez: tüm parçalar aynı düzeni kullanır.
+    # Parçalar kronolojik değilse (heyecanlı an başta) tarama aralığı min-max alınır.
+    face_from = min(a for a, _b in clean)
+    face_to = max(b for _a, b in clean)
     face_plan = build_face_plan(
-        source, clean[0][0], clean[-1][1], content_rect, face_region
+        source, face_from, face_to, content_rect, face_region
     )
     meta: list[dict] = []
     files: list[Path] = []
@@ -132,6 +137,7 @@ def render_sequence(
             face_region=face_region, face_size=face_size,
             zoom=ZOOM_AMOUNT if zoomed else 0.0,
             face_plan=face_plan,
+            closing=closing if i == len(clean) - 1 else "",
         )
         files.append(segment)
         meta.append({
