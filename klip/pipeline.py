@@ -46,33 +46,125 @@ STOPWORDS = {
     "olarak", "ne", "ki", "mi", "mı", "mu", "mü", "the", "and", "you", "that",
 }
 
+# Kanca ve kapanış seçiminde "çarpıcı" sayılan ifadeler.
+STRIKING = (
+    "neden", "niye", "nasıl", "asla", "hiç", "sadece", "en ", "gizem",
+    "kayıp", "yasak", "sır", "şaşırtıcı", "büyük", "tehlike", "kimse",
+)
 
-def _hook_from_speech(words: list[Word], start: float, end: float, limit: int = 3) -> str:
-    """Klibin açılış cümlesinden kanca: ilk anlamlı kelimeler."""
+
+def _clean_word(text: str) -> str:
+    return re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", text or "")
+
+
+def _clip_sentences(words: list[Word], spans: list[tuple[float, float]]) -> list[str]:
+    """Klibin parçalarındaki konuşmayı cümlelere böler."""
+    inside = [
+        w for w in words
+        if any(a - 0.2 <= w.start <= b + 0.2 for a, b in spans)
+    ]
     picked: list[str] = []
-    for word in words:
-        if not (start - 0.2 <= word.start <= end):
+    current: list[str] = []
+    for word in inside:
+        text = (word.text or "").strip()
+        if not text:
             continue
-        clean = re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", word.text)
-        if len(clean) < 3 or clean.casefold() in STOPWORDS:
-            continue
-        picked.append(clean)
-        if len(picked) >= limit or len(" ".join(picked)) >= 24:
-            break
-    return " ".join(picked)[:32].strip()
+        current.append(text)
+        if text.rstrip("\"'”’").endswith((".", "!", "?", ":")) or len(current) >= 6:
+            picked.append(" ".join(current))
+            current = []
+    if current:
+        picked.append(" ".join(current))
+    return picked
 
 
-def _hook_words(title: str, words: list[Word], start: float, end: float) -> str:
-    spoken = _hook_from_speech(words, start, end)
-    if spoken:
-        return spoken
-    candidates = [
+def _hook_text(title: str, words: list[Word], spans: list[tuple[float, float]]) -> str:
+    """En fazla 5 kelimelik merak cümlesi. Uygun metin yoksa boş döner."""
+    best: tuple[float, str] | None = None
+    for sentence in _clip_sentences(words, spans):
+        plain = [w for w in re.sub(r"[^\wçğıöşüÇĞİÖŞÜ ]", " ", sentence).split() if w]
+        if not (2 <= len(plain) <= 8):
+            continue
+        low = sentence.casefold()
+        score = 0.0
+        if any(marker in low for marker in STRIKING):
+            score += 2.0
+        if re.search(r"\d", sentence):
+            score += 1.5
+        if sentence.rstrip().endswith(("?", "!")):
+            score += 1.0
+        if best is None or score > best[0]:
+            best = (score, " ".join(plain[:5]))
+    if best and best[0] > 0:
+        return best[1]
+    # Konuşma yoksa başlıktan anlamlı kısa bir ifade.
+    keywords = [
         w for w in re.split(r"\s+", title or "")
-        if len(re.sub(r"[^\wçğıöşüÇĞİÖŞÜ]", "", w)) >= 4
-        and w.casefold() not in STOPWORDS
+        if len(_clean_word(w)) >= 3
+        and _clean_word(w).casefold() not in STOPWORDS
         and not re.search(r"\d{3,}|mp4|webm|video|trailer|final", w, re.IGNORECASE)
     ]
-    return " ".join(candidates[:2]) or "İZLE"
+    if len(keywords) >= 2:
+        return " ".join(keywords[:4])
+    return ""
+
+
+CLOSINGS = {
+    "neden": "SEN NEDEN SANIYORSUN?",
+    "dogru": "SENCE BU DOĞRU MU?",
+    "gizem": "SEN OLSAYDIN NE YAPARDIN?",
+    "sebep": "SENCE SEBEBİ NE?",
+}
+
+
+def _closing_question(
+    title: str, words: list[Word], spans: list[tuple[float, float]]
+) -> str:
+    """Konuya uygun kısa kapanış sorusu. Konuya uymuyorsa boş döner."""
+    text = " ".join(
+        w.text for w in words
+        if any(a - 0.2 <= w.start <= b + 0.2 for a, b in spans)
+    )
+    low = f"{text} {title}".casefold()
+    if any(k in low for k in ("neden", "niye", "nasıl")):
+        return CLOSINGS["neden"]
+    if re.search(r"\d", text):
+        return CLOSINGS["dogru"]
+    if any(k in low for k in ("gizem", "kayıp", "antik", "yazma", "çizgi", "çukur", "sır")):
+        return CLOSINGS["gizem"]
+    if any(k in low for k in ("gemi", "arı", "hayvan", "okyanus", "beyin", "uyku", "vücut", "esneme")):
+        return CLOSINGS["sebep"]
+    return ""
+
+
+def _excitement(track, words: list[Word], start: float, end: float) -> float:
+    """Parça heyecan puanı: ses enerjisi + değişkenlik + konuşma hızı."""
+    low, high = track.index(start), track.index(end)
+    levels = list(track.audio[low:high + 1])
+    if not levels:
+        return 0.0
+    mean = sum(levels) / len(levels)
+    spread = max(levels) - min(levels)
+    rate = sum(1 for w in words if start - 0.1 <= w.start < end) / max(0.1, end - start)
+    return round(
+        0.55 * mean + 0.25 * min(1.0, spread * 2.0) + 0.20 * min(1.0, rate / 3.5), 3
+    )
+
+
+def _snap_part(span: tuple[float, float], words: list[Word]) -> tuple[float, float]:
+    """Ek parçayı kelime sınırına yasla; cümle ortasından kesilmesin."""
+    if not words:
+        return span
+    start, end = span
+    gap, value = min((abs(w.start - start), w.start) for w in words)
+    if gap <= 0.6:
+        start = value
+    gap, value = min((abs(w.end - end), w.end) for w in words)
+    if gap <= 0.6:
+        end = value
+    if end - start < 1.0:
+        return span
+    return (round(start, 2), round(end, 2))
 
 
 def _unique_dir(base: Path) -> Path:
@@ -171,24 +263,51 @@ def make_clips(
         if clashes(window.start, window.end):
             continue
         index = len(clips) + 1
-        clip_hook = (hook or "").strip()[:60] or _hook_words(
-            slug.replace("-", " ").title(), words or [], window.start, window.end
-        )
         extras = [
             span for span in select.extra_parts(track, (window.start, window.end), max_s)
             if not clashes(span[0], span[1])
         ]
-        part_spans = sorted([(window.start, window.end), *extras])
-        used.extend(part_spans)
-        zoom_index = max(
-            range(len(part_spans)),
-            key=lambda i: track.mean(part_spans[i][0], part_spans[i][1]),
+        snapped = [(window.start, window.end)] + [
+            _snap_part(span, words or []) for span in extras
+        ]
+        snapped.sort(key=lambda span: span[0])
+        # En heyecanlı parça başa alınır; kalanlar kronolojik kalır.
+        scores = [_excitement(track, words or [], a, b) for a, b in snapped]
+        lead = max(range(len(snapped)), key=lambda i: scores[i])
+        ordered = [snapped[lead]] + [s for i, s in enumerate(snapped) if i != lead]
+        if lead:
+            print(
+                f"[klip] {index}. klip: en heyecanlı parça başa alındı "
+                f"{ordered[0][0]:.1f}-{ordered[0][1]:.1f} sn (heyecan {scores[lead]:.2f}); "
+                f"diğer parçalar kronolojik.",
+                flush=True,
+            )
+        else:
+            print(
+                f"[klip] {index}. klip: ana parça zaten en heyecanlı "
+                f"({scores[lead]:.2f}).",
+                flush=True,
+            )
+        used.extend(snapped)
+        # Zoom yalnız arada bir: açılış parçası hariç en yüksek ses enerjili parça.
+        if len(ordered) > 1:
+            zoom_index = max(
+                range(1, len(ordered)),
+                key=lambda i: track.mean(ordered[i][0], ordered[i][1]),
+            )
+        else:
+            zoom_index = 0
+        clip_hook = (hook or "").strip()[:60] or _hook_text(
+            slug.replace("-", " ").title(), words or [], ordered
+        )
+        closing = _closing_question(
+            slug.replace("-", " ").title(), words or [], ordered
         )
         clip_path = out_dir / f"clip_{index:02d}.mp4"
         try:
             part_meta = join.render_sequence(
                 source=source,
-                parts=part_spans,
+                parts=ordered,
                 out=clip_path,
                 words=words or [],
                 hook=clip_hook,
@@ -199,6 +318,7 @@ def make_clips(
                 face_region=face_region,
                 face_size=face_size,
                 zoom_part=zoom_index,
+                closing=closing,
             )
         except Exception as error:
             raise RuntimeError(
@@ -228,7 +348,9 @@ def make_clips(
                     + (" (zoom)" if p["zoom"] else "")
                     for i, p in enumerate(part_meta, start=1)
                 ],
-                f"Kanca yazısı: {clip_hook}",
+                f"Kanca yazısı: {clip_hook or 'yok'}",
+                f"Kapanış sorusu: {closing or 'yok'}",
+                f"Başa alınan parça: {1} (heyecan {scores[lead]:.2f})",
                 f"Altyazı: {'var' if words else 'yok'}",
                 f"Kalite: {'geçti' if check['passed'] else 'geçmedi'}",
                 *([f"Kalite notu: {', '.join(check['notes'])}"] if check["notes"] else []),
@@ -251,6 +373,9 @@ def make_clips(
             "part_count": len(part_meta),
             "zoom_part": zoom_index + 1,
             "hook": clip_hook,
+            "closing": closing,
+            "lead_part": 1,
+            "lead_excitement": scores[lead],
             "size_mb": size_mb,
             "check": check,
             "frame": check["frame"],
