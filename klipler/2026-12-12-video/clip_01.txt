@@ -1,0 +1,19 @@
+Klip: clip_01.mp4
+Başlangıç: 4.98 sn
+Bitiş: 10.78 sn
+Süre: 17.81 sn
+Puan: 0.3846
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 4
+Parça 1: 5.0-10.8 sn
+Parça 2: 16.1-20.1 sn
+Parça 3: 22.1-26.1 sn
+Parça 4: 30.7-35.1 sn (zoom)
+Kanca yazısı: eski Sigorta kayıtları buradaki kayıp
+Kapanış sorusu: SEN NEDEN SANIYORSUN?
+Başa alınan parça: 1 (heyecan 0.68)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
