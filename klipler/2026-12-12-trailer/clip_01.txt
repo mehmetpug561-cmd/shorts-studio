@@ -1,0 +1,17 @@
+Klip: clip_01.mp4
+Başlangıç: 11.62 sn
+Bitiş: 21.62 sn
+Süre: 20.77 sn
+Puan: 0.0121
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 4
+Parça 1: 4.0-8.0 sn
+Parça 2: 11.6-21.6 sn
+Parça 3: 27.0-31.0 sn (zoom)
+Parça 4: 36.0-40.0 sn
+Kanca yazısı: What brings land
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

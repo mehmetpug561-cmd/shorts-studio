@@ -72,6 +72,8 @@
     let shown = 0;
     let lastData = Date.now();
     let lastChange = Date.now();
+    let lastRunId = '';
+    const watchStart = Date.now();
 
     while (true) {
       let data = null;
@@ -89,10 +91,25 @@
         // böylece bayat dosya eski yüzdeyi göstermez.
         const sameRun =
           repo && worker && worker.run && String(repo.run_id) === String(worker.run.id);
-        if (sameRun) {
+        if (sameRun && !(repo.percent >= 100 && worker.run.status !== 'completed')) {
           data = { percent: repo.percent, message: repo.message, run: worker.run };
         } else if (repo && !worker) {
           data = repo;
+        }
+        // Panel açılmadan önce bitmiş eski iş gösterilmez: yeni iş beklenir.
+        if (
+          data.run && data.run.status === 'completed' && data.run.created_at &&
+          Date.parse(data.run.created_at) < watchStart - 60000
+        ) {
+          data = { percent: 0, message: 'Yeni iş başlıyor...', run: null };
+        }
+        // Yeni iş başladıysa yüzde ve damga sıfırlanır; eski işin yüzdesi gösterilmez.
+        const runId = data.run && data.run.id ? String(data.run.id) : '';
+        if (runId && runId !== lastRunId) {
+          lastRunId = runId;
+          shown = 0;
+          lastChange = Date.now();
+          lastData = Date.now();
         }
       } catch (e) {
         ui.txt.textContent = 'Durum alınamadı: ' + e.message + ' · Son güncelleme: ' + fmtAge(Date.now() - lastData);

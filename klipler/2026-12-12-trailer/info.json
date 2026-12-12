@@ -1,0 +1,69 @@
+{
+  "source_url": "https://media.w3.org/2010/05/sintel/trailer.mp4",
+  "source_duration": 52.21,
+  "clip_count": 1,
+  "requested_min": 10.0,
+  "requested_max": 60.0,
+  "created_at": "2026-12-12T01:01:10",
+  "whisper_note": "Whisper: 13 kelime zamanlandı (İngilizce).",
+  "whisper_lang": "en",
+  "hook_override": false,
+  "clips": [
+    {
+      "index": 1,
+      "file": "clip_01.mp4",
+      "note": "clip_01.txt",
+      "start": 11.62,
+      "end": 21.62,
+      "duration": 20.77,
+      "score": 0.0121,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 4.0,
+          "end": 8.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 11.62,
+          "end": 21.62,
+          "duration": 10.0,
+          "zoom": false
+        },
+        {
+          "start": 27.0,
+          "end": 31.0,
+          "duration": 4.0,
+          "zoom": true
+        },
+        {
+          "start": 36.0,
+          "end": 40.0,
+          "duration": 4.0,
+          "zoom": false
+        }
+      ],
+      "part_count": 4,
+      "zoom_part": 3,
+      "hook": "What brings land",
+      "size_mb": 8.81,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_01_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 20.77,
+        "black_seconds": 2.17
+      },
+      "frame": "clip_01_frame.jpg",
+      "url": "/output/trailer/clip_01.mp4",
+      "download_url": "/download-output/trailer/clip_01.mp4"
+    }
+  ],
+  "elapsed_seconds": 34.8
+}
