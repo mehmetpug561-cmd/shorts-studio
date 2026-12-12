@@ -4,7 +4,7 @@
   "clip_count": 1,
   "requested_min": 5.0,
   "requested_max": 25.0,
-  "created_at": "2026-12-12T02:36:24",
+  "created_at": "2026-12-12T02:38:34",
   "whisper_note": "Whisper: 104 kelime zamanlandı (Türkçe).",
   "whisper_lang": "tr",
   "hook_override": false,
@@ -53,7 +53,7 @@
       "closing": "SEN NEDEN SANIYORSUN?",
       "lead_part": 1,
       "lead_excitement": 0.684,
-      "size_mb": 12.48,
+      "size_mb": 12.52,
       "check": {
         "passed": true,
         "problems": [],
@@ -68,5 +68,5 @@
       "download_url": "/download-output/video/clip_01.mp4"
     }
   ],
-  "elapsed_seconds": 46.4
+  "elapsed_seconds": 61.0
 }
