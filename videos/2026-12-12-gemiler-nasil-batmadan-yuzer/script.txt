@@ -1,0 +1,16 @@
+KANCA:
+Dev bir gemi binlerce tonla suya girer ve batmaz. Peki nasıl?
+
+GELİŞME:
+- Gemiler yüzer çünkü suyun kaldırma kuvveti geminin ağırlığını dengeler.
+- Geminin gövdesi geniş ve içi boş olduğu için yer değiştirdiği suyun ağırlığı çok büyüktür.
+- Gövde çelikten olsa bile içindeki hava ile birlikte ortalama yoğunluk sudan düşüktür.
+- Yük arttıkça gemi daha derine batar ve daha fazla su yer değiştirir.
+- Bu sayede kaldırma kuvveti artar ve denge korunur.
+- Balast tankları su alıp vererek geminin dengesini ayarlar.
+- Deniz suyu tatlı sudan daha yoğundur, bu da aynı gemiyi daha iyi taşır.
+
+KAPANIŞ:
+Sizce en ilginç fizik olayı hangisi? Yorumlara yazın.
+
+Konu: Gemiler Nasıl Batmadan Yüzer
