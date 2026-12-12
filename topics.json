@@ -9,13 +9,15 @@
       ],
       "hook": "Bu bölgede gemiler ve uçaklar yıllardır kayboluyor. Peki sebep gerçekten doğaüstü mü?",
       "lines": [
-        "Bermuda Şeytan Üçgeni, Atlantik Okyanusu'nda yoğun gemi ve uçak trafiğinin olduğu bir bölge.",
-        "Bölgede hava durumu hızla değişebiliyor ve tropikal fırtınalar sık görülüyor.",
-        "Kaybolma haberlerinin çoğu, kötü hava ve eski haberlerin tekrarı ile açıklanıyor.",
-        "Sigorta kayıtları, bu bölgede kayıp oranının dünya ortalamasından çok farklı olmadığını gösteriyor.",
+        "Bermuda Şeytan Üçgeni, Atlantik'te yoğun gemi ve uçak trafiğinin olduğu yaklaşık bir milyon kilometrekarelik bölge.",
+        "Bölgede hava saatler içinde değişiyor ve tropikal fırtınalar sık görülüyor.",
+        "Gulf Stream akıntısı burada güçlü; ani fırtına küçük bir tekneyi dakikalar içinde batırabiliyor.",
+        "Kaybolma haberlerinin çoğu kötü hava ve eski haberlerin tekrarıyla açıklanıyor.",
+        "Sigorta kayıtları, buradaki kayıp oranının dünya ortalamasından çok farklı olmadığını gösteriyor.",
+        "Adı ilk kez 1964'te bir dergi yazısında geçti; hikâye o günden sonra büyüdü.",
         "Yani gizem büyük ölçüde hikâyelerin dolaşımından besleniyor."
       ],
-      "closing": "Sizce bu hikâyeler neden bu kadar çok seviliyor? Yorumlara yazın.",
+      "closing": "Peki bu hikâyeler neden hâlâ bu kadar çok seviliyor? Yorumlara yazın.",
       "video_title": "Bermuda Şeytan Üçgeni'nin gerçek sırrı",
       "tags": [
         "bermuda şeytan üçgeni",
@@ -31,14 +33,15 @@
       ],
       "hook": "Kimsenin okuyamadığı bir kitap var. Ve içinde ne yazdığını hâlâ bilmiyoruz.",
       "lines": [
-        "Voynich el yazması, bilinmeyen bir alfabeyle yazılmış resimli bir kitap.",
-        "Karbon testleri, kâğıdın on beşinci yüzyılın başlarına ait olduğunu gösteriyor.",
-        "Kitapta bitkiler, yıldızlar ve insan figürleri yer alıyor.",
-        "Yüz yıldan uzun süredir uzmanlar metni çözmeye çalışıyor, sonuç yok.",
-        "Bazı araştırmacılar bunun bir şifre olduğunu, bazıları ise anlamsız yazı olduğunu düşünüyor.",
-        "Bugün kitap bir üniversite kütüphanesinde korunuyor."
+        "Voynich el yazması, bilinmeyen bir alfabeyle yazılmış, resimlerle dolu bir kitap.",
+        "Karbon testleri kâğıdın on beşinci yüzyılın başlarına ait olduğunu gösteriyor; yani yaklaşık altı yüz yıllık.",
+        "Kitapta tanıdık gelmeyen bitkiler, yıldız haritaları ve insan figürleri yer alıyor.",
+        "Yüz yıldan uzun süredir uzmanlar metni çözmeye çalışıyor ama sonuç yok.",
+        "Bazı araştırmacılar bunun ustaca kurulmuş bir şifre olduğunu düşünüyor.",
+        "Bazıları ise kitabın anlamsız yazıdan oluştuğuna ve bir aldatmaca olduğuna inanıyor.",
+        "Bugün kitap Yale'de bir kütüphanede korunuyor ve sayfaları çevrimiçi görülebiliyor."
       ],
-      "closing": "Sizce bu kitap gerçek bir bilgi mi saklıyor? Yorumlara yazın.",
+      "closing": "Sizce bu kitap gerçek bir bilgi mi saklıyor, yoksa bize bir oyun mu oynuyor? Yorumlara yazın.",
       "video_title": "Kimsenin okuyamadığı kitap: Voynich El Yazması",
       "tags": [
         "voynich el yazması",
@@ -54,14 +57,16 @@
       ],
       "hook": "Peru'da çölde dev çizimler var ve onları yapanlar bu resimleri hiç göremedi.",
       "lines": [
-        "Nazca Çizgileri, Peru'nun güneyindeki çölde yer alıyor.",
+        "Nazca Çizgileri, Peru'nun güneyindeki kurak çölde yer alıyor.",
         "Çizgiler hayvan ve bitki figürleri gibi geniş desenler oluşturuyor.",
-        "Bu desenlerin büyük bölümü ancak havadan bakınca bütün olarak görülüyor.",
-        "Araştırmacılar, çizimlerin yüzyıllar boyunca farklı dönemlerde yapıldığını düşünüyor.",
-        "Bölgenin kuru ve rüzgârsız iklimi, çizgilerin binlerce yıl korunmasına yardım etti.",
+        "Bazı figürler yüzlerce metre uzunluğunda ve ancak havadan bakınca bütün olarak görülüyor.",
+        "Bölgede üç yüzden fazla figür ve çizgi bulunuyor.",
+        "Araştırmacılar, çizimlerin yüzlerce yıl boyunca farklı kuşaklar tarafından yapıldığını düşünüyor.",
+        "Bölgenin kuru ve neredeyse rüzgârsız iklimi, çizgilerin iki bin yıl bozulmadan kalmasına yardım etti.",
+        "Yüzeydeki koyu taşlar temizlenince altta açık renkli zemin ortaya çıkıyor.",
         "Bugün bölge Dünya Mirası listesinde yer alıyor."
       ],
-      "closing": "Sizce bu çizimler kime hitap ediyordu? Yorumlara yazın.",
+      "closing": "Sizce bu çizimler kime hitap ediyordu; tanrılara mı, gökyüzüne mi, yoksa suya mı? Yorumlara yazın.",
       "video_title": "Çöldeki dev çizimler: Nazca Çizgileri",
       "tags": [
         "nazca çizgileri",
@@ -78,13 +83,14 @@
       "hook": "Dünyanın en derin noktası okyanusta ve orada Everest'ten daha fazla derinlik var.",
       "lines": [
         "Mariana Çukuru, Pasifik Okyanusu'nda yer alan en derin deniz çukuru.",
-        "En derin noktası yaklaşık on bir kilometre aşağıya iniyor.",
-        "Bu derinlikte güneş ışığı hiç yok ve basınç çok yüksek.",
-        "Buna rağmen çukurda yaşayan canlılar bulunuyor.",
-        "Araştırmacılar bu canlıları özel deniz araçlarıyla inceliyor.",
+        "En derin noktası yaklaşık on bir kilometre aşağıya iniyor; Everest ise yaklaşık dokuz kilometre yüksek.",
+        "Yani en yüksek dağı çukura koysanız üstü hâlâ suyla kaplı kalırdı.",
+        "Bu derinlikte güneş ışığı hiç yok ve basınç yüzeydekinin yüzlerce katı.",
+        "Buna rağmen çukurda yaşayan balıklar, yengeçler ve küçük canlılar bulunuyor.",
+        "İlk insanlı dalış 1960'ta yapıldı; o günden beri çukur yalnızca birkaç kez ziyaret edildi.",
         "Okyanusun büyük bölümü hâlâ keşfedilmedi."
       ],
-      "closing": "Sizce okyanusun ne kadarı hâlâ bilinmiyor? Yorumlara yazın.",
+      "closing": "Sizce o karanlıkta hâlâ bizim hiç görmediğimiz hangi canlılar yaşıyor? Yorumlara yazın.",
       "video_title": "Okyanusun en derin noktası: Mariana Çukuru",
       "tags": [
         "mariana çukuru",
@@ -102,13 +108,15 @@
       "hook": "Dünyanın en sessiz odasında on dakika geçirmek çoğu insan için zor.",
       "lines": [
         "Yankısız odalar, sesi tamamen emecek şekilde tasarlanıyor.",
-        "Böyle bir odada dış ses neredeyse hiç duyulmuyor.",
-        "Sessizlikte insan kendi kalp atışını ve nefesini daha net duyabiliyor.",
-        "Bazı kişiler bu durumda baş dönmesi yaşadığını bildiriyor.",
-        "Bu odalar akustik testleri ve ses kayıtları için kullanılıyor.",
-        "Yani amaç korkutmak değil, ölçüm yapmak."
+        "Duvarlar ve zemin, sesi yansıtmak yerine yutan özel süngerlerle kaplanıyor.",
+        "Böyle bir odada ses seviyesi eksi desibel ölçülecek kadar düşük olabiliyor.",
+        "Yankı süresi sıfıra çok yakın olduğu için sesin nereden geldiğini anlamak neredeyse imkânsızlaşır.",
+        "Dış ses kalmayınca insan kendi kalp atışını, kan akışını ve nefesini duyuyor.",
+        "Bazı kişiler bu durumda baş dönmesi ve huzursuzluk yaşadığını bildiriyor.",
+        "Bu odalar akustik testleri, mikrofon ölçümleri ve ses kayıtları için kullanılıyor.",
+        "Yani amaç korkutmak değil, sesi hassas biçimde ölçmek."
       ],
-      "closing": "Sizce tam sessizlikte ne duyardınız? Yorumlara yazın.",
+      "closing": "Sizce tam sessizlikte ilk hangi sesi duyardınız? Yorumlara yazın.",
       "video_title": "Dünyanın en sessiz odasında ne olur?",
       "tags": [
         "sessizlik",
@@ -125,12 +133,14 @@
       ],
       "hook": "Bir arı, yiyeceğin yerini arkadaşlarına dans ederek anlatıyor.",
       "lines": [
-        "Bal arıları kovana döndüklerinde özel bir hareket yapıyor.",
-        "Bu harekete sallanma dansı deniyor.",
+        "Bal arıları kovana döndüklerinde peteğin üstünde özel bir hareket yapıyor.",
+        "Bu harekete sallanma dansı deniyor ve karanlık kovanda bile görülebiliyor.",
         "Dansın yönü, güneşe göre yiyeceğin yönünü gösteriyor.",
-        "Dansın süresi ise mesafeyi anlatıyor.",
-        "Diğer arılar bu bilgiyi izleyerek aynı yeri bulabiliyor.",
-        "Araştırmacılar bu davranışı onlarca yıldır inceliyor."
+        "Dansın süresi ise mesafeyi anlatıyor: uzun dans, uzak bir çiçek tarlası demek.",
+        "Arı, dansın ortasında yiyeceğin kalitesini de anlatıyor; daha canlı dans, daha iyi çiçek demek.",
+        "Diğer arılar bu bilgiyi izleyip kokuyu da kullanarak aynı yeri bulabiliyor.",
+        "Bu davranışı çözen Karl von Frisch, 1973'te Nobel ödülü aldı.",
+        "Araştırmacılar bu dili onlarca yıldır inceliyor ve hâlâ yeni ayrıntılar buluyor."
       ],
       "closing": "Hayvanların başka hangi şaşırtıcı yetenekleri var? Yorumlara yazın.",
       "video_title": "Arılar dans ederek konuşuyor",
@@ -148,14 +158,16 @@
       ],
       "hook": "Şehirde büyüyen çocukların çoğu Samanyolu'nu hiç görmedi.",
       "lines": [
-        "Işık kirliliği, yapay ışığın gece gökyüzünü aydınlatmasıdır.",
-        "Bu yüzden şehirlerde yıldızların çoğu görünmez.",
-        "Yapay ışık, göç eden kuşların ve böceklerin yön bulmasını zorlaştırabiliyor.",
-        "Bazı ülkeler gökyüzü koruma alanları oluşturuyor.",
-        "Basit çözümler var: doğru yönde, gerekenden az ışık kullanmak.",
-        "Karanlık gökyüzü, sadece gözlem için değil, doğa için de önemli."
+        "Işık kirliliği, yapay ışığın gece gökyüzünü gereksiz yere aydınlatmasıdır.",
+        "Bu yüzden şehirlerde yıldızların çoğu görünmez; gökyüzü turuncu bir perdeye döner.",
+        "Araştırmalar dünya nüfusunun önemli bir bölümünün Samanyolu'nu hiç göremediğini gösteriyor.",
+        "Yapay ışık, göç eden kuşların ve böceklerin yön bulmasını zorlaştırıyor.",
+        "Bazı ülkeler ve şehirler gökyüzü koruma alanları oluşturuyor.",
+        "Çözüm basit: ışığı doğru yöne ver, gereğinden fazla kullanma, gerektiğinde kapat.",
+        "Gece yanan gereksiz ışıklar aynı zamanda boşa enerji harcar.",
+        "Karanlık gökyüzü sadece gözlem için değil, uyku ve doğa için de önemli."
       ],
-      "closing": "En son ne zaman yıldızları net gördünüz? Yorumlara yazın.",
+      "closing": "En son ne zaman yıldızları gerçekten net gördünüz? Yorumlara yazın.",
       "video_title": "Kaybolan yıldızlar: ışık kirliliği",
       "tags": [
         "ışık kirliliği",
@@ -173,13 +185,14 @@
       "hook": "Beyniniz her gece kendini yıkıyor. Ve bu işlem uyanıkken olmuyor.",
       "lines": [
         "Beyin, uyku sırasında gün boyunca biriken atıkları temizliyor.",
-        "Bu süreçte beyin omurilik sıvısı dokular arasında dolaşıyor.",
-        "Araştırmalar bu temizliğin derin uykuda daha etkili olduğunu gösteriyor.",
-        "Yetersiz uyku dikkat ve hafızayı olumsuz etkiliyor.",
-        "Bu yüzden düzenli uyku bir lüks değil, ihtiyaç.",
-        "Uzmanlar yetişkinler için genellikle yedi ile dokuz saat arası uyku öneriyor."
+        "Bu süreçte beyin omurilik sıvısı dokular arasında dolaşıyor ve artıkları taşıyor.",
+        "Araştırmalar bu temizliğin derin uykuda çok daha etkili olduğunu gösteriyor.",
+        "Yetersiz uyku dikkati, öğrenmeyi ve hafızayı olumsuz etkiliyor.",
+        "Uzmanlar yetişkinler için genellikle yedi ile dokuz saat arası uyku öneriyor.",
+        "Yani düzenli uyku bir lüks değil, beynin bakım ihtiyacı.",
+        "Bir gece bile kaçırdığınız uyku, ertesi gün düşünme hızınızı düşürebiliyor."
       ],
-      "closing": "Günde kaç saat uyuyorsunuz? Yorumlara yazın.",
+      "closing": "Günde kaç saat uyuyorsunuz ve sabah kendinizi gerçekten dinlenmiş hissediyor musunuz? Yorumlara yazın.",
       "video_title": "Beyniniz uykuda kendini temizliyor",
       "tags": [
         "uyku",
@@ -202,7 +215,8 @@
         "Yük arttıkça gemi daha derine batar ve daha fazla su yer değiştirir.",
         "Bu sayede kaldırma kuvveti artar ve denge korunur.",
         "Balast tankları su alıp vererek geminin dengesini ayarlar.",
-        "Deniz suyu tatlı sudan daha yoğundur, bu da aynı gemiyi daha iyi taşır."
+        "Deniz suyu tatlı sudan daha yoğundur, bu da aynı gemiyi daha iyi taşır.",
+        "En büyük yük gemileri iki yüz bin tonu aşan yükle sefer yapıyor."
       ],
       "closing": "Sizce en ilginç fizik olayı hangisi? Yorumlara yazın.",
       "video_title": "Gemiler nasıl batmadan yüzer?",
@@ -238,7 +252,8 @@
         "Esnerken gözler yaşarır ve yüz kasları gevşer.",
         "Uyku ile uyanıklık arasındaki geçişte vücut bu hareketle dengesini kurar.",
         "Esnerken alınan derin nefes akciğerleri tamamen doldurur.",
-        "Bilim insanları esnemenin bulaşıcı olabileceğini de gözlemlemiştir."
+        "Bilim insanları esnemenin bulaşıcı olabileceğini de gözlemlemiştir.",
+        "Esneme daha anne karnında başlar; bebekler doğmadan önce de esner."
       ],
       "closing": "Sizce sabahları en iyi uyanma yolu nedir? Yorumlara yazın.",
       "video_title": "Vücudumuz neden esner?",
@@ -270,9 +285,10 @@
         "Nöronlar birbiriyle elektrik ve kimyasal sinyalle konuşur, bu yüzden bilgi beyinde yol alır.",
         "Bir bağlantı sık kullanıldığında güçlenir, bu yüzden tekrar edilen şey öğrenilir ve kalıcı olur.",
         "Beyin bu ağı ayakta tutmak için çok enerji harcar: vücut enerjisinin yaklaşık yüzde yirmisi beyne gider.",
+        "Düşünürken beyin, kullanmadığı bağlantıları yavaşça budar; yani düşünmek bir seçme işidir.",
         "Yani düşünmek sihir değil; milyarlarca küçük bağlantının birlikte çalışmasıdır."
       ],
-      "closing": "Sence düşünmek öğrenilebilen bir beceri mi? Yorumlara yaz.",
+      "closing": "Sence düşünmek öğrenilebilen bir beceri mi, yoksa doğuştan gelen bir yetenek mi? Yorumlara yaz.",
       "video_title": "Beyninin nasıl düşündüğünü biliyor musun?",
       "tags": [
         "beyin",
