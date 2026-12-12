@@ -1,15 +1,17 @@
 Klip: clip_01.mp4
-Başlangıç: 363.74 sn
-Bitiş: 367.32 sn
-Süre: 15.17 sn
-Puan: 0.5485
+Başlangıç: 359.34 sn
+Bitiş: 370.08 sn
+Süre: 22.18 sn
+Puan: 0.4733
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
-Parça 1: 246.0-250.0 sn
-Parça 2: 363.7-367.3 sn (zoom)
-Parça 3: 523.0-527.0 sn
-Parça 4: 1077.0-1081.0 sn
-Kanca yazısı: Bunlar zaten Amerikan
+Parça 1: 532.2-536.0 sn
+Parça 2: 246.1-250.1 sn
+Parça 3: 359.3-370.1 sn
+Parça 4: 523.0-527.1 sn (zoom)
+Kanca yazısı: koymasaydınız hiç korku efekti kalmayacak
+Kapanış sorusu: SEN NEDEN SANIYORSUN?
+Başa alınan parça: 1 (heyecan 0.78)
 Altyazı: var
 Kalite: geçti
 
