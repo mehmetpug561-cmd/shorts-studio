@@ -4,8 +4,8 @@
   "clip_count": 4,
   "requested_min": 0.0,
   "requested_max": 700.0,
-  "created_at": "2026-12-12T00:11:54",
-  "whisper_note": "Whisper: 3285 kelime zamanlandı (Türkçe).",
+  "created_at": "2026-12-12T00:25:09",
+  "whisper_note": "Whisper: 3386 kelime zamanlandı (Türkçe).",
   "whisper_lang": "tr",
   "hook_override": false,
   "clips": [
@@ -13,51 +13,51 @@
       "index": 1,
       "file": "clip_01.mp4",
       "note": "clip_01.txt",
-      "start": 151.6,
-      "end": 155.34,
-      "duration": 15.33,
-      "score": 0.4823,
+      "start": 363.74,
+      "end": 367.32,
+      "duration": 15.17,
+      "score": 0.5485,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 151.6,
-          "end": 155.34,
-          "duration": 3.74,
-          "zoom": false
-        },
-        {
-          "start": 174.0,
-          "end": 178.0,
+          "start": 246.0,
+          "end": 250.0,
           "duration": 4.0,
           "zoom": false
         },
         {
-          "start": 364.0,
-          "end": 368.0,
-          "duration": 4.0,
-          "zoom": false
+          "start": 363.74,
+          "end": 367.32,
+          "duration": 3.58,
+          "zoom": true
         },
         {
           "start": 523.0,
           "end": 527.0,
           "duration": 4.0,
-          "zoom": true
+          "zoom": false
+        },
+        {
+          "start": 1077.0,
+          "end": 1081.0,
+          "duration": 4.0,
+          "zoom": false
         }
       ],
       "part_count": 4,
-      "zoom_part": 4,
-      "hook": "gerek var Yeni",
-      "size_mb": 4.68,
+      "zoom_part": 2,
+      "hook": "Bunlar zaten Amerikan",
+      "size_mb": 4.46,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_01_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 15.33,
+        "duration": 15.17,
         "black_seconds": 0.0
       },
       "frame": "clip_01_frame.jpg",
@@ -68,51 +68,51 @@
       "index": 2,
       "file": "clip_02.mp4",
       "note": "clip_02.txt",
-      "start": 177.31,
-      "end": 181.91,
-      "duration": 16.19,
-      "score": 0.4566,
+      "start": 523.52,
+      "end": 526.46,
+      "duration": 14.53,
+      "score": 0.542,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 177.31,
-          "end": 181.91,
-          "duration": 4.6,
-          "zoom": false
-        },
-        {
-          "start": 364.0,
-          "end": 368.0,
+          "start": 246.0,
+          "end": 250.0,
           "duration": 4.0,
           "zoom": false
         },
         {
-          "start": 523.0,
-          "end": 527.0,
+          "start": 363.0,
+          "end": 367.0,
           "duration": 4.0,
           "zoom": true
         },
         {
-          "start": 604.0,
-          "end": 608.0,
+          "start": 523.52,
+          "end": 526.46,
+          "duration": 2.94,
+          "zoom": false
+        },
+        {
+          "start": 1077.0,
+          "end": 1081.0,
           "duration": 4.0,
           "zoom": false
         }
       ],
       "part_count": 4,
-      "zoom_part": 3,
-      "hook": "every locked room",
-      "size_mb": 3.85,
+      "zoom_part": 2,
+      "hook": "Body found track",
+      "size_mb": 4.38,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_02_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 16.19,
+        "duration": 14.53,
         "black_seconds": 0.0
       },
       "frame": "clip_02_frame.jpg",
@@ -123,26 +123,26 @@
       "index": 3,
       "file": "clip_03.mp4",
       "note": "clip_03.txt",
-      "start": 363.8,
-      "end": 366.34,
-      "duration": 14.13,
-      "score": 0.5447,
+      "start": 1077.36,
+      "end": 1080.26,
+      "duration": 14.47,
+      "score": 0.5717,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 174.0,
-          "end": 178.0,
+          "start": 246.0,
+          "end": 250.0,
           "duration": 4.0,
           "zoom": false
         },
         {
-          "start": 363.8,
-          "end": 366.34,
-          "duration": 2.54,
-          "zoom": true
+          "start": 363.0,
+          "end": 367.0,
+          "duration": 4.0,
+          "zoom": false
         },
         {
           "start": 523.0,
@@ -151,23 +151,23 @@
           "zoom": false
         },
         {
-          "start": 604.0,
-          "end": 608.0,
-          "duration": 4.0,
-          "zoom": false
+          "start": 1077.36,
+          "end": 1080.26,
+          "duration": 2.9,
+          "zoom": true
         }
       ],
       "part_count": 4,
-      "zoom_part": 2,
-      "hook": "Bunlar zaten Amerikan",
-      "size_mb": 3.34,
+      "zoom_part": 4,
+      "hook": "like was taken",
+      "size_mb": 4.4,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_03_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 14.13,
+        "duration": 14.47,
         "black_seconds": 0.0
       },
       "frame": "clip_03_frame.jpg",
@@ -178,51 +178,51 @@
       "index": 4,
       "file": "clip_04.mp4",
       "note": "clip_04.txt",
-      "start": 523.6,
-      "end": 526.46,
-      "duration": 14.43,
-      "score": 0.5416,
+      "start": 3017.9,
+      "end": 3020.1,
+      "duration": 13.77,
+      "score": 0.4865,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 174.0,
-          "end": 178.0,
+          "start": 363.0,
+          "end": 367.0,
           "duration": 4.0,
-          "zoom": false
-        },
-        {
-          "start": 364.0,
-          "end": 368.0,
-          "duration": 4.0,
-          "zoom": false
-        },
-        {
-          "start": 523.6,
-          "end": 526.46,
-          "duration": 2.86,
           "zoom": true
         },
         {
-          "start": 604.0,
-          "end": 608.0,
+          "start": 523.0,
+          "end": 527.0,
           "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 1077.0,
+          "end": 1081.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 3017.9,
+          "end": 3020.1,
+          "duration": 2.2,
           "zoom": false
         }
       ],
       "part_count": 4,
-      "zoom_part": 3,
-      "hook": "Badi found track",
-      "size_mb": 3.58,
+      "zoom_part": 1,
+      "hook": "beğendik Youtube tayfada",
+      "size_mb": 4.09,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_04_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 14.43,
+        "duration": 13.77,
         "black_seconds": 0.0
       },
       "frame": "clip_04_frame.jpg",
@@ -230,5 +230,5 @@
       "download_url": "/download-output/oh0o4u/clip_04.mp4"
     }
   ],
-  "elapsed_seconds": 508.8
+  "elapsed_seconds": 734.2
 }

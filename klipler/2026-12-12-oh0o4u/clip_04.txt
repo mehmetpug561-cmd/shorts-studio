@@ -1,15 +1,15 @@
 Klip: clip_04.mp4
-Başlangıç: 523.60 sn
-Bitiş: 526.46 sn
-Süre: 14.43 sn
-Puan: 0.5416
+Başlangıç: 3017.90 sn
+Bitiş: 3020.10 sn
+Süre: 13.77 sn
+Puan: 0.4865
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
-Parça 1: 174.0-178.0 sn
-Parça 2: 364.0-368.0 sn
-Parça 3: 523.6-526.5 sn (zoom)
-Parça 4: 604.0-608.0 sn
-Kanca yazısı: Badi found track
+Parça 1: 363.0-367.0 sn (zoom)
+Parça 2: 523.0-527.0 sn
+Parça 3: 1077.0-1081.0 sn
+Parça 4: 3017.9-3020.1 sn
+Kanca yazısı: beğendik Youtube tayfada
 Altyazı: var
 Kalite: geçti
 
