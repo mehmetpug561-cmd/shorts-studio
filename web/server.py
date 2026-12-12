@@ -2,7 +2,7 @@
 """Shorts üretim hattı için basit web arayüzü.
 
 Telefondan açılır: konu yaz, "Video üret" düğmesine bas, videoyu izle veya indir.
-Aynı anda tek video üretilir; ikinci istek beklemeye alınmaz, reddedilir.
+Aynı anda tek iş çalışır; ikinci istek reddedilmez, kuyruğa girer (worker ile aynı).
 
 Çalıştırma:
     python3 web/server.py            # http://0.0.0.0:8000
@@ -78,13 +78,13 @@ class Job:
 
 
 class Manager:
-    """Tek işçi iş parçacığı, tek bekleyen istek."""
+    """Tek işçi iş parçacığı; istekler kuyrukta bekler, reddedilmez."""
 
     def __init__(self) -> None:
         self.jobs: dict[str, Job] = {}
         self.order: list[str] = []
         self.lock = threading.Lock()
-        self.queue: queue.Queue[Job] = queue.Queue(maxsize=1)
+        self.queue: queue.Queue[Job] = queue.Queue()  # sınırsız: ikinci istek bekler
         self.worker = threading.Thread(target=self._loop, daemon=True)
         self.worker.start()
 
@@ -95,12 +95,16 @@ class Manager:
                     return True
         return False
 
-    def submit(self, topic: str) -> Job | None:
+    def waiting(self) -> int:
+        with self.lock:
+            return sum(1 for job in self.jobs.values() if job.status == "queued")
+
+    def submit(self, topic: str) -> Job:
         job = Job(topic)
-        try:
-            self.queue.put_nowait(job)
-        except queue.Full:
-            return None
+        ahead = self.waiting()
+        if ahead:
+            job.message = f"Sırada ({ahead + 1}. sırada)."
+        self.queue.put(job)
         with self.lock:
             self.jobs[job.id] = job
             self.order.append(job.id)
@@ -261,7 +265,7 @@ async function poll() {
     const r = await fetch('/api/jobs/' + jobId, {cache: 'no-store'});
     const j = await r.json();
     if (j.status === 'queued') {
-      setStatus('Sırada', 'Birazdan başlayacak. (' + j.elapsed + ' sn)', 4);
+      setStatus('Sırada', (j.message || 'Birazdan başlayacak.') + ' (' + j.elapsed + ' sn)', 4);
     } else if (j.status === 'running') {
       setStatus(j.message, 'Geçen süre: ' + j.elapsed + ' sn', Math.max(8, (j.stage || 0) / 6 * 100));
     } else if (j.status === 'done') {
@@ -292,15 +296,14 @@ go.addEventListener('click', async () => {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({topic: topic.value.trim()})
     });
-    if (r.status === 409) {
-      const j = await r.json();
-      setStatus('Zaten bir video üretiliyor', 'Bitmesini bekleyin.', 0);
+    const j = await r.json();
+    if (!r.ok) {
+      setStatus('İstek kabul edilmedi', j.error || 'Tekrar deneyin.', 0);
       go.disabled = false;
       return;
     }
-    const j = await r.json();
     jobId = j.id;
-    setStatus('Sıraya alındı', '', 4);
+    setStatus('Sıraya alındı', j.message || '', 4);
     if (timer) clearInterval(timer);
     timer = setInterval(poll, 2000);
     poll();
@@ -396,6 +399,19 @@ KLIP_PAGE = """<!DOCTYPE html>
   <input id="maxS" type="number" min="2" max="600" value="60" placeholder="üst sn">
 </div>
 
+<label>Yüz kamerası</label>
+<div class="row" id="faces">
+  <div class="chip on" data-v="oto">oto</div>
+  <div class="chip" data-v="sol-ust">sol-üst</div>
+  <div class="chip" data-v="sol-alt">sol-alt</div>
+  <div class="chip" data-v="sag-ust">sağ-üst</div>
+  <div class="chip" data-v="sag-alt">sağ-alt</div>
+  <div class="chip" data-v="kapali">kapalı</div>
+</div>
+
+<label for="hook">Kanca yazısı (boşsa ilk cümleden üretilir)</label>
+<input id="hook" type="text" maxlength="60" autocomplete="off" placeholder="ör. BU KADAR MI?">
+
 <button id="go">Tamam</button>
 
 <div class="card hidden" id="progressCard">
@@ -416,6 +432,7 @@ KLIP_PAGE = """<!DOCTYPE html>
 <script>
 let count = 4;
 let lengthValue = {min: 10, max: 60};
+let face = 'oto';
 let jobId = null;
 let timer = null;
 const STEPS = ['Video indiriliyor', 'Ses analiz ediliyor', 'Klipler kesiliyor', 'Altyazı basılıyor'];
@@ -432,6 +449,7 @@ function chipGroup(id, onPick) {
 }
 
 chipGroup('counts', (chip) => { count = parseInt(chip.dataset.v, 10); });
+chipGroup('faces', (chip) => { face = chip.dataset.v; });
 chipGroup('lengths', (chip) => {
   const free = chip.dataset.min === 'free';
   document.getElementById('free').classList.toggle('on', free);
@@ -510,7 +528,7 @@ document.getElementById('go').addEventListener('click', async () => {
   const url = document.getElementById('url').value.trim();
   if (!url) { alert('Önce bir video linki yapıştır.'); return; }
   const range = readFree();
-  if (!(range.min > 0) || !(range.max > range.min)) {
+  if (!(range.min >= 0) || !(range.max > range.min)) {
     alert('Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı.');
     return;
   }
@@ -521,7 +539,10 @@ document.getElementById('go').addEventListener('click', async () => {
   try {
     const res = await fetch('/api/klip/jobs', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({url: url, count: count, min: range.min, max: range.max})
+      body: JSON.stringify({
+        url: url, count: count, min: range.min, max: range.max,
+        face: face, hook: document.getElementById('hook').value.trim()
+      })
     });
     const job = await res.json();
     if (res.status !== 202) {
@@ -636,7 +657,7 @@ class Handler(BaseHTTPRequestHandler):
             self._html(PAGE)
             return
         if path == "/api/stats":
-            self._json({"busy": MANAGER.busy()})
+            self._json({"busy": MANAGER.busy(), "waiting": MANAGER.waiting()})
             return
         if path.startswith("/api/jobs/"):
             job = MANAGER.get(path.rsplit("/", 1)[-1])
@@ -663,7 +684,7 @@ class Handler(BaseHTTPRequestHandler):
             self._json(job.to_dict())
             return
         if path.startswith("/api/klip/stats"):
-            self._json({"busy": KLIP.busy()})
+            self._json({"busy": KLIP.busy(), "waiting": KLIP.waiting()})
             return
         if path.startswith("/output/") or path.startswith("/download-output/"):
             found = self._safe_output(path)
@@ -717,16 +738,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": "Geçersiz istek"}, 400)
             return
         topic = str(data.get("topic", "")).strip()[:120]
-        if MANAGER.busy():
-            self._json(
-                {"error": "Zaten bir video üretiliyor", "busy": True},
-                HTTPStatus.CONFLICT,
-            )
-            return
+        # Worker gibi davran: ikinci istek reddedilmez, kuyruğa girer.
         job = MANAGER.submit(topic)
-        if job is None:
-            self._json({"error": "Kuyruk dolu"}, HTTPStatus.CONFLICT)
-            return
         self._json(job.to_dict(), HTTPStatus.ACCEPTED)
 
     def _post_klip(self) -> None:
@@ -751,23 +764,23 @@ class Handler(BaseHTTPRequestHandler):
         if count not in klip_config.COUNT_CHOICES:
             self._json({"error": "Klip sayısı geçersiz."}, 400)
             return
-        if not (1 <= min_s < max_s <= 600):
+        if not (0 <= min_s < max_s <= 3600):
             self._json(
                 {"error": "Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı."},
                 400,
             )
             return
-        if KLIP.busy():
-            self._json({"error": "Zaten bir klip işi çalışıyor.", "busy": True},
-                       HTTPStatus.CONFLICT)
-            return
-        face = data.get("face")
-        if face not in (None, "sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"):
-            face = None
-        job = KLIP.submit(url, count, min_s, max_s, None if face in (None, "kapali") else face)
-        if job is None:
-            self._json({"error": "Kuyruk dolu."}, HTTPStatus.CONFLICT)
-            return
+        # Worker ile aynı seçenekler: face=oto (varsayılan) veya kapali.
+        face = str(data.get("face") or "oto")
+        if face not in ("oto", "sol-ust", "sol-alt", "sag-ust", "sag-alt", "kapali"):
+            face = "oto"
+        hook = str(data.get("hook", "")).strip()[:60] or None
+        job = KLIP.submit(
+            url, count, min_s, max_s,
+            None if face == "kapali" else face,
+            float(data.get("face_size", 0.4) or 0.4),
+            hook,
+        )
         self._json(job.to_dict(), HTTPStatus.ACCEPTED)
 
 
