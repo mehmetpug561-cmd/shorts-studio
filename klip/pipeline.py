@@ -263,9 +263,12 @@ def make_clips(
         if clashes(window.start, window.end):
             continue
         index = len(clips) + 1
+        # Ek parçalar başka kliplerin ana aralığını işgal etmesin.
+        others = [w for w in windows if w is not window]
         extras = [
             span for span in select.extra_parts(track, (window.start, window.end), max_s)
             if not clashes(span[0], span[1])
+            and not any(span[0] < w.end and span[1] > w.start for w in others)
         ]
         snapped = [(window.start, window.end)] + [
             _snap_part(span, words or []) for span in extras
