@@ -1,14 +1,15 @@
 Klip: clip_02.mp4
-Başlangıç: 238.81 sn
-Bitiş: 254.79 sn
-Süre: 16.00 sn
-Puan: 0.4001
+Başlangıç: 239.61 sn
+Bitiş: 251.22 sn
+Süre: 15.19 sn
+Puan: 0.4701
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 1
-Parça 1: 238.8-254.8 sn (zoom)
-Kanca yazısı: koymasaydınız hiç korku efekti kalmayacak
+Parça sayısı: 2
+Parça 1: 1001.0-1004.7 sn
+Parça 2: 239.6-251.2 sn (zoom)
+Kanca yazısı: vallayı keşke koymasaydınız hiç korku
 Kapanış sorusu: yok
-Başa alınan parça: 1 (heyecan 0.63)
+Başa alınan parça: 1 (heyecan 0.72)
 Altyazı: var
 Kalite: geçti
 

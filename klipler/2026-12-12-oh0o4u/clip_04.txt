@@ -1,15 +1,14 @@
 Klip: clip_04.mp4
-Başlangıç: 3017.90 sn
-Bitiş: 3020.10 sn
-Süre: 13.77 sn
-Puan: 0.4865
+Başlangıç: 523.52 sn
+Bitiş: 535.52 sn
+Süre: 12.00 sn
+Puan: 0.4900
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 4
-Parça 1: 363.0-367.0 sn (zoom)
-Parça 2: 523.0-527.0 sn
-Parça 3: 1077.0-1081.0 sn
-Parça 4: 3017.9-3020.1 sn
-Kanca yazısı: beğendik Youtube tayfada
+Parça sayısı: 1
+Parça 1: 523.5-535.5 sn (zoom)
+Kanca yazısı: 4 am this morning
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.77)
 Altyazı: var
 Kalite: geçti
 

@@ -1,15 +1,14 @@
 Klip: clip_03.mp4
-Başlangıç: 1077.36 sn
-Bitiş: 1080.26 sn
-Süre: 14.47 sn
-Puan: 0.5717
+Başlangıç: 359.34 sn
+Bitiş: 370.08 sn
+Süre: 10.80 sn
+Puan: 0.4733
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 4
-Parça 1: 246.0-250.0 sn
-Parça 2: 363.0-367.0 sn
-Parça 3: 523.0-527.0 sn
-Parça 4: 1077.4-1080.3 sn (zoom)
-Kanca yazısı: like was taken
+Parça sayısı: 1
+Parça 1: 359.3-370.1 sn (zoom)
+Kanca yazısı: Neden olmasın zaten temizlenecek bir
+Kapanış sorusu: SEN NEDEN SANIYORSUN?
+Başa alınan parça: 1 (heyecan 0.71)
 Altyazı: var
 Kalite: geçti
 

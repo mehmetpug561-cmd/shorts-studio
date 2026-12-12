@@ -1,17 +1,14 @@
 Klip: clip_01.mp4
 Başlangıç: 5.36 sn
 Bitiş: 15.42 sn
-Süre: 20.93 sn
+Süre: 10.10 sn
 Puan: 0.4451
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 4
-Parça 1: 364.1-367.8 sn
-Parça 2: 5.4-15.4 sn
-Parça 3: 174.5-177.9 sn
-Parça 4: 523.0-527.1 sn (zoom)
-Kanca yazısı: zaten Amerikan evi kanka bunlar
-Kapanış sorusu: SENCE BU DOĞRU MU?
-Başa alınan parça: 1 (heyecan 0.75)
+Parça sayısı: 1
+Parça 1: 5.4-15.4 sn (zoom)
+Kanca yazısı: yok
+Kapanış sorusu: SENCE SEBEBİ NE?
+Başa alınan parça: 1 (heyecan 0.60)
 Altyazı: var
 Kalite: geçti
 
