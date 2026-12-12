@@ -95,18 +95,51 @@ def _wrap(text: str, size: int) -> tuple[int, str]:
     return fitted, f"{_escape(first)}\\N{_escape(second)}"
 
 
-def _karaoke(group: list[Word]) -> str:
-    """Kelime kelime dolan altyazı: konuşulan kelime vurgu renginden beyaza döner."""
+def _caption_line(words_text: list[str], accent_index: int | None) -> str:
+    """Satırı olduğu gibi yazar; yalnız `accent_index` kelimesi sarı olur."""
     parts: list[str] = []
-    cursor = group[0].start
-    for index, word in enumerate(group):
-        begin = max(cursor, word.start)
-        centis = max(1, int(round((word.end - begin) * 100)))
-        cursor = max(cursor, word.end)
-        parts.append(f"{{\\k{centis}}}{_escape(word.text)}")
-        if index < len(group) - 1:
-            parts.append(" ")
-    return "".join(parts)
+    for i, text in enumerate(words_text):
+        body = _escape(text)
+        if accent_index == i:
+            parts.append(f"{{\\1c{ACCENT}}}{body}{{\\1c&H00FFFFFF&}}")
+        else:
+            parts.append(body)
+    return " ".join(parts)
+
+
+def _word_times(
+    group: list[Word], begin: float, finish: float, offset: float
+) -> list[tuple[float, float]]:
+    """Kelime aralıkları (klip başına göre). Zaman yoksa satırı eşit böler."""
+    usable = all(word.end > word.start for word in group)
+    if usable:
+        times: list[tuple[float, float]] = []
+        for word in group:
+            first = min(max(begin, word.start - offset), finish)
+            last = min(max(first, word.end - offset), finish)
+            times.append((first, last))
+        return times
+    step = max(0.2, finish - begin) / max(1, len(group))
+    return [(begin + i * step, begin + (i + 1) * step) for i in range(len(group))]
+
+
+def _segments(
+    times: list[tuple[float, float]], begin: float, finish: float
+) -> list[tuple[int | None, float, float]]:
+    """Konuşulan kelime ve aralarda beyaz kalan bölümler."""
+    segments: list[tuple[int | None, float, float]] = []
+    cursor = begin
+    for i, (first, last) in enumerate(times):
+        first = max(first, cursor)
+        last = max(last, first)
+        if first > cursor + 0.01:
+            segments.append((None, cursor, first))
+        if last > first:
+            segments.append((i, first, last))
+        cursor = max(cursor, last)
+    if finish > cursor + 0.01:
+        segments.append((None, cursor, finish))
+    return segments
 
 
 def build_ass(
@@ -166,12 +199,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         finish = min(duration, group[-1].end - start + 0.25)
         if finish <= begin:
             continue
-        plain = " ".join(w.text for w in group)
+        plain_words = [w.text for w in group]
+        plain = " ".join(plain_words)
         size = _fit_size(plain, 86)
-        events.append(
-            f"Dialogue: 0,{_ts(begin)},{_ts(finish)},Sub,,0,0,0,,"
-            f"{{\\fs{size}}}{_karaoke(group)}\n"
-        )
+        # Karaoke: aynı satır kalır, yalnız o an konuşulan kelime sarı olur.
+        times = _word_times(group, begin, finish, start)
+        for accent, first, last in _segments(times, begin, finish):
+            if last - first < 0.02:
+                continue
+            events.append(
+                f"Dialogue: 0,{_ts(first)},{_ts(last)},Sub,,0,0,0,,"
+                f"{{\\fs{size}}}{_caption_line(plain_words, accent)}\n"
+            )
     path.write_text(header + "".join(events), encoding="utf-8")
 
 
