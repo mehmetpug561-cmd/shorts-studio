@@ -157,16 +157,29 @@ def make_clips(
     out_dir = _unique_dir(config.OUTPUT / slug)
     clips: list[dict] = []
     total = max(1, len(windows))
-    for index, window in enumerate(windows, start=1):
-        percent = 62 + (index - 1) / total * 30
-        step(percent, f"Klipler kesiliyor ({index}/{total})...")
+    # Klipler birbirine karışmasın: seçilen tüm aralıklar tek havuzda tutulur.
+    used: list[tuple[float, float]] = []
+
+    def clashes(start: float, end: float) -> bool:
+        return any(start < other_end and end > other_start for other_start, other_end in used)
+
+    for slot, window in enumerate(windows, start=1):
+        percent = 62 + (slot - 1) / total * 30
+        step(percent, f"Klipler kesiliyor ({slot}/{total})...")
         if window.end - window.start < min_s:
-            window.end = min(duration, window.start + min_s)
+            window.end = min(duration, window.start + min_s, window.start + max_s)
+        if clashes(window.start, window.end):
+            continue
+        index = len(clips) + 1
         clip_hook = (hook or "").strip()[:60] or _hook_words(
             slug.replace("-", " ").title(), words or [], window.start, window.end
         )
-        extras = select.extra_parts(track, (window.start, window.end), max_s)
+        extras = [
+            span for span in select.extra_parts(track, (window.start, window.end), max_s)
+            if not clashes(span[0], span[1])
+        ]
         part_spans = sorted([(window.start, window.end), *extras])
+        used.extend(part_spans)
         zoom_index = max(
             range(len(part_spans)),
             key=lambda i: track.mean(part_spans[i][0], part_spans[i][1]),
