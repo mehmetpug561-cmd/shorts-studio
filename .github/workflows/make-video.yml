@@ -20,8 +20,9 @@ permissions:
   contents: write
   models: read
 
+# Klip işiyle aynı anda çalışabilir (ayrı grup).
 concurrency:
-  group: publish
+  group: video-publish
   cancel-in-progress: false
 
 jobs:
@@ -92,6 +93,7 @@ jobs:
           cd site
           git add -A
           git commit -m "Yayın: ${video_dir%/}" || echo "değişiklik yok"
+          git pull --rebase origin gh-pages || true
           git push origin gh-pages
 
       - name: Upload video
@@ -102,3 +104,31 @@ jobs:
             videos/**
           if-no-files-found: error
           retention-days: 14
+
+      # Hata olursa ana dal kirletilmez: log yalnız artifact ve özet olarak kalır.
+      - name: Hata logunu topla
+        if: failure()
+        env:
+          TOPIC: ${{ steps.topic.outputs.name }}
+        run: |
+          set -euo pipefail
+          mkdir -p hata-loglari
+          {
+            echo "## Video işi başarısız"
+            echo ""
+            echo "- İş: ${GITHUB_RUN_ID}"
+            echo "- Konu: ${TOPIC}"
+            echo "- Commit: ${GITHUB_SHA}"
+            echo "- Ayrıntı: bu işin artifact'ları (hata-loglari)"
+          } > hata-loglari/ozet.md
+          cp -r videos hata-loglari/ 2>/dev/null || true
+          cat hata-loglari/ozet.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hata logunu yükle
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hata-loglari
+          path: hata-loglari/**
+          if-no-files-found: warn
+          retention-days: 7
