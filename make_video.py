@@ -107,7 +107,10 @@ def main() -> int:
         config.LEAD_SILENCE + narration.duration + config.TAIL_SILENCE, 3
     )
     if total > 44.5:
-        total = 44.5
+        # Ses kırpılmaz: konuşmanın sonu kesilmesin diye iş burada durur.
+        raise RuntimeError(
+            f"Ses çok uzun: {total:.1f} sn (üst sınır 44.5 sn). Video yayınlanmadı."
+        )
     if total < 30.0:
         print(f"  uyarı: toplam süre {total:.1f} sn, 30 sn altında.")
     scriptgen.save_script(script, out_dir / "script.txt")
@@ -183,9 +186,8 @@ def main() -> int:
     longest_gap = render.longest_silence(video_path)
     print(f"  en uzun boşluk: {longest_gap:.2f} sn")
 
-    # Kalite kapısı
+    # Kalite kapısı (real_count yukarıda bir kez hesaplandı)
     word_count = len(script.full_text.split())
-    real_count = sum(1 for m in scene_meta if m.get("source") != "local-generated")
     real_ratio = (real_count / len(scene_meta)) if scene_meta else 0.0
     quality_notes: list[str] = []
     if not (90 <= word_count <= 110):
