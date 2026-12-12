@@ -50,8 +50,9 @@ on:
 permissions:
   contents: write
 
+# Video işiyle aynı anda çalışabilir (ayrı grup).
 concurrency:
-  group: publish
+  group: clip-publish
   cancel-in-progress: false
 
 jobs:
@@ -115,6 +116,7 @@ jobs:
           cd site
           git add -A
           git commit -m "Klipler yayında: ${out_dir%/}" || echo "değişiklik yok"
+          git pull --rebase origin gh-pages || true
           git push origin gh-pages
 
       - name: Upload clips
