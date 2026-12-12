@@ -28,7 +28,7 @@ def main() -> int:
     parser.add_argument("--face-size", type=float, default=0.4, choices=[0.35, 0.4, 0.5],
                         help="Yüz kamerası boyutu (ekran yüksekliğinin yüzdesi).")
     parser.add_argument("--hook", default="",
-                        help="Kanca yazısı. Boşsa klibin ilk cümlesinden üretilir.")
+                        help="Kanca yazısı (en fazla 5 kelime). Boşsa konuşmanın en çarpıcı ifadesinden üretilir.")
     args = parser.parse_args()
 
     if not (0 <= args.min_s < args.max_s <= 3600):
