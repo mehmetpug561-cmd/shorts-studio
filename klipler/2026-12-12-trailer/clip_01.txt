@@ -1,15 +1,17 @@
 Klip: clip_01.mp4
-Başlangıç: 11.62 sn
-Bitiş: 21.62 sn
-Süre: 20.77 sn
-Puan: 0.0121
+Başlangıç: 18.05 sn
+Bitiş: 28.05 sn
+Süre: 19.57 sn
+Puan: 0.2076
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
-Parça 1: 4.0-8.0 sn
-Parça 2: 11.6-21.6 sn
-Parça 3: 27.0-31.0 sn (zoom)
+Parça 1: 30.0-34.0 sn
+Parça 2: 4.0-8.0 sn
+Parça 3: 18.1-28.1 sn (zoom)
 Parça 4: 36.0-40.0 sn
-Kanca yazısı: What brings land
+Kanca yazısı: yok
+Kapanış sorusu: yok
+Başa alınan parça: 1 (heyecan 0.56)
 Altyazı: var
 Kalite: geçti
 
