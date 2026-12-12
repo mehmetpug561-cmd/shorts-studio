@@ -14,6 +14,9 @@ ACCENT = "&H004AD5FF&"
 ACCENT_DIM = "&H001E5A78&"
 MAX_CAPTION_WORDS = 3
 MAX_LINE_WIDTH = 940
+MAX_HOOK_WORDS = 5
+MAX_CLOSING_WORDS = 6
+CLOSING_SECONDS = 2.5
 FACE_POSITIONS = ("sol-ust", "sol-alt", "sag-ust", "sag-alt", "oto")
 FACE_PANEL_H = 700
 XFADE = 0.15          # parçalar arası yumuşak geçiş (saniye)
@@ -26,6 +29,12 @@ def _font(size: int) -> ImageFont.FreeTypeFont:
 
 def turkish_upper(text: str) -> str:
     return text.replace("i", "İ").replace("ı", "I").upper()
+
+
+def trim_words(text: str, limit: int) -> str:
+    """Metni en fazla `limit` kelimeye indirir."""
+    words = (text or "").split()
+    return " ".join(words[:limit]).strip()
 
 
 def _ts(seconds: float) -> str:
@@ -106,13 +115,21 @@ def build_ass(
     end: float,
     words: list[Word],
     hook: str,
+    closing: str = "",
+    closing_top: int = 740,
 ) -> None:
     duration = max(0.5, end - start)
     hook_end = min(duration, 3.6)
-    hook = (hook or "").strip()
-    if _looks_like_id(hook):
+    hook = trim_words((hook or "").strip(), MAX_HOOK_WORDS).strip(" -–—")
+    if _looks_like_id(hook) or len(hook.split()) < 2:
         hook = ""
     hook_size, hook_body = _wrap(turkish_upper(hook) or " ", 96)
+    closing = trim_words(
+        (closing or "").strip(), MAX_CLOSING_WORDS
+    ).strip(" -–—")
+    if _looks_like_id(closing) or len(closing.split()) < 2:
+        closing = ""
+    closing_size, closing_body = _wrap(turkish_upper(closing) or " ", 74)
     header = f"""[Script Info]
 ScriptType: v4.00+
 PlayResX: {config.WIDTH}
@@ -125,6 +142,7 @@ YCbCr Matrix: TV.709
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Hook,Archivo Black,96,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,8,0,8,60,60,300,1
 Style: Sub,Archivo Black,86,&H00FFFFFF,{ACCENT_DIM},&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,50,50,430,1
+Style: Close,Archivo Black,74,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,6,0,8,60,60,740,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -135,6 +153,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             f"Dialogue: 0,{_ts(0)},{_ts(hook_end)},Hook,,0,0,0,,"
             f"{{\\fs{hook_size}\\fad(120,200)\\t(0,260,\\fscx105\\fscy105)}}"
             f"{{\\1c{ACCENT}}}{hook_body}{{\\1c&H00FFFFFF&}}" + "\n"
+        )
+    if closing:
+        begin = max(0.0, duration - CLOSING_SECONDS)
+        events.append(
+            f"Dialogue: 0,{_ts(begin)},{_ts(duration)},Close,,0,0,{closing_top},,"
+            f"{{\\fs{closing_size}\\fad(150,150)}}"
+            f"{{\\1c{ACCENT}}}{closing_body}{{\\1c&H00FFFFFF&}}" + "\n"
         )
     for group in caption_groups(words, start, end):
         begin = max(0.0, group[0].start - start - 0.08)
@@ -166,6 +191,7 @@ def render_clip(
     face_size: float = 0.4,
     zoom: float = 0.0,
     face_plan: dict | None = None,
+    closing: str = "",
 ) -> None:
     """Bir klibi dikey (1080x1920) üretir. İsteğe bağlı üstte yüz kamerası paneli.
 
@@ -175,7 +201,6 @@ def render_clip(
     peaks = peaks or []
     duration = max(0.5, end - start)
     ass_file = work_dir / f"clip_{index:02d}.ass"
-    build_ass(ass_file, start, end, words, hook)
 
     if content_rect:
         info = config.probe(source)
@@ -206,6 +231,9 @@ def render_clip(
         panel = FACE_PANEL_H
         corner = face_region if face_region != "oto" else "sol-ust"
     game_h = config.HEIGHT - panel
+    # Kapanış sorusu üst-orta bölgede: kamera panelinin hemen altı, altyazının üstü.
+    closing_top = (panel + 40) if panel else 320
+    build_ass(ass_file, start, end, words, hook, closing=closing, closing_top=closing_top)
 
     # Oyun alanı: sadece siyah boşluk kalmasın diye gerektiği kadar kırpılır.
     aspect_needed = config.WIDTH / max(1, game_h)
