@@ -1,14 +1,14 @@
 Klip: clip_02.mp4
-Başlangıç: 1119.86 sn
-Bitiş: 1124.08 sn
-Süre: 4.30 sn
-Puan: 0.4569
-Neden seçildi: sahne değişimi ve hareket yoğun, konuşma yoğun
+Başlangıç: 238.81 sn
+Bitiş: 254.79 sn
+Süre: 16.00 sn
+Puan: 0.4001
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 1
-Parça 1: 1119.9-1124.1 sn (zoom)
-Kanca yazısı: sarı döktükleri şey mi lan
-Kapanış sorusu: SENCE SEBEBİ NE?
-Başa alınan parça: 1 (heyecan 0.70)
+Parça 1: 238.8-254.8 sn (zoom)
+Kanca yazısı: koymasaydınız hiç korku efekti kalmayacak
+Kapanış sorusu: yok
+Başa alınan parça: 1 (heyecan 0.63)
 Altyazı: var
 Kalite: geçti
 

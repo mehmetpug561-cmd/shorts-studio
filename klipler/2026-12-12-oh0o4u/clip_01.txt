@@ -1,17 +1,17 @@
 Klip: clip_01.mp4
-Başlangıç: 363.74 sn
-Bitiş: 367.30 sn
-Süre: 15.12 sn
-Puan: 0.5345
+Başlangıç: 5.36 sn
+Bitiş: 15.42 sn
+Süre: 20.93 sn
+Puan: 0.4451
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 4
-Parça 1: 363.7-367.3 sn
-Parça 2: 246.1-250.1 sn
-Parça 3: 523.0-527.1 sn (zoom)
-Parça 4: 604.0-607.9 sn
-Kanca yazısı: koymasaydınız hiç korku efekti kalmayacak
+Parça 1: 364.1-367.8 sn
+Parça 2: 5.4-15.4 sn
+Parça 3: 174.5-177.9 sn
+Parça 4: 523.0-527.1 sn (zoom)
+Kanca yazısı: zaten Amerikan evi kanka bunlar
 Kapanış sorusu: SENCE BU DOĞRU MU?
-Başa alınan parça: 1 (heyecan 0.74)
+Başa alınan parça: 1 (heyecan 0.75)
 Altyazı: var
 Kalite: geçti
 

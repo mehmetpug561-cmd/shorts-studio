@@ -2,10 +2,10 @@
   "source_url": "https://files.catbox.moe/oh0o4u.mp4",
   "source_duration": 3109.84,
   "clip_count": 2,
-  "requested_min": 0.0,
-  "requested_max": 3600.0,
-  "created_at": "2026-12-12T08:55:35",
-  "whisper_note": "Whisper: 3345 kelime zamanlandı (Türkçe).",
+  "requested_min": 10.0,
+  "requested_max": 60.0,
+  "created_at": "2026-12-12T09:11:20",
+  "whisper_note": "Whisper: 3247 kelime zamanlandı (Türkçe).",
   "whisper_lang": "tr",
   "hook_override": false,
   "clips": [
@@ -13,54 +13,54 @@
       "index": 1,
       "file": "clip_01.mp4",
       "note": "clip_01.txt",
-      "start": 363.74,
-      "end": 367.3,
-      "duration": 15.12,
-      "score": 0.5345,
+      "start": 5.36,
+      "end": 15.42,
+      "duration": 20.93,
+      "score": 0.4451,
       "reasons": [
         "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 363.74,
-          "end": 367.3,
-          "duration": 3.56,
+          "start": 364.1,
+          "end": 367.84,
+          "duration": 3.74,
           "zoom": false
         },
         {
-          "start": 246.06,
-          "end": 250.08,
-          "duration": 4.02,
+          "start": 5.36,
+          "end": 15.42,
+          "duration": 10.06,
           "zoom": false
         },
         {
-          "start": 523.02,
-          "end": 527.06,
+          "start": 174.47,
+          "end": 177.95,
+          "duration": 3.48,
+          "zoom": false
+        },
+        {
+          "start": 523.04,
+          "end": 527.08,
           "duration": 4.04,
           "zoom": true
-        },
-        {
-          "start": 604.02,
-          "end": 607.94,
-          "duration": 3.92,
-          "zoom": false
         }
       ],
       "part_count": 4,
-      "zoom_part": 3,
-      "hook": "koymasaydınız hiç korku efekti kalmayacak",
+      "zoom_part": 4,
+      "hook": "zaten Amerikan evi kanka bunlar",
       "closing": "SENCE BU DOĞRU MU?",
       "lead_part": 1,
-      "lead_excitement": 0.745,
-      "size_mb": 4.15,
+      "lead_excitement": 0.75,
+      "size_mb": 6.0,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_01_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 15.12,
+        "duration": 20.93,
         "black_seconds": 0.0
       },
       "frame": "clip_01_frame.jpg",
@@ -71,36 +71,36 @@
       "index": 2,
       "file": "clip_02.mp4",
       "note": "clip_02.txt",
-      "start": 1119.86,
-      "end": 1124.08,
-      "duration": 4.3,
-      "score": 0.4569,
+      "start": 238.81,
+      "end": 254.79,
+      "duration": 16.0,
+      "score": 0.4001,
       "reasons": [
-        "sahne değişimi ve hareket yoğun",
+        "ses enerjisi yüksek",
         "konuşma yoğun"
       ],
       "parts": [
         {
-          "start": 1119.86,
-          "end": 1124.08,
-          "duration": 4.22,
+          "start": 238.81,
+          "end": 254.79,
+          "duration": 15.98,
           "zoom": true
         }
       ],
       "part_count": 1,
       "zoom_part": 1,
-      "hook": "sarı döktükleri şey mi lan",
-      "closing": "SENCE SEBEBİ NE?",
+      "hook": "koymasaydınız hiç korku efekti kalmayacak",
+      "closing": "",
       "lead_part": 1,
-      "lead_excitement": 0.698,
-      "size_mb": 1.89,
+      "lead_excitement": 0.628,
+      "size_mb": 4.66,
       "check": {
         "passed": true,
         "problems": [],
         "notes": [],
         "frame": "clip_02_frame.jpg",
         "resolution": "1080x1920",
-        "duration": 4.3,
+        "duration": 16.0,
         "black_seconds": 0.0
       },
       "frame": "clip_02_frame.jpg",
@@ -108,5 +108,5 @@
       "download_url": "/download-output/oh0o4u/clip_02.mp4"
     }
   ],
-  "elapsed_seconds": 470.9
+  "elapsed_seconds": 540.1
 }
