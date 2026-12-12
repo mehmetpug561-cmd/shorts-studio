@@ -270,13 +270,6 @@ def _model_script(topic: str) -> Script:
     )
 
 
-def _generic_script(topic: str) -> Script:
-    """Fact-safe fallback is no longer used for new topics."""
-    raise ScriptGenerationError(
-        "Bu konu için hazır senaryo yok ve model çağrısı yapılamadı."
-    )
-
-
 def _curated_script(entry: dict) -> Script:
     topic = entry["title"]
     tags = list(entry.get("tags", []))
