@@ -1,0 +1,234 @@
+{
+  "source_url": "https://files.catbox.moe/oh0o4u.mp4",
+  "source_duration": 3109.84,
+  "clip_count": 4,
+  "requested_min": 0.0,
+  "requested_max": 700.0,
+  "created_at": "2026-12-12T00:11:54",
+  "whisper_note": "Whisper: 3285 kelime zamanlandı (Türkçe).",
+  "whisper_lang": "tr",
+  "hook_override": false,
+  "clips": [
+    {
+      "index": 1,
+      "file": "clip_01.mp4",
+      "note": "clip_01.txt",
+      "start": 151.6,
+      "end": 155.34,
+      "duration": 15.33,
+      "score": 0.4823,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 151.6,
+          "end": 155.34,
+          "duration": 3.74,
+          "zoom": false
+        },
+        {
+          "start": 174.0,
+          "end": 178.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 364.0,
+          "end": 368.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 523.0,
+          "end": 527.0,
+          "duration": 4.0,
+          "zoom": true
+        }
+      ],
+      "part_count": 4,
+      "zoom_part": 4,
+      "hook": "gerek var Yeni",
+      "size_mb": 4.68,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_01_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 15.33,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_01_frame.jpg",
+      "url": "/output/oh0o4u/clip_01.mp4",
+      "download_url": "/download-output/oh0o4u/clip_01.mp4"
+    },
+    {
+      "index": 2,
+      "file": "clip_02.mp4",
+      "note": "clip_02.txt",
+      "start": 177.31,
+      "end": 181.91,
+      "duration": 16.19,
+      "score": 0.4566,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 177.31,
+          "end": 181.91,
+          "duration": 4.6,
+          "zoom": false
+        },
+        {
+          "start": 364.0,
+          "end": 368.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 523.0,
+          "end": 527.0,
+          "duration": 4.0,
+          "zoom": true
+        },
+        {
+          "start": 604.0,
+          "end": 608.0,
+          "duration": 4.0,
+          "zoom": false
+        }
+      ],
+      "part_count": 4,
+      "zoom_part": 3,
+      "hook": "every locked room",
+      "size_mb": 3.85,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_02_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 16.19,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_02_frame.jpg",
+      "url": "/output/oh0o4u/clip_02.mp4",
+      "download_url": "/download-output/oh0o4u/clip_02.mp4"
+    },
+    {
+      "index": 3,
+      "file": "clip_03.mp4",
+      "note": "clip_03.txt",
+      "start": 363.8,
+      "end": 366.34,
+      "duration": 14.13,
+      "score": 0.5447,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 174.0,
+          "end": 178.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 363.8,
+          "end": 366.34,
+          "duration": 2.54,
+          "zoom": true
+        },
+        {
+          "start": 523.0,
+          "end": 527.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 604.0,
+          "end": 608.0,
+          "duration": 4.0,
+          "zoom": false
+        }
+      ],
+      "part_count": 4,
+      "zoom_part": 2,
+      "hook": "Bunlar zaten Amerikan",
+      "size_mb": 3.34,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_03_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 14.13,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_03_frame.jpg",
+      "url": "/output/oh0o4u/clip_03.mp4",
+      "download_url": "/download-output/oh0o4u/clip_03.mp4"
+    },
+    {
+      "index": 4,
+      "file": "clip_04.mp4",
+      "note": "clip_04.txt",
+      "start": 523.6,
+      "end": 526.46,
+      "duration": 14.43,
+      "score": 0.5416,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 174.0,
+          "end": 178.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 364.0,
+          "end": 368.0,
+          "duration": 4.0,
+          "zoom": false
+        },
+        {
+          "start": 523.6,
+          "end": 526.46,
+          "duration": 2.86,
+          "zoom": true
+        },
+        {
+          "start": 604.0,
+          "end": 608.0,
+          "duration": 4.0,
+          "zoom": false
+        }
+      ],
+      "part_count": 4,
+      "zoom_part": 3,
+      "hook": "Badi found track",
+      "size_mb": 3.58,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_04_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 14.43,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_04_frame.jpg",
+      "url": "/output/oh0o4u/clip_04.mp4",
+      "download_url": "/download-output/oh0o4u/clip_04.mp4"
+    }
+  ],
+  "elapsed_seconds": 508.8
+}

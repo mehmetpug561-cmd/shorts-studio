@@ -1,0 +1,17 @@
+Klip: clip_02.mp4
+Başlangıç: 177.31 sn
+Bitiş: 181.91 sn
+Süre: 16.19 sn
+Puan: 0.4566
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 4
+Parça 1: 177.3-181.9 sn
+Parça 2: 364.0-368.0 sn
+Parça 3: 523.0-527.0 sn (zoom)
+Parça 4: 604.0-608.0 sn
+Kanca yazısı: every locked room
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
