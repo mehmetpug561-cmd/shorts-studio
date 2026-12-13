@@ -24,6 +24,20 @@ const ROUTES = {
   'progress-video': { fn: 'progress', query: '?workflow=make-video.yml', worker: '/progress?workflow=make-video.yml' },
 };
 
+// Eski panel kodu /progress, /status, /start yollarını kullanır; ikisi de çalışır.
+function routeOf(name, body) {
+  if (ROUTES[name]) return name;
+  const text = String(name || '');
+  if (text.indexOf('/status') === 0) return 'status';
+  if (text.indexOf('/progress') === 0) {
+    return text.indexOf('make-video') >= 0 ? 'progress-video' : 'progress';
+  }
+  const kind = body && body.kind;
+  if (kind === 'video') return 'video';
+  if (kind === 'watch') return 'watch';
+  return 'clip';
+}
+
 function fallbackError(message) {
   const error = new Error(message);
   error.fallback = true;
@@ -56,7 +70,7 @@ async function request(url, body) {
 }
 
 async function call(route, body) {
-  const spec = ROUTES[route] || ROUTES.clip;
+  const spec = ROUTES[routeOf(route, body)];
   try {
     return await request(FN_BASE + spec.fn + (spec.query || ''), body);
   } catch (e) {
