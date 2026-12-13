@@ -1,0 +1,40 @@
+name: Panel guncelle
+
+# gh-pages panelini yeniden uretir, Netlify fonksiyonlarini yayina kopyalar.
+# GitHub -> Actions -> "Panel guncelle" -> Run workflow.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  panel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Paneli ve fonksiyonlari yayina yaz
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone --depth 1 --branch gh-pages "$REPO_URL" site
+          python3 -c "from pathlib import Path; import publish; p = Path('site'); (p / 'index.html').write_text(publish.build_index(p), encoding='utf-8')"
+          python3 panel_patch.py site
+          mkdir -p site/netlify/functions site/netlify/lib
+          cp netlify/functions/*.js site/netlify/functions/
+          cp netlify/lib/*.js site/netlify/lib/
+          cp netlify.toml site/netlify.toml
+          cd site
+          git add -A
+          git commit -m "Panel: Netlify fonksiyonlari" || echo "degisiklik yok"
+          git push origin gh-pages
