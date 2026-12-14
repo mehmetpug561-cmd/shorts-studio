@@ -301,8 +301,20 @@
 
   <section class="panel" id="videos" hidden>
     <h2>Videolar</h2>
-    <p class="hint">En yeni video en üstte. Toplam 9 video.</p>
+    <p class="hint">En yeni video en üstte. Toplam 10 video.</p>
     
+      <article class="card">
+        <video src="videos/2026-12-14-nazca-cizgileri/video.mp4" controls playsinline preload="metadata"></video>
+        <div class="body">
+          <h3>Çöldeki dev çizimler: Nazca Çizgileri</h3>
+          <p class="meta">14 Aralık 2026 · 39 sn · 69.9 MB</p>
+          
+          <div class="links">
+            <a class="button" href="videos/2026-12-14-nazca-cizgileri/video.mp4" download>Videoyu indir</a>
+            <a class="link" href="videos/2026-12-14-nazca-cizgileri/script.txt" download>Senaryo</a>
+          </div>
+        </div>
+      </article>
       <article class="card">
         <video src="videos/2026-12-13-voynich-el-yazmasi/video.mp4" controls playsinline preload="metadata"></video>
         <div class="body">
@@ -415,7 +427,7 @@
 
   <footer>GitHub Pages üzerinde yayınlanır. Videolar her gün otomatik üretilir.</footer>
 </div>
-<script>window.PANEL = {"worker": "https://shorts-studio.mehmetpug561.workers.dev", "watch": {"enabled": true, "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"}, "videos": ["videos/2026-12-13-voynich-el-yazmasi/video.mp4", "videos/2026-12-12-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-12-bermuda-seytan-ucgeni/video.mp4", "videos/2026-12-11-neden-insanlar-dusunebilir/video.mp4", "videos/2026-12-11-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/video.mp4", "videos/2026-12-09-selam-neden-verilir/video.mp4", "videos/2026-12-09-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4"], "clips": ["klipler/2026-12-12-video/clip_01.mp4", "klipler/2026-12-12-trailer/clip_01.mp4", "klipler/2026-12-12-oh0o4u/clip_01.mp4", "klipler/2026-12-12-oh0o4u/clip_02.mp4", "klipler/2026-12-12-oh0o4u/clip_03.mp4", "klipler/2026-12-12-oh0o4u/clip_04.mp4", "klipler/2026-12-11-tears-of-steel-720p/clip_01.mp4", "klipler/2026-12-11-oh0o4u/clip_01.mp4", "klipler/2026-12-11-oh0o4u/clip_02.mp4", "klipler/2026-12-11-oh0o4u/clip_03.mp4", "klipler/2026-12-11-oh0o4u/clip_04.mp4"]};</script>
+<script>window.PANEL = {"worker": "https://shorts-studio.mehmetpug561.workers.dev", "watch": {"enabled": true, "channel_id": "UCJJMvEnTWsITUvH_K1fycIQ"}, "videos": ["videos/2026-12-14-nazca-cizgileri/video.mp4", "videos/2026-12-13-voynich-el-yazmasi/video.mp4", "videos/2026-12-12-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-12-bermuda-seytan-ucgeni/video.mp4", "videos/2026-12-11-neden-insanlar-dusunebilir/video.mp4", "videos/2026-12-11-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-09-yamaha-mt-09-neden-bu-kadar-cok-seviliyor/video.mp4", "videos/2026-12-09-selam-neden-verilir/video.mp4", "videos/2026-12-09-gemiler-nasil-batmadan-yuzer/video.mp4", "videos/2026-12-09-bermuda-seytan-ucgeni/video.mp4"], "clips": ["klipler/2026-12-12-video/clip_01.mp4", "klipler/2026-12-12-trailer/clip_01.mp4", "klipler/2026-12-12-oh0o4u/clip_01.mp4", "klipler/2026-12-12-oh0o4u/clip_02.mp4", "klipler/2026-12-12-oh0o4u/clip_03.mp4", "klipler/2026-12-12-oh0o4u/clip_04.mp4", "klipler/2026-12-11-tears-of-steel-720p/clip_01.mp4", "klipler/2026-12-11-oh0o4u/clip_01.mp4", "klipler/2026-12-11-oh0o4u/clip_02.mp4", "klipler/2026-12-11-oh0o4u/clip_03.mp4", "klipler/2026-12-11-oh0o4u/clip_04.mp4"]};</script>
 <script>
 const P = window.PANEL || { worker: "", videos: [], clips: [] };
 const $ = (sel, root) => (root || document).querySelector(sel);
@@ -480,74 +492,23 @@ $('#clip-example').addEventListener('click', () => {
   note($('#clip-note'), 'Örnek link yazıldı. Tamam düğmesine bas.', 'ok');
 });
 
-// Önce Netlify fonksiyonu denenir; o yoksa eski Cloudflare Worker yedeği kullanılır.
-const WORKER_URL = String(P.worker || '').replace(/\/+$/, '');
-const FN_BASE = '/.netlify/functions/';
-const ROUTES = {
-  clip: { fn: 'start-clip', worker: '/start' },
-  video: { fn: 'start-video', worker: '/start' },
-  watch: { fn: 'start-watch', worker: '/start' },
-  status: { fn: 'status', worker: '/status' },
-  progress: { fn: 'progress', worker: '/progress' },
-  'progress-video': { fn: 'progress', query: '?workflow=make-video.yml', worker: '/progress?workflow=make-video.yml' },
-};
-
-// Eski panel kodu /progress, /status, /start yollarını kullanır; ikisi de çalışır.
-function routeOf(name, body) {
-  if (ROUTES[name]) return name;
-  const text = String(name || '');
-  if (text.indexOf('/status') === 0) return 'status';
-  if (text.indexOf('/progress') === 0) {
-    return text.indexOf('make-video') >= 0 ? 'progress-video' : 'progress';
-  }
-  const kind = body && body.kind;
-  if (kind === 'video') return 'video';
-  if (kind === 'watch') return 'watch';
-  return 'clip';
-}
-
-function fallbackError(message) {
-  const error = new Error(message);
-  error.fallback = true;
-  return error;
-}
-
-async function request(url, body) {
-  let res;
-  try {
-    res = await fetch(url, {
-      method: body ? 'POST' : 'GET',
-      headers: body ? { 'content-type': 'application/json' } : {},
-      body: body ? JSON.stringify(body) : undefined,
-      cache: 'no-store',
-    });
-  } catch (e) {
-    throw fallbackError('Ağ hatası: ' + e.message);
-  }
-  const type = res.headers.get('content-type') || '';
-  let data = null;
-  if (type.indexOf('json') >= 0) {
-    try { data = await res.json(); } catch (e) { data = null; }
-  }
-  // Netlify fonksiyonu yoksa 404 ya da HTML döner; o zaman eski Worker denenir.
-  if (!data && (res.status === 404 || type.indexOf('json') < 0)) {
-    throw fallbackError('Netlify fonksiyonu yanıt vermedi (' + res.status + ')');
-  }
-  if (!res.ok) throw new Error((data && data.error) || ('Sunucu hatası: ' + res.status));
+async function call(path, body) {
+  const res = await fetch(P.worker.replace(/\/$/, '') + path, {
+    method: body ? 'POST' : 'GET',
+    headers: body ? { 'content-type': 'application/json' } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) { data = {}; }
+  if (!res.ok) throw new Error(data.error || ('Sunucu hatası: ' + res.status));
   return data;
 }
 
-async function call(route, body) {
-  const spec = ROUTES[routeOf(route, body)];
-  try {
-    return await request(FN_BASE + spec.fn + (spec.query || ''), body);
-  } catch (e) {
-    if (!e.fallback) throw e;
-    if (!WORKER_URL) throw new Error('Sunucu yok. Netlify fonksiyonu çalışmıyor.');
-    return request(WORKER_URL + spec.worker, body);
-  }
+function serverMissing(box) {
+  if (P.worker) return false;
+  note(box, 'Sunucu bağlı değil. Panel şu an sadece yayınlanan içerikleri gösterir. Sunucu adresi config.json içindeki api.worker_url alanında.', 'warn');
+  return true;
 }
-window.call = call;
 
 const STATE_TR = { queued: 'Sırada', in_progress: 'Çalışıyor', completed: 'Bitti',
   request: 'İstendi', waiting: 'Bekliyor', pending: 'Bekliyor' };
@@ -565,7 +526,7 @@ function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
 async function poll(box, kind, onDone) {
   for (let i = 0; i < 120; i += 1) {
     let data;
-    try { data = await call('status'); } catch (e) { note(box, 'Durum alınamadı: ' + e.message, 'err'); return; }
+    try { data = await call('/status'); } catch (e) { note(box, 'Durum alınamadı: ' + e.message, 'err'); return; }
     const run = kind === 'watch' ? data.watch_run : (kind === 'video' ? data.video_run : data.clips_run);
     note(box, 'Durum: ' + runText(run), '');
     if (run && run.conclusion) {
@@ -593,6 +554,7 @@ $('#clip-start').addEventListener('click', async () => {
   const box = $('#clip-note');
   const url = $('#clip-url').value.trim();
   if (!/^https?:\/\/\S+$/i.test(url)) { note(box, 'Video linki geçersiz. http ile başlayan bir link yazın.', 'warn'); return; }
+  if (serverMissing(box)) return;
   const min = Number(clipState.min);
   const max = Number(clipState.max);
   if (!(min >= 0 && max > min && max <= 600)) { note(box, 'Süre aralığı geçersiz. Alt sınır üst sınırdan küçük olmalı.', 'warn'); return; }
@@ -601,7 +563,7 @@ $('#clip-start').addEventListener('click', async () => {
   note(box, 'Gönderiliyor...', '');
   try {
     const hook = ($('#clip-hook').value || '').trim();
-    await call('clip', { kind: 'clip', url, count: clipState.count, start: min, end: max, face: faceState.value, face_size: faceState.size, hook });
+    await call('/start', { kind: 'clip', url, count: clipState.count, start: min, end: max, face: faceState.value, face_size: faceState.size, hook });
     note(box, 'İş başladı. Klip sayısı ' + clipState.count + ', süre ' + min + '-' + max + ' sn.', 'ok');
     const prog = $('#clip-progress');
     const bar = $('#clip-progress-bar');
@@ -620,11 +582,12 @@ $('#clip-start').addEventListener('click', async () => {
 
 $('#video-start').addEventListener('click', async () => {
   const box = $('#video-note');
+  if (serverMissing(box)) return;
   const button = $('#video-start');
   button.disabled = true;
   note(box, 'Gönderiliyor...', '');
   try {
-    await call('video', { kind: 'video', topic: $('#video-topic').value.trim() });
+    await call('/start', { kind: 'video', topic: $('#video-topic').value.trim() });
     note(box, 'İş başladı. Video yaklaşık 2 dakikada hazır olur.', 'ok');
     await window.watchProgress({ kind: 'video', box });
   } catch (e) {
@@ -636,11 +599,12 @@ $('#video-start').addEventListener('click', async () => {
 
 $('#watch-start').addEventListener('click', async () => {
   const box = $('#watch-note');
+  if (serverMissing(box)) return;
   const button = $('#watch-start');
   button.disabled = true;
   note(box, 'Gönderiliyor...', '');
   try {
-    await call('watch', { kind: 'watch' });
+    await call('/start', { kind: 'watch' });
     note(box, 'Kanal kontrolü başladı.', 'ok');
     await poll(box, 'watch');
   } catch (e) {
