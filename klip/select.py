@@ -104,6 +104,7 @@ def extra_parts(
     max_len: float = 8.0,
     gap: float = 1.5,
     overlap: float = 0.15,
+    accept=None,
 ) -> list[tuple[float, float]]:
     """Ana aralığa ek "güzel anlar" seçer: 3-8 sn, çakışmayan, yüksek puanlı.
 
@@ -134,6 +135,8 @@ def extra_parts(
                 continue
             score = mean_score(t, end)
             if score > 0:
+                if accept is not None and not accept(t, end):
+                    continue
                 candidates.append((score, t, end))
         t += 1.0
     candidates.sort(key=lambda item: item[0], reverse=True)
@@ -160,6 +163,7 @@ def pick(
     words: list | None = None,
     regions: list[tuple[float, float]] | None = None,
     per_region: int = 0,
+    accept=None,
 ) -> list[Window]:
     duration = track.duration
     min_s, max_s = _clamp_range(duration, min_s, max_s)
@@ -206,6 +210,9 @@ def pick(
             audio_mean = 0.0
         window = Window(t, best_end, best_score)
         window._audio_mean = audio_mean  # type: ignore[attr-defined]
+        # Sahne doğrulaması: web sayfası içeren ya da oyun belirtisi olmayan anı atla.
+        if accept is not None and not accept(window.start, window.end):
+            continue
         candidates.append(window)
 
     if not regions:

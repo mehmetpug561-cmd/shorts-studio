@@ -17,6 +17,11 @@ from . import config
 PANEL_ASPECT = config.WIDTH / 700.0   # 1080x700 panel oranı
 WINDOW_W = 2.2                        # kamera penceresi: yüz genişliğinin katı
 WINDOW_H = 1.6                        # kamera penceresi: yüz yüksekliğinin katı
+# Kamera paneli doğrulaması: yüz, pencereyi belirgin biçimde doldurmalı.
+MIN_FACE_H_RATIO = 0.35               # yüz yüksekliği / pencere yüksekliği
+MIN_FACE_W_RATIO = 0.18               # yüz genişliği / pencere genişliği
+MIN_FACE_AREA_RATIO = 0.08            # yüz alanı / pencere alanı
+MIN_FACE_PIXELS = 20                  # kaynak karede en az yüz yüksekliği (px)
 
 
 @dataclass
@@ -234,6 +239,24 @@ def build_face_plan(
         return {"panel": False}
     face, seen = chosen
     rect = camera_window(face, rw, rh)
+    # Kamera bölgesi doğrulaması: yüz kare alanının belirgin bir kısmını kaplamalı.
+    window_area = max(1.0, float(rect[0] * rect[1]))
+    face_area = float(face.w * face.h)
+    height_ratio = face.h / max(1.0, float(rect[1]))
+    width_ratio = face.w / max(1.0, float(rect[0]))
+    area_ratio = face_area / window_area
+    if (
+        face.h < MIN_FACE_PIXELS
+        or height_ratio < MIN_FACE_H_RATIO
+        or width_ratio < MIN_FACE_W_RATIO
+        or area_ratio < MIN_FACE_AREA_RATIO
+    ):
+        log(
+            "[klip] oto: yüz kamera alanını dolduramadı "
+            f"(yüz {face.w:.0f}x{face.h:.0f} px, pencere {rect[0]}x{rect[1]}); panel yok.",
+            flush=True,
+        )
+        return {"panel": False}
     log(
         f"[klip] oto: kamera yüzü seçildi (yükseklik {face.h:.0f} px, "
         f"{seen} karede görüldü); pencere {rect[0]}x{rect[1]}+{rect[2]}+{rect[3]}.",
