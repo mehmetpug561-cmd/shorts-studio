@@ -1,15 +1,15 @@
 Klip: clip_01.mp4
-Başlangıç: 151.60 sn
-Bitiş: 155.34 sn
-Süre: 15.33 sn
-Puan: 0.4823
+Başlangıç: 33.47 sn
+Bitiş: 44.79 sn
+Süre: 16.00 sn
+Puan: 0.6383
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 4
-Parça 1: 151.6-155.3 sn
-Parça 2: 174.0-178.0 sn
-Parça 3: 364.0-368.0 sn
-Parça 4: 523.0-527.0 sn (zoom)
-Kanca yazısı: gerek var Yeni
+Parça sayısı: 2
+Parça 1: 2081.0-2084.9 sn
+Parça 2: 33.5-44.8 sn (zoom)
+Kanca yazısı: Ben sizi kollarım abi
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.85)
 Altyazı: var
 Kalite: geçti
 

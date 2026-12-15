@@ -1,15 +1,14 @@
 Klip: clip_03.mp4
-Başlangıç: 363.80 sn
-Bitiş: 366.34 sn
-Süre: 14.13 sn
-Puan: 0.5447
+Başlangıç: 2204.88 sn
+Bitiş: 2215.02 sn
+Süre: 20.30 sn
+Puan: 0.5791
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
-Parça sayısı: 4
-Parça 1: 174.0-178.0 sn
-Parça 2: 363.8-366.3 sn (zoom)
-Parça 3: 523.0-527.0 sn
-Parça 4: 604.0-608.0 sn
-Kanca yazısı: Bunlar zaten Amerikan
+Parça sayısı: 1
+Parça 1: 2204.9-2215.0 sn (zoom)
+Kanca yazısı: Ben şuradan içeri giremeyeyim mi
+Kapanış sorusu: SENCE SEBEBİ NE?
+Başa alınan parça: 1 (heyecan 0.81)
 Altyazı: var
 Kalite: geçti
 
