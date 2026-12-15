@@ -658,6 +658,12 @@ def main() -> int:
         prune_videos(site, target.name)
     else:
         target = site / "klipler" / f"{stamp}-{slug}"
+        # Aynı gün aynı video yeniden işlenirse eski çalışma silinmesin: yeni klasör aç.
+        suffix = 2
+        base_target = target
+        while target.exists():
+            target = base_target.with_name(f"{base_target.name}-{suffix}")
+            suffix += 1
         copied = copy_files(source, target, ["*.mp4", "*.txt", "*.jpg", "info.json"])
         if not any(p.suffix == ".mp4" for p in copied):
             print(f"HATA: klip mp4 yok: {source}")
