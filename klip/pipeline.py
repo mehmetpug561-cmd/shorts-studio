@@ -8,7 +8,7 @@ import time
 import zipfile
 from pathlib import Path
 
-from . import analyze, config, download, edit, join, quality, select, whisper
+from . import analyze, config, download, edit, join, quality, select, verify, whisper
 from .progress import publish_progress
 from .whisper import Word
 
@@ -262,10 +262,21 @@ def make_clips(
 
     track = analyze.build_track(source, duration, words, work_dir=work, regions=regions)
     content_rect = analyze.detect_content_rect(source)
-    step(58, "En çekici anlar seçiliyor...")
+    # Sahne doğrulaması: web sayfası/thumbnail ızgarası olan anlar seçilmez.
+    step(58, "Sahneler doğrulanıyor...")
+    scan_ranges = regions if regions else [(0.0, duration)]
+    scene = verify.scan_scene(source, scan_ranges, work)
+    accept = scene.accept if scene.samples else None
+    print(f"[klip] {scene.summary()}", flush=True)
+    step(60, "En çekici anlar seçiliyor...")
     windows = select.pick(
         track, count, min_s, max_s, words,
         regions=regions, per_region=1 if regions else 0,
+        accept=accept,
+    )
+    print(
+        f"[klip] {len(windows)} klip seçildi (istenen {count}).",
+        flush=True,
     )
 
     out_dir = _unique_dir(config.OUTPUT / slug)
@@ -288,7 +299,9 @@ def make_clips(
         # Ek parçalar başka kliplerin ana aralığını işgal etmesin.
         others = [w for w in windows if w is not window]
         extras = [
-            span for span in select.extra_parts(track, (window.start, window.end), max_s)
+            span for span in select.extra_parts(
+                track, (window.start, window.end), max_s, accept=accept
+            )
             if not clashes(span[0], span[1])
             and not any(span[0] < w.end and span[1] > w.start for w in others)
         ]
@@ -426,6 +439,7 @@ def make_clips(
         "whisper_note": whisper_note,
         "whisper_lang": language,
         "analysis_regions": regions,
+        "scene_check": scene.info(),
         "hook_override": bool((hook or "").strip()),
         "clips": clips,
         "elapsed_seconds": round(time.time() - started, 1),
