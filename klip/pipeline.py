@@ -221,14 +221,27 @@ def make_clips(
         raise RuntimeError("Video çok kısa (3 saniyeden az). Başka bir link deneyin.")
 
     step(28, "Ses analiz ediliyor...")
+    # Uzun videoda tüm video yerine baştan sona eşit aralıklı bölgeler analiz edilir.
+    regions = analyze.sample_regions(duration) if duration > analyze.LONG_VIDEO_SECONDS else None
     words: list[Word] | None = None
     language: str | None = None
     whisper_note = "Whisper yok: altyazı ve konuşma analizi atlandı."
     if whisper.available():
         try:
-            words, language = whisper.transcribe(
-                source, progress=lambda p, m: progress(30 + p * 0.1, m)
-            )
+            if regions:
+                progress(
+                    29,
+                    f"Uzun video: {len(regions)} bölge örneklendi "
+                    f"({sum(b - a for a, b in regions) / 60:.0f} dk / {duration / 60:.0f} dk).",
+                )
+                words, language = whisper.transcribe_regions(
+                    source, regions,
+                    progress=lambda p, m: progress(30 + p * 0.1, m),
+                )
+            else:
+                words, language = whisper.transcribe(
+                    source, progress=lambda p, m: progress(30 + p * 0.1, m)
+                )
         except Exception as error:
             words = None
             whisper_note = f"Whisper çalışmadı: {error}"
@@ -240,11 +253,20 @@ def make_clips(
         )
     elif whisper.available():
         whisper_note = "Whisper: konuşma bulunamadı, altyazı yok."
+    if regions:
+        whisper_note += (
+            f" Uzun video: {len(regions)} bölge "
+            f"({sum(b - a for a, b in regions) / 60:.0f} dk) analiz edildi; "
+            "klipler farklı bölgelerden seçilir."
+        )
 
-    track = analyze.build_track(source, duration, words, work_dir=work)
+    track = analyze.build_track(source, duration, words, work_dir=work, regions=regions)
     content_rect = analyze.detect_content_rect(source)
     step(58, "En çekici anlar seçiliyor...")
-    windows = select.pick(track, count, min_s, max_s, words)
+    windows = select.pick(
+        track, count, min_s, max_s, words,
+        regions=regions, per_region=1 if regions else 0,
+    )
 
     out_dir = _unique_dir(config.OUTPUT / slug)
     clips: list[dict] = []
@@ -403,6 +425,7 @@ def make_clips(
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "whisper_note": whisper_note,
         "whisper_lang": language,
+        "analysis_regions": regions,
         "hook_override": bool((hook or "").strip()),
         "clips": clips,
         "elapsed_seconds": round(time.time() - started, 1),
