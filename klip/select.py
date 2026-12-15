@@ -158,6 +158,8 @@ def pick(
     min_s: float,
     max_s: float,
     words: list | None = None,
+    regions: list[tuple[float, float]] | None = None,
+    per_region: int = 0,
 ) -> list[Window]:
     duration = track.duration
     min_s, max_s = _clamp_range(duration, min_s, max_s)
@@ -173,10 +175,23 @@ def pick(
         return (prefix[last] - prefix[first]) / (last - first)
 
     candidates: list[Window] = []
-    t = 0.0
-    while t + min_s <= duration + 1e-6:
+    starts: list[tuple[float, float]] = []
+    if regions:
+        for first_at, last_at in regions:
+            left = max(0.0, float(first_at) + 1.0)
+            right = min(duration, float(last_at) - 1.0)
+            t = left
+            while t + min_s <= right + 1e-6:
+                starts.append((t, right))
+                t += 1.0 if duration > 240 else 0.5
+    else:
+        t = 0.0
+        while t + min_s <= duration + 1e-6:
+            starts.append((t, duration))
+            t += 1.0 if duration > 240 else 0.5
+    for t, span_end in starts:
         best_end, best_score = t + min_s, -1.0
-        end_limit = min(t + max_s, duration)
+        end_limit = min(t + max_s, span_end)
         length = min_s
         while length <= end_limit - t + 1e-6:
             score = mean_score(t, t + length)
@@ -192,13 +207,13 @@ def pick(
         window = Window(t, best_end, best_score)
         window._audio_mean = audio_mean  # type: ignore[attr-defined]
         candidates.append(window)
-        t += 1.0 if duration > 240 else 0.5
 
-    edge = 2.0 if duration > 20 else 0.5
-    candidates = [
-        w for w in candidates
-        if w.start >= edge and w.end <= duration - edge
-    ] or candidates
+    if not regions:
+        edge = 2.0 if duration > 20 else 0.5
+        candidates = [
+            w for w in candidates
+            if w.start >= edge and w.end <= duration - edge
+        ] or candidates
     high_audio = [w for w in candidates if getattr(w, "_audio_mean", 0.0) >= 0.2]
     if len(high_audio) >= count:
         pool = high_audio
@@ -207,6 +222,24 @@ def pick(
     pool.sort(key=lambda w: w.score, reverse=True)
 
     min_gap = max(min_s, 20.0)
+    cap = int(per_region or 0) if regions else 0
+    used_regions: dict[int, int] = {}
+
+    def _region_of(window) -> int:
+        for i, (first_at, last_at) in enumerate(regions or []):
+            if first_at - 0.01 <= window.start <= last_at + 0.01:
+                return i
+        return -1
+
+    def _region_full(window) -> bool:
+        if cap <= 0:
+            return False
+        return used_regions.get(_region_of(window), 0) >= cap
+
+    def _remember(window) -> None:
+        if cap > 0:
+            key = _region_of(window)
+            used_regions[key] = used_regions.get(key, 0) + 1
 
     def _too_close(window, chosen_list, gap):
         for c in chosen_list:
@@ -222,20 +255,26 @@ def pick(
             break
         if window.end - window.start < min_s:
             continue
+        if _region_full(window):
+            continue
         if any(window.start < c.end and window.end > c.start for c in chosen):
             continue
         if _too_close(window, chosen, min_gap):
             continue
         chosen.append(window)
+        _remember(window)
     if len(chosen) < count:
         for window in pool:
             if len(chosen) >= count:
                 break
+            if _region_full(window):
+                continue
             if any(abs(window.start - c.start) < 1.0 for c in chosen):
                 continue
             if any(window.start < c.end and window.end > c.start for c in chosen):
                 continue
             chosen.append(window)
+            _remember(window)
     if len(chosen) < count:
         for window in candidates:
             if len(chosen) >= count:
