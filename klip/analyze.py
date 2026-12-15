@@ -15,6 +15,29 @@ AUDIO_STEP = 0.25      # saniye
 VIDEO_FPS = 8          # analiz kare hızı
 FRAME_W, FRAME_H = 96, 54
 
+# Uzun videoda tüm video yerine, baştan sona eşit aralıklı örnek bölgeler
+# analiz edilir; böylece süre makul kalır, klipler yine videonun her yerinden gelir.
+LONG_VIDEO_SECONDS = 1200.0
+SAMPLE_REGION_S = 180.0
+SAMPLE_REGION_COUNT = 12
+
+
+def sample_regions(
+    duration: float,
+    region_len: float = SAMPLE_REGION_S,
+    count: int = SAMPLE_REGION_COUNT,
+) -> list[tuple[float, float]]:
+    """Videonun başından sonuna eşit aralıklı örnek bölgeler (saniye)."""
+    if duration <= 0:
+        return []
+    length = min(float(region_len), float(duration))
+    count = max(1, int(count))
+    if count == 1 or length >= duration:
+        return [(0.0, round(min(duration, length), 2))]
+    span = max(0.0, float(duration) - length)
+    starts = [span * i / (count - 1) for i in range(count)]
+    return [(round(a, 2), round(min(duration, a + length), 2)) for a in starts]
+
 
 @dataclass
 class ScoreTrack:
@@ -55,10 +78,16 @@ def _normalise(values: list[float], low_pct: float = 0.10, high_pct: float = 0.9
     return [min(1.0, max(0.0, (v - low) / (high - low))) for v in values]
 
 
-def _decode_raw(path: Path, work_dir: Path | None = None) -> tuple[bytes, bytes] | None:
+def _decode_raw(
+    path: Path,
+    work_dir: Path | None = None,
+    start: float | None = None,
+    length: float | None = None,
+) -> tuple[bytes, bytes] | None:
     """Tek ffmpeg geçişi: ses (16 kHz mono) ve gri kareler (8 fps, 96x54).
 
     Video bir kez çözülür; hem ses hem görüntü ölçümü aynı geçişten gelir.
+    start/length verilirse yalnız o bölüm çözülür.
     """
     temp = Path(work_dir) if work_dir else Path(tempfile.mkdtemp(prefix="klip-raw-"))
     temp.mkdir(parents=True, exist_ok=True)
@@ -68,13 +97,18 @@ def _decode_raw(path: Path, work_dir: Path | None = None) -> tuple[bytes, bytes]
         f"[0:v]fps={VIDEO_FPS},scale={FRAME_W}:{FRAME_H},format=gray[v];"
         "[0:a]aresample=16000,aformat=sample_fmts=s16:channel_layouts=mono[a]"
     )
-    process = subprocess.run(
-        [config.ffmpeg(), "-v", "error", "-i", str(path),
-         "-filter_complex", graph,
-         "-map", "[v]", "-f", "rawvideo", "-pix_fmt", "gray", "-y", str(video_raw),
-         "-map", "[a]", "-f", "s16le", "-y", str(audio_raw)],
-        capture_output=True, text=True,
-    )
+    command = [config.ffmpeg(), "-v", "error"]
+    if start is not None:
+        command += ["-ss", f"{float(start):.3f}"]
+    if length is not None:
+        command += ["-t", f"{float(length):.3f}"]
+    command += [
+        "-i", str(path),
+        "-filter_complex", graph,
+        "-map", "[v]", "-f", "rawvideo", "-pix_fmt", "gray", "-y", str(video_raw),
+        "-map", "[a]", "-f", "s16le", "-y", str(audio_raw),
+    ]
+    process = subprocess.run(command, capture_output=True, text=True)
     result = None
     if process.returncode == 0 and video_raw.is_file() and audio_raw.is_file():
         result = (video_raw.read_bytes(), audio_raw.read_bytes())
@@ -228,19 +262,64 @@ def build_track(
     duration: float,
     words: list | None = None,
     work_dir: Path | None = None,
+    regions: list[tuple[float, float]] | None = None,
 ) -> ScoreTrack:
-    """Ses + hareket/sahne + (varsa) konuşma puanlarını birleştir."""
+    """Ses + hareket/sahne + (varsa) konuşma puanlarını birleştir.
+
+    regions verilirse yalnız bu bölgeler çözülür; diğer zamanlar 0 puan alır.
+    """
     step = AUDIO_STEP
     bucket_count = max(1, int(math.ceil(duration / step)))
 
-    raw = _decode_raw(path, work_dir)
-    if raw is not None:
-        levels = _levels_from_pcm(raw[1])
-        motion, times, cuts, centers, flat = _frames_from_raw(raw[0])
+    if regions is None:
+        raw = _decode_raw(path, work_dir)
+        if raw is not None:
+            levels = _levels_from_pcm(raw[1])
+            motion, times, cuts, centers, flat = _frames_from_raw(raw[0])
+            flat_pts = list(zip(times, flat))
+        else:
+            # Tek geçiş başarısız olduysa (ses yok gibi) eski iki geçişe dön.
+            levels = audio_levels(path, duration)
+            motion, times, cuts, centers, flat = motion_and_center(path, duration)
+            flat_pts = list(zip(times, flat))
     else:
-        # Tek geçiş başarısız olduysa (ses yok gibi) eski iki geçişe dön.
-        levels = audio_levels(path, duration)
-        motion, times, cuts, centers, flat = motion_and_center(path, duration)
+        levels = [-90.0] * bucket_count
+        motion, times, cuts = [], [], []
+        flat_pts: list[tuple[float, float]] = []
+        center_array = [0.5] * (int(duration * VIDEO_FPS) + 4)
+        temp = Path(work_dir) if work_dir else Path(tempfile.mkdtemp(prefix="klip-raw-"))
+        temp.mkdir(parents=True, exist_ok=True)
+        got = False
+        try:
+            for start_at, stop_at in regions:
+                piece = _decode_raw(path, temp, start_at, max(0.5, stop_at - start_at))
+                if piece is None:
+                    continue
+                got = True
+                rlevels = _levels_from_pcm(piece[1])
+                offset = int(round(start_at / step))
+                for k, value in enumerate(rlevels):
+                    idx = offset + k
+                    if 0 <= idx < bucket_count:
+                        levels[idx] = value
+                rmot, rtimes, rcuts, rcenters, rflat = _frames_from_raw(piece[0])
+                motion.extend(rmot)
+                times.extend(start_at + t for t in rtimes)
+                cuts.extend(start_at + t for t in rcuts)
+                flat_pts.extend((start_at + t, v) for t, v in zip(rtimes, rflat))
+                for t, value in zip(rtimes, rcenters):
+                    idx = int(round((start_at + t) * VIDEO_FPS))
+                    if 0 <= idx < len(center_array):
+                        center_array[idx] = value
+        finally:
+            if not work_dir:
+                shutil.rmtree(temp, ignore_errors=True)
+        if got:
+            centers = center_array
+        else:
+            levels = audio_levels(path, duration)
+            motion, times, cuts, centers, flat = motion_and_center(path, duration)
+            flat_pts = list(zip(times, flat))
     audio_norm = _normalise(levels)
     audio = (audio_norm + [0.0] * bucket_count)[:bucket_count]
     # Ani yükselmeler (bağırma, gülme, tepki) için fark sinyali.
@@ -271,7 +350,7 @@ def build_track(
     cut_density = _normalise(cut_density)
     motion_norm = _normalise(motion_buckets)
     flat_buckets = [0.0] * bucket_count
-    for value, t in zip(flat, times):
+    for t, value in flat_pts:
         idx = min(bucket_count - 1, int(t / step))
         flat_buckets[idx] = max(flat_buckets[idx], value)
     video_signal = [
