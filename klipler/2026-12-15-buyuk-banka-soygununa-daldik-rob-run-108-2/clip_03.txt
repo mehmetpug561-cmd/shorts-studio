@@ -1,0 +1,16 @@
+Klip: clip_03.mp4
+Başlangıç: 2165.14 sn
+Bitiş: 2182.52 sn
+Süre: 34.77 sn
+Puan: 0.5485
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 2165.1-2182.5 sn (zoom)
+Kanca yazısı: ölürsek Bir daha onu hiç
+Kapanış sorusu: SEN NEDEN SANIYORSUN?
+Başa alınan parça: 1 (heyecan 0.74)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

@@ -1,0 +1,18 @@
+Klip: clip_01.mp4
+Başlangıç: 685.85 sn
+Bitiş: 697.86 sn
+Süre: 19.77 sn
+Puan: 0.5904
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 3
+Parça 1: 2081.0-2085.1 sn
+Parça 2: 685.9-697.9 sn
+Parça 3: 4177.1-4181.1 sn (zoom)
+Kanca yazısı: gelder ne oluyor lan ben
+Kapanış sorusu: SENCE SEBEBİ NE?
+Başa alınan parça: 1 (heyecan 0.85)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

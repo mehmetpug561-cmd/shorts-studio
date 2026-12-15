@@ -1,0 +1,16 @@
+Klip: clip_07.mp4
+Başlangıç: 4206.74 sn
+Bitiş: 4217.20 sn
+Süre: 20.93 sn
+Puan: 0.5855
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 4206.7-4217.2 sn (zoom)
+Kanca yazısı: kilitliyse ortalık karışır Üstten de
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.82)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

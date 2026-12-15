@@ -1,0 +1,16 @@
+Klip: clip_10.mp4
+Başlangıç: 5751.48 sn
+Bitiş: 5762.92 sn
+Süre: 22.90 sn
+Puan: 0.5801
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 5751.5-5762.9 sn (zoom)
+Kanca yazısı: Allah ım ben de koyayım
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.81)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

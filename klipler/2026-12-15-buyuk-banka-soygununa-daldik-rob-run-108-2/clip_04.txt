@@ -1,0 +1,16 @@
+Klip: clip_04.mp4
+Başlangıç: 2651.40 sn
+Bitiş: 2663.20 sn
+Süre: 23.60 sn
+Puan: 0.5856
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 2651.4-2663.2 sn (zoom)
+Kanca yazısı: Hiç çalınmıyor herhalde
+Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
+Başa alınan parça: 1 (heyecan 0.79)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
