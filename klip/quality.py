@@ -47,6 +47,24 @@ def _silent_seconds(path: Path) -> float:
     return _parse_segments(process.stderr, "silence_start", "silence_end")
 
 
+def _tail_audio_db(path: Path, duration: float) -> float | None:
+    """Son 2 saniyedeki ortalama ses seviyesi (dB). Ölçülemezse None."""
+    start = max(0.0, duration - 2.0)
+    process = subprocess.run(
+        [config.ffmpeg(), "-hide_banner", "-ss", f"{start:.2f}", "-t", "2",
+         "-i", str(path), "-vn", "-af", "volumedetect", "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    for line in process.stderr.splitlines():
+        if "mean_volume:" not in line:
+            continue
+        try:
+            return float(line.split("mean_volume:")[1].split("dB")[0].strip())
+        except (IndexError, ValueError):
+            continue
+    return None
+
+
 def _frame(path: Path, target: Path, at: float) -> bool:
     process = subprocess.run(
         [config.ffmpeg(), "-y", "-v", "error", "-ss", f"{max(0.0, at):.2f}",
@@ -94,16 +112,27 @@ def inspect(
     if audio is None:
         notes.append("Klipte ses yok.")
 
+    video_duration = float(video.get("duration") or duration) if video else duration
+    audio_duration = float(audio.get("duration") or duration) if audio else 0.0
+    if audio is not None and video_duration > 0 and audio_duration < video_duration - 0.5:
+        problems.append(
+            f"Ses akışı kısa: {audio_duration:.2f} sn (video {video_duration:.2f} sn)."
+        )
+
     black = _black_seconds(path)
     if duration > 0 and black / duration > BLACK_RATIO_MAX:
         problems.append(f"Klipte çok siyah kare var: {black:.1f} sn.")
 
+    tail_db: float | None = None
     if audio is not None:
         silent = _silent_seconds(path)
         if duration > 0 and silent >= max(0.0, duration - 1.5):
             notes.append("Klibin tamamı sessiz.")
         elif silent > duration * 0.5:
             notes.append(f"Uzun sessizlik: {silent:.1f} sn.")
+        tail_db = _tail_audio_db(path, video_duration or duration)
+        if tail_db is None or tail_db <= -50.0:
+            notes.append("Son 2 saniyede ses yok.")
 
     frame_path = out_dir / f"clip_{index:02d}_frame.jpg"
     if _frame(path, frame_path, min(1.0, duration / 3 if duration else 1.0)):
@@ -118,5 +147,8 @@ def inspect(
         "frame": frame_name,
         "resolution": f"{width}x{height}",
         "duration": round(duration, 2),
+        "video_duration": round(video_duration, 2),
+        "audio_duration": round(audio_duration, 2),
+        "tail_audio_db": None if tail_db is None else round(tail_db, 1),
         "black_seconds": round(black, 2),
     }
