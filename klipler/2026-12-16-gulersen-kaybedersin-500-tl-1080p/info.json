@@ -1,0 +1,119 @@
+{
+  "source_url": "https://www.swisstransfer.com/dl/01a28043-6e4d-7e1c-9ebf-f180a8b66b65",
+  "source_duration": 1420.02,
+  "clip_count": 1,
+  "requested_min": 10.0,
+  "requested_max": 60.0,
+  "created_at": "2026-12-16T19:31:08",
+  "whisper_note": "Whisper: 3537 kelime zamanlandı (Türkçe). Uzun video: 12 bölge (36 dk) analiz edildi; klipler farklı bölgelerden seçilir.",
+  "whisper_lang": "tr",
+  "analysis_regions": [
+    [
+      0.0,
+      180.0
+    ],
+    [
+      112.73,
+      292.73
+    ],
+    [
+      225.46,
+      405.46
+    ],
+    [
+      338.19,
+      518.19
+    ],
+    [
+      450.92,
+      630.92
+    ],
+    [
+      563.64,
+      743.64
+    ],
+    [
+      676.37,
+      856.37
+    ],
+    [
+      789.1,
+      969.1
+    ],
+    [
+      901.83,
+      1081.83
+    ],
+    [
+      1014.56,
+      1194.56
+    ],
+    [
+      1127.29,
+      1307.29
+    ],
+    [
+      1240.02,
+      1420.02
+    ]
+  ],
+  "scene_check": {
+    "samples": 1080,
+    "page_samples": 0,
+    "game_samples": 132,
+    "page_ranges": []
+  },
+  "hook_override": false,
+  "clips": [
+    {
+      "index": 1,
+      "file": "clip_01.mp4",
+      "note": "clip_01.txt",
+      "start": 967.82,
+      "end": 1019.92,
+      "duration": 55.57,
+      "score": 0.2662,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 790.24,
+          "end": 793.84,
+          "duration": 3.6,
+          "zoom": false
+        },
+        {
+          "start": 967.82,
+          "end": 1019.92,
+          "duration": 52.1,
+          "zoom": true
+        }
+      ],
+      "part_count": 2,
+      "zoom_part": 2,
+      "hook": "Burada da bir metreden 2",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.711,
+      "size_mb": 41.57,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_01_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 55.57,
+        "video_duration": 55.57,
+        "audio_duration": 55.55,
+        "tail_audio_db": -19.3,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_01_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_01.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_01.mp4"
+    }
+  ],
+  "elapsed_seconds": 748.9
+}
