@@ -175,7 +175,7 @@ YCbCr Matrix: TV.709
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Hook,Archivo Black,96,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,8,0,8,60,60,300,1
 Style: Sub,Archivo Black,86,&H00FFFFFF,{ACCENT_DIM},&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,7,0,2,50,50,430,1
-Style: Close,Archivo Black,74,&H00FFFFFF,&H00FFFFFF,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,6,0,8,60,60,740,1
+Style: Close,Archivo Black,74,&H00060812,&H00060812,&H00060812,&H00000000,0,0,0,0,100,100,0,0,1,6,0,8,60,60,740,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -288,7 +288,10 @@ def render_clip(
     if zoom and zoom > 0:
         frames = max(2, int(round(duration * config.FPS)))
         top = 1.0 + float(zoom)
+        # zoompan d=1 her giriş karesi için bir kare üretir. Kaynak 60 fps ise
+        # çıkış 30 fps'te iki kat uzar; önce fps'i 30'a sabitle.
         zoom_chain = (
+            f"fps={config.FPS},"
             f"zoompan=z='min(1+{zoom:.4f}*on/{frames},{top:.4f})'"
             f":x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1"
             f":s={config.WIDTH}x{config.HEIGHT}:fps={config.FPS},"
@@ -342,6 +345,7 @@ def render_clip(
                 "-ss", f"{start:.3f}", "-t", f"{duration:.3f}", "-i", str(source),
                 "-filter_complex", graph_text, "-map", "[vout]", "-map", "0:a?",
                 "-af", af,
+                "-t", f"{duration:.3f}",
                 "-r", str(config.FPS),
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
                 "-pix_fmt", "yuv420p", "-profile:v", "high",
