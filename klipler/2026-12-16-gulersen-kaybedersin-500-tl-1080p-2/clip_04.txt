@@ -1,0 +1,16 @@
+Klip: clip_04.mp4
+Başlangıç: 497.37 sn
+Bitiş: 509.78 sn
+Süre: 12.41 sn
+Puan: 0.3956
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 497.4-509.8 sn (zoom)
+Kanca yazısı: Mervan Mervon bunu bunu yaptırırken
+Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
+Başa alınan parça: 1 (heyecan 0.75)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

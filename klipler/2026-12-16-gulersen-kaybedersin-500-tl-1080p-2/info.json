@@ -1,0 +1,508 @@
+{
+  "source_url": "https://www.swisstransfer.com/dl/01a28043-6e4d-7e1c-9ebf-f180a8b66b65",
+  "source_duration": 1420.02,
+  "clip_count": 10,
+  "requested_min": 10.0,
+  "requested_max": 60.0,
+  "created_at": "2026-12-16T20:24:50",
+  "whisper_note": "Whisper: 3546 kelime zamanlandı (Türkçe). Uzun video: 12 bölge (36 dk) analiz edildi; klipler farklı bölgelerden seçilir.",
+  "whisper_lang": "tr",
+  "analysis_regions": [
+    [
+      0.0,
+      180.0
+    ],
+    [
+      112.73,
+      292.73
+    ],
+    [
+      225.46,
+      405.46
+    ],
+    [
+      338.19,
+      518.19
+    ],
+    [
+      450.92,
+      630.92
+    ],
+    [
+      563.64,
+      743.64
+    ],
+    [
+      676.37,
+      856.37
+    ],
+    [
+      789.1,
+      969.1
+    ],
+    [
+      901.83,
+      1081.83
+    ],
+    [
+      1014.56,
+      1194.56
+    ],
+    [
+      1127.29,
+      1307.29
+    ],
+    [
+      1240.02,
+      1420.02
+    ]
+  ],
+  "scene_check": {
+    "samples": 1080,
+    "page_samples": 0,
+    "game_samples": 132,
+    "game_ratio": 0.122,
+    "game_video": false,
+    "page_ranges": []
+  },
+  "hook_override": false,
+  "clips": [
+    {
+      "index": 1,
+      "file": "clip_01.mp4",
+      "note": "clip_01.txt",
+      "start": 10.58,
+      "end": 22.0,
+      "duration": 15.1,
+      "score": 0.3901,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 732.11,
+          "end": 736.01,
+          "duration": 3.9,
+          "zoom": false
+        },
+        {
+          "start": 10.58,
+          "end": 22.0,
+          "duration": 11.42,
+          "zoom": true
+        }
+      ],
+      "part_count": 2,
+      "zoom_part": 2,
+      "hook": "Bak bana böyle bir şeyden",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.774,
+      "size_mb": 8.45,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_01_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 15.1,
+        "video_duration": 15.1,
+        "audio_duration": 15.1,
+        "tail_audio_db": -20.0,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_01_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_01.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_01.mp4"
+    },
+    {
+      "index": 2,
+      "file": "clip_02.mp4",
+      "note": "clip_02.txt",
+      "start": 236.39,
+      "end": 248.13,
+      "duration": 11.74,
+      "score": 0.4959,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 236.39,
+          "end": 248.13,
+          "duration": 11.74,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Her insan Sen elini tutuyorsun",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.781,
+      "size_mb": 6.12,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_02_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 11.74,
+        "video_duration": 11.73,
+        "audio_duration": 11.74,
+        "tail_audio_db": -22.6,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_02_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_02.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_02.mp4"
+    },
+    {
+      "index": 3,
+      "file": "clip_03.mp4",
+      "note": "clip_03.txt",
+      "start": 388.87,
+      "end": 399.01,
+      "duration": 10.14,
+      "score": 0.4195,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 388.87,
+          "end": 399.01,
+          "duration": 10.14,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Sen Sen böyle böyle misin",
+      "closing": "SENCE SEBEBİ NE?",
+      "lead_part": 1,
+      "lead_excitement": 0.671,
+      "size_mb": 4.22,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_03_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 10.14,
+        "video_duration": 10.13,
+        "audio_duration": 10.14,
+        "tail_audio_db": -18.2,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_03_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_03.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_03.mp4"
+    },
+    {
+      "index": 4,
+      "file": "clip_04.mp4",
+      "note": "clip_04.txt",
+      "start": 497.37,
+      "end": 509.78,
+      "duration": 12.41,
+      "score": 0.3956,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 497.37,
+          "end": 509.78,
+          "duration": 12.41,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Mervan Mervon bunu bunu yaptırırken",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.749,
+      "size_mb": 6.03,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_04_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 12.41,
+        "video_duration": 12.4,
+        "audio_duration": 12.41,
+        "tail_audio_db": -25.0,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_04_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_04.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_04.mp4"
+    },
+    {
+      "index": 5,
+      "file": "clip_05.mp4",
+      "note": "clip_05.txt",
+      "start": 616.49,
+      "end": 633.84,
+      "duration": 17.37,
+      "score": 0.3808,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 616.49,
+          "end": 633.84,
+          "duration": 17.35,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Senin Hee senin manten manten",
+      "closing": "SENCE SEBEBİ NE?",
+      "lead_part": 1,
+      "lead_excitement": 0.679,
+      "size_mb": 7.32,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_05_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 17.37,
+        "video_duration": 17.37,
+        "audio_duration": 17.35,
+        "tail_audio_db": -25.6,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_05_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_05.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_05.mp4"
+    },
+    {
+      "index": 6,
+      "file": "clip_06.mp4",
+      "note": "clip_06.txt",
+      "start": 695.41,
+      "end": 711.49,
+      "duration": 16.08,
+      "score": 0.4228,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 695.41,
+          "end": 711.49,
+          "duration": 16.08,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Gulersen Kaybedersin",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.733,
+      "size_mb": 11.84,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_06_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 16.08,
+        "video_duration": 16.07,
+        "audio_duration": 16.08,
+        "tail_audio_db": -27.9,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_06_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_06.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_06.mp4"
+    },
+    {
+      "index": 7,
+      "file": "clip_07.mp4",
+      "note": "clip_07.txt",
+      "start": 813.41,
+      "end": 829.25,
+      "duration": 15.84,
+      "score": 0.5102,
+      "reasons": [
+        "sahne değişimi ve hareket yoğun",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 813.41,
+          "end": 829.25,
+          "duration": 15.84,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "bittikten bittikten sonra sonra burada",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.699,
+      "size_mb": 10.12,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_07_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 15.84,
+        "video_duration": 15.83,
+        "audio_duration": 15.84,
+        "tail_audio_db": -20.0,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_07_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_07.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_07.mp4"
+    },
+    {
+      "index": 8,
+      "file": "clip_08.mp4",
+      "note": "clip_08.txt",
+      "start": 903.64,
+      "end": 913.66,
+      "duration": 10.03,
+      "score": 0.4264,
+      "reasons": [
+        "sahne değişimi ve hareket yoğun",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 903.64,
+          "end": 913.66,
+          "duration": 10.02,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "da da 8 8 10",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.631,
+      "size_mb": 6.32,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_08_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 10.03,
+        "video_duration": 10.03,
+        "audio_duration": 10.02,
+        "tail_audio_db": -18.9,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_08_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_08.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_08.mp4"
+    },
+    {
+      "index": 9,
+      "file": "clip_09.mp4",
+      "note": "clip_09.txt",
+      "start": 1057.58,
+      "end": 1069.8,
+      "duration": 12.23,
+      "score": 0.474,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 1057.58,
+          "end": 1069.8,
+          "duration": 12.22,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "dört dört kişiden kişiden biri",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.736,
+      "size_mb": 7.48,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_09_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 12.23,
+        "video_duration": 12.23,
+        "audio_duration": 12.22,
+        "tail_audio_db": -17.9,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_09_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_09.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_09.mp4"
+    },
+    {
+      "index": 10,
+      "file": "clip_10.mp4",
+      "note": "clip_10.txt",
+      "start": 1134.25,
+      "end": 1144.92,
+      "duration": 10.67,
+      "score": 0.4074,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 1134.25,
+          "end": 1144.92,
+          "duration": 10.67,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "ya böyle Ben de tabiim",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.684,
+      "size_mb": 5.07,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_10_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 10.67,
+        "video_duration": 10.67,
+        "audio_duration": 10.67,
+        "tail_audio_db": -24.2,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_10_frame.jpg",
+      "url": "/output/gulersen-kaybedersin-500-tl-1080p/clip_10.mp4",
+      "download_url": "/download-output/gulersen-kaybedersin-500-tl-1080p/clip_10.mp4"
+    }
+  ],
+  "elapsed_seconds": 1278.7
+}

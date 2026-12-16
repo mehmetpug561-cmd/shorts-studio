@@ -1,0 +1,17 @@
+Klip: clip_01.mp4
+Başlangıç: 10.58 sn
+Bitiş: 22.00 sn
+Süre: 15.10 sn
+Puan: 0.3901
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 2
+Parça 1: 732.1-736.0 sn
+Parça 2: 10.6-22.0 sn (zoom)
+Kanca yazısı: Bak bana böyle bir şeyden
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.77)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

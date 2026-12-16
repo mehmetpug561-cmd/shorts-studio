@@ -1,0 +1,16 @@
+Klip: clip_03.mp4
+Başlangıç: 388.87 sn
+Bitiş: 399.01 sn
+Süre: 10.14 sn
+Puan: 0.4195
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 388.9-399.0 sn (zoom)
+Kanca yazısı: Sen Sen böyle böyle misin
+Kapanış sorusu: SENCE SEBEBİ NE?
+Başa alınan parça: 1 (heyecan 0.67)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

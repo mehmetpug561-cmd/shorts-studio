@@ -1,0 +1,16 @@
+Klip: clip_08.mp4
+Başlangıç: 903.64 sn
+Bitiş: 913.66 sn
+Süre: 10.03 sn
+Puan: 0.4264
+Neden seçildi: sahne değişimi ve hareket yoğun, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 903.6-913.7 sn (zoom)
+Kanca yazısı: da da 8 8 10
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.63)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
