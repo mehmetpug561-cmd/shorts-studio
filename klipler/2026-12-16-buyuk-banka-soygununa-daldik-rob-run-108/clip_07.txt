@@ -1,14 +1,14 @@
-Klip: clip_04.mp4
-Başlangıç: 602.06 sn
-Bitiş: 615.26 sn
-Süre: 13.20 sn
-Puan: 0.4419
+Klip: clip_07.mp4
+Başlangıç: 4201.47 sn
+Bitiş: 4215.92 sn
+Süre: 14.47 sn
+Puan: 0.5994
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 1
-Parça 1: 602.1-615.3 sn (zoom)
-Kanca yazısı: I ve suggested Detective Dresden
+Parça 1: 4201.5-4215.9 sn (zoom)
+Kanca yazısı: Üstten de kisli kapının arkasında
 Kapanış sorusu: SENCE BU DOĞRU MU?
-Başa alınan parça: 1 (heyecan 0.72)
+Başa alınan parça: 1 (heyecan 0.81)
 Altyazı: var
 Kalite: geçti
 

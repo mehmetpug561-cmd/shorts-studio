@@ -1,12 +1,12 @@
-Klip: clip_03.mp4
-Başlangıç: 523.52 sn
-Bitiş: 535.54 sn
-Süre: 12.10 sn
-Puan: 0.4900
+Klip: clip_09.mp4
+Başlangıç: 5278.66 sn
+Bitiş: 5289.62 sn
+Süre: 10.97 sn
+Puan: 0.5177
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 1
-Parça 1: 523.5-535.5 sn (zoom)
-Kanca yazısı: about 4 am this morning
+Parça 1: 5278.7-5289.6 sn (zoom)
+Kanca yazısı: ben seyfi aldım 2 tane
 Kapanış sorusu: SENCE BU DOĞRU MU?
 Başa alınan parça: 1 (heyecan 0.77)
 Altyazı: var

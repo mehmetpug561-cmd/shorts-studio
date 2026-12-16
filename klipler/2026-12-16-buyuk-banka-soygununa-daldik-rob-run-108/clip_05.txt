@@ -1,14 +1,14 @@
-Klip: clip_01.mp4
-Başlangıç: 239.63 sn
-Bitiş: 251.22 sn
-Süre: 11.60 sn
-Puan: 0.4701
+Klip: clip_05.mp4
+Başlangıç: 3271.21 sn
+Bitiş: 3281.37 sn
+Süre: 10.17 sn
+Puan: 0.5767
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 1
-Parça 1: 239.6-251.2 sn (zoom)
-Kanca yazısı: vallayı keşke koymasaydınız hiç korku
+Parça 1: 3271.2-3281.4 sn (zoom)
+Kanca yazısı: Tam şey değil mi böyle
 Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
-Başa alınan parça: 1 (heyecan 0.68)
+Başa alınan parça: 1 (heyecan 0.79)
 Altyazı: var
 Kalite: geçti
 

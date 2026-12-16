@@ -1,0 +1,16 @@
+Klip: clip_10.mp4
+Başlangıç: 5751.54 sn
+Bitiş: 5763.96 sn
+Süre: 12.43 sn
+Puan: 0.5738
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 5751.5-5764.0 sn (zoom)
+Kanca yazısı: Allah ım ben de koyayım
+Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
+Başa alınan parça: 1 (heyecan 0.82)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

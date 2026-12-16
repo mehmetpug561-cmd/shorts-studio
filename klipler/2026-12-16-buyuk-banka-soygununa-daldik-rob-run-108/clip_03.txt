@@ -1,0 +1,16 @@
+Klip: clip_03.mp4
+Başlangıç: 2165.72 sn
+Bitiş: 2177.57 sn
+Süre: 11.87 sn
+Puan: 0.5727
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 2165.7-2177.6 sn (zoom)
+Kanca yazısı: bir daha onu hiç yapmayacağım
+Kapanış sorusu: SEN NEDEN SANIYORSUN?
+Başa alınan parça: 1 (heyecan 0.78)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

@@ -1,0 +1,16 @@
+Klip: clip_02.mp4
+Başlangıç: 1709.92 sn
+Bitiş: 1725.26 sn
+Süre: 15.34 sn
+Puan: 0.5615
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 1709.9-1725.3 sn (zoom)
+Kanca yazısı: bu tip durumda harbiden şu
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.77)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

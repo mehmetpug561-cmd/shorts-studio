@@ -1,0 +1,517 @@
+{
+  "source_url": "https://www.swisstransfer.com/dl/01a2798f-e124-7000-a997-0c8e663ba771",
+  "source_duration": 5887.44,
+  "clip_count": 10,
+  "requested_min": 10.0,
+  "requested_max": 60.0,
+  "created_at": "2026-12-16T16:30:02",
+  "whisper_note": "Whisper: 3986 kelime zamanlandı (Türkçe). Uzun video: 12 bölge (36 dk) analiz edildi; klipler farklı bölgelerden seçilir.",
+  "whisper_lang": "tr",
+  "analysis_regions": [
+    [
+      0.0,
+      180.0
+    ],
+    [
+      518.86,
+      698.86
+    ],
+    [
+      1037.72,
+      1217.72
+    ],
+    [
+      1556.58,
+      1736.58
+    ],
+    [
+      2075.43,
+      2255.43
+    ],
+    [
+      2594.29,
+      2774.29
+    ],
+    [
+      3113.15,
+      3293.15
+    ],
+    [
+      3632.01,
+      3812.01
+    ],
+    [
+      4150.87,
+      4330.87
+    ],
+    [
+      4669.73,
+      4849.73
+    ],
+    [
+      5188.58,
+      5368.58
+    ],
+    [
+      5707.44,
+      5887.44
+    ]
+  ],
+  "scene_check": {
+    "samples": 1080,
+    "page_samples": 14,
+    "game_samples": 826,
+    "page_ranges": [
+      [
+        22.0,
+        48.0
+      ]
+    ]
+  },
+  "hook_override": false,
+  "clips": [
+    {
+      "index": 1,
+      "file": "clip_01.mp4",
+      "note": "clip_01.txt",
+      "start": 686.45,
+      "end": 697.63,
+      "duration": 18.92,
+      "score": 0.5781,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 2080.99,
+          "end": 2085.07,
+          "duration": 4.08,
+          "zoom": false
+        },
+        {
+          "start": 686.45,
+          "end": 697.63,
+          "duration": 11.18,
+          "zoom": false
+        },
+        {
+          "start": 4159.99,
+          "end": 4163.97,
+          "duration": 3.98,
+          "zoom": true
+        }
+      ],
+      "part_count": 3,
+      "zoom_part": 3,
+      "hook": "Ben laglandım",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.849,
+      "size_mb": 11.32,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_01_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 18.92,
+        "video_duration": 18.9,
+        "audio_duration": 18.92,
+        "tail_audio_db": -18.5,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_01_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_01.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_01.mp4"
+    },
+    {
+      "index": 2,
+      "file": "clip_02.mp4",
+      "note": "clip_02.txt",
+      "start": 1709.92,
+      "end": 1725.26,
+      "duration": 15.34,
+      "score": 0.5615,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 1709.92,
+          "end": 1725.26,
+          "duration": 15.34,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "bu tip durumda harbiden şu",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.765,
+      "size_mb": 10.36,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_02_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 15.34,
+        "video_duration": 15.33,
+        "audio_duration": 15.34,
+        "tail_audio_db": -21.5,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_02_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_02.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_02.mp4"
+    },
+    {
+      "index": 3,
+      "file": "clip_03.mp4",
+      "note": "clip_03.txt",
+      "start": 2165.72,
+      "end": 2177.57,
+      "duration": 11.87,
+      "score": 0.5727,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 2165.72,
+          "end": 2177.57,
+          "duration": 11.85,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "bir daha onu hiç yapmayacağım",
+      "closing": "SEN NEDEN SANIYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.782,
+      "size_mb": 10.13,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_03_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 11.87,
+        "video_duration": 11.87,
+        "audio_duration": 11.85,
+        "tail_audio_db": -19.4,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_03_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_03.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_03.mp4"
+    },
+    {
+      "index": 4,
+      "file": "clip_04.mp4",
+      "note": "clip_04.txt",
+      "start": 2651.32,
+      "end": 2662.58,
+      "duration": 11.27,
+      "score": 0.5776,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 2651.32,
+          "end": 2662.58,
+          "duration": 11.26,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Hiç çalınmıyor herhalde yanlış değilsem",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.79,
+      "size_mb": 8.11,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_04_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 11.27,
+        "video_duration": 11.27,
+        "audio_duration": 11.26,
+        "tail_audio_db": -23.0,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_04_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_04.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_04.mp4"
+    },
+    {
+      "index": 5,
+      "file": "clip_05.mp4",
+      "note": "clip_05.txt",
+      "start": 3271.21,
+      "end": 3281.37,
+      "duration": 10.17,
+      "score": 0.5767,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 3271.21,
+          "end": 3281.37,
+          "duration": 10.16,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Tam şey değil mi böyle",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.786,
+      "size_mb": 7.75,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_05_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 10.17,
+        "video_duration": 10.17,
+        "audio_duration": 10.16,
+        "tail_audio_db": -24.0,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_05_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_05.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_05.mp4"
+    },
+    {
+      "index": 6,
+      "file": "clip_06.mp4",
+      "note": "clip_06.txt",
+      "start": 3743.01,
+      "end": 3754.93,
+      "duration": 11.93,
+      "score": 0.5972,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 3743.01,
+          "end": 3754.93,
+          "duration": 11.92,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "burada hiç pusmadık mı",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.786,
+      "size_mb": 9.49,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_06_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 11.93,
+        "video_duration": 11.93,
+        "audio_duration": 11.92,
+        "tail_audio_db": -20.1,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_06_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_06.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_06.mp4"
+    },
+    {
+      "index": 7,
+      "file": "clip_07.mp4",
+      "note": "clip_07.txt",
+      "start": 4201.47,
+      "end": 4215.92,
+      "duration": 14.47,
+      "score": 0.5994,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 4201.47,
+          "end": 4215.92,
+          "duration": 14.45,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Üstten de kisli kapının arkasında",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.814,
+      "size_mb": 10.18,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_07_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 14.47,
+        "video_duration": 14.47,
+        "audio_duration": 14.45,
+        "tail_audio_db": -20.3,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_07_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_07.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_07.mp4"
+    },
+    {
+      "index": 8,
+      "file": "clip_08.mp4",
+      "note": "clip_08.txt",
+      "start": 4693.86,
+      "end": 4704.22,
+      "duration": 10.37,
+      "score": 0.5553,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 4693.86,
+          "end": 4704.22,
+          "duration": 10.36,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Bire niye basayım",
+      "closing": "SEN NEDEN SANIYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.778,
+      "size_mb": 8.26,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_08_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 10.37,
+        "video_duration": 10.37,
+        "audio_duration": 10.36,
+        "tail_audio_db": -23.5,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_08_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_08.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_08.mp4"
+    },
+    {
+      "index": 9,
+      "file": "clip_09.mp4",
+      "note": "clip_09.txt",
+      "start": 5278.66,
+      "end": 5289.62,
+      "duration": 10.97,
+      "score": 0.5177,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 5278.66,
+          "end": 5289.62,
+          "duration": 10.96,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "ben seyfi aldım 2 tane",
+      "closing": "SENCE BU DOĞRU MU?",
+      "lead_part": 1,
+      "lead_excitement": 0.766,
+      "size_mb": 4.93,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_09_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 10.97,
+        "video_duration": 10.97,
+        "audio_duration": 10.96,
+        "tail_audio_db": -16.5,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_09_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_09.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_09.mp4"
+    },
+    {
+      "index": 10,
+      "file": "clip_10.mp4",
+      "note": "clip_10.txt",
+      "start": 5751.54,
+      "end": 5763.96,
+      "duration": 12.43,
+      "score": 0.5738,
+      "reasons": [
+        "ses enerjisi yüksek",
+        "konuşma yoğun"
+      ],
+      "parts": [
+        {
+          "start": 5751.54,
+          "end": 5763.96,
+          "duration": 12.42,
+          "zoom": true
+        }
+      ],
+      "part_count": 1,
+      "zoom_part": 1,
+      "hook": "Allah ım ben de koyayım",
+      "closing": "SEN NE DÜŞÜNÜYORSUN?",
+      "lead_part": 1,
+      "lead_excitement": 0.82,
+      "size_mb": 7.32,
+      "check": {
+        "passed": true,
+        "problems": [],
+        "notes": [],
+        "frame": "clip_10_frame.jpg",
+        "resolution": "1080x1920",
+        "duration": 12.43,
+        "video_duration": 12.43,
+        "audio_duration": 12.42,
+        "tail_audio_db": -18.8,
+        "black_seconds": 0.0
+      },
+      "frame": "clip_10_frame.jpg",
+      "url": "/output/buyuk-banka-soygununa-daldik-rob-run-108/clip_10.mp4",
+      "download_url": "/download-output/buyuk-banka-soygununa-daldik-rob-run-108/clip_10.mp4"
+    }
+  ],
+  "elapsed_seconds": 1653.7
+}

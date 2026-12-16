@@ -1,0 +1,18 @@
+Klip: clip_01.mp4
+Başlangıç: 686.45 sn
+Bitiş: 697.63 sn
+Süre: 18.92 sn
+Puan: 0.5781
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 3
+Parça 1: 2081.0-2085.1 sn
+Parça 2: 686.5-697.6 sn
+Parça 3: 4160.0-4164.0 sn (zoom)
+Kanca yazısı: Ben laglandım
+Kapanış sorusu: SENCE BU DOĞRU MU?
+Başa alınan parça: 1 (heyecan 0.85)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

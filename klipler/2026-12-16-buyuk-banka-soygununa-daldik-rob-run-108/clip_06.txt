@@ -1,14 +1,14 @@
-Klip: clip_02.mp4
-Başlangıç: 359.30 sn
-Bitiş: 370.08 sn
-Süre: 10.80 sn
-Puan: 0.4784
+Klip: clip_06.mp4
+Başlangıç: 3743.01 sn
+Bitiş: 3754.93 sn
+Süre: 11.93 sn
+Puan: 0.5972
 Neden seçildi: ses enerjisi yüksek, konuşma yoğun
 Parça sayısı: 1
-Parça 1: 359.3-370.1 sn (zoom)
-Kanca yazısı: Neden olmasın zaten temizlenecek bir
-Kapanış sorusu: SEN NEDEN SANIYORSUN?
-Başa alınan parça: 1 (heyecan 0.71)
+Parça 1: 3743.0-3754.9 sn (zoom)
+Kanca yazısı: burada hiç pusmadık mı
+Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
+Başa alınan parça: 1 (heyecan 0.79)
 Altyazı: var
 Kalite: geçti
 
