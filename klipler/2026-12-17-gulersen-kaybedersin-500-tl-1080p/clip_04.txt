@@ -1,0 +1,16 @@
+Klip: clip_04.mp4
+Başlangıç: 497.39 sn
+Bitiş: 511.17 sn
+Süre: 13.78 sn
+Puan: 0.3803
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 497.4-511.2 sn (zoom)
+Kanca yazısı: Mervan ın gününü yaptırırken yani
+Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
+Başa alınan parça: 1 (heyecan 0.67)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

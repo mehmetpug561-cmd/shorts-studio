@@ -1,0 +1,18 @@
+Klip: clip_01.mp4
+Başlangıç: 10.58 sn
+Bitiş: 22.00 sn
+Süre: 19.39 sn
+Puan: 0.4819
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 3
+Parça 1: 10.6-22.0 sn
+Parça 2: 749.0-753.0 sn (zoom)
+Parça 3: 813.6-818.0 sn
+Kanca yazısı: 500 lira Peki telefon nasıl
+Kapanış sorusu: SEN NEDEN SANIYORSUN?
+Başa alınan parça: 1 (heyecan 0.71)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

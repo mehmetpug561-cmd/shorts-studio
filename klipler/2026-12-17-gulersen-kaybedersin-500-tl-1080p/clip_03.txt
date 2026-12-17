@@ -1,0 +1,16 @@
+Klip: clip_03.mp4
+Başlangıç: 238.27 sn
+Bitiş: 248.51 sn
+Süre: 10.24 sn
+Puan: 0.4732
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 238.3-248.5 sn (zoom)
+Kanca yazısı: Sen elini aldın mı
+Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
+Başa alınan parça: 1 (heyecan 0.76)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.

@@ -1,0 +1,16 @@
+Klip: clip_09.mp4
+Başlangıç: 1133.41 sn
+Bitiş: 1144.21 sn
+Süre: 10.80 sn
+Puan: 0.4082
+Neden seçildi: ses enerjisi yüksek, konuşma yoğun
+Parça sayısı: 1
+Parça 1: 1133.4-1144.2 sn (zoom)
+Kanca yazısı: Gulersen Kaybedersin
+Kapanış sorusu: SEN NE DÜŞÜNÜYORSUN?
+Başa alınan parça: 1 (heyecan 0.66)
+Altyazı: var
+Kalite: geçti
+
+Puan üç ölçümün ağırlıklı ortalamasıdır: ses enerjisi (ani yükselmeler dahil),
+sahne değişimi ve hareket yoğunluğu, varsa konuşma yoğunluğu.
