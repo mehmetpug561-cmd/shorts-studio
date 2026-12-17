@@ -23,6 +23,39 @@ class Word:
     end: float
 
 
+def _word_key(text: str) -> str:
+    """Karşılaştırma için noktalama ve büyük/küçük harf farkını siler."""
+    return "".join(ch for ch in (text or "").casefold() if ch.isalnum())
+
+
+def dedupe_words(words: list[Word]) -> list[Word]:
+    """Aynı anda söylenen aynı kelimenin kopyalarını atar.
+
+    Aynı ses iki kez transkripsiyonlanırsa (çakışan bölge, bölge sınırı)
+    kelime listesinde aynı kelime iki kez yer alır. Zamanı kesişen ve metni
+    aynı olan kopyalar tekilleştirilir; gerçek tekrarlar ("bu bu") korunur.
+    """
+    ordered = sorted(words, key=lambda item: (item.start, item.end))
+    kept: list[Word] = []
+    for word in ordered:
+        key = _word_key(word.text)
+        if not key:
+            continue
+        duplicate = False
+        for previous in reversed(kept[-8:]):
+            if word.start - previous.start > 0.6:
+                break
+            if _word_key(previous.text) != key:
+                continue
+            overlap = min(previous.end, word.end) - max(previous.start, word.start)
+            if overlap > 0.02 or abs(previous.start - word.start) <= 0.08:
+                duplicate = True
+                break
+        if not duplicate:
+            kept.append(word)
+    return kept
+
+
 def available() -> bool:
     try:
         import faster_whisper  # noqa: F401
@@ -71,6 +104,7 @@ def transcribe(
             text = (word.word or "").strip()
             if text:
                 words.append(Word(text, float(word.start), float(word.end)))
+    words = dedupe_words(words)
     return (words or None), detected
 
 
@@ -139,7 +173,7 @@ def transcribe_regions(
             done += span
     finally:
         shutil.rmtree(temp, ignore_errors=True)
-    words.sort(key=lambda item: item.start)
+    words = dedupe_words(words)
     if progress:
         progress(1.0, "Konuşma metni hazır.")
     return (words or None), detected

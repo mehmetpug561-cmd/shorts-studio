@@ -194,9 +194,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             f"{{\\fs{closing_size}\\fad(150,150)}}"
             f"{{\\1c{ACCENT}}}{closing_body}{{\\1c&H00FFFFFF&}}" + "\n"
         )
-    for group in caption_groups(words, start, end):
+    groups = caption_groups(words, start, end)
+    for index, group in enumerate(groups):
         begin = max(0.0, group[0].start - start - 0.08)
         finish = min(duration, group[-1].end - start + 0.25)
+        # Bir sonraki altyazı başlamadan bu satır bitsin: iki satır üst üste binmesin.
+        if index + 1 < len(groups):
+            next_begin = max(0.0, groups[index + 1][0].start - start - 0.08)
+            finish = min(finish, max(begin, next_begin))
         if finish <= begin:
             continue
         plain_words = [w.text for w in group]

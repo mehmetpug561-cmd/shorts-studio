@@ -27,16 +27,22 @@ def sample_regions(
     region_len: float = SAMPLE_REGION_S,
     count: int = SAMPLE_REGION_COUNT,
 ) -> list[tuple[float, float]]:
-    """Videonun başından sonuna eşit aralıklı örnek bölgeler (saniye)."""
+    """Videonun başından sonuna eşit, ÇAKIŞMASIZ örnek bölgeler (saniye).
+
+    Bölgeler üst üste binerse aynı konuşma iki kez yazıya çevrilir ve
+    altyazıda kelimeler tekrarlanır. Bu yüzden bölgeler birbirine değer
+    ama kesişmez.
+    """
     if duration <= 0:
         return []
-    length = min(float(region_len), float(duration))
     count = max(1, int(count))
-    if count == 1 or length >= duration:
-        return [(0.0, round(min(duration, length), 2))]
-    span = max(0.0, float(duration) - length)
-    starts = [span * i / (count - 1) for i in range(count)]
-    return [(round(a, 2), round(min(duration, a + length), 2)) for a in starts]
+    length = min(float(region_len), float(duration) / count)
+    if length <= 0:
+        return [(0.0, round(float(duration), 2))]
+    return [
+        (round(i * length, 2), round(min(float(duration), (i + 1) * length), 2))
+        for i in range(count)
+    ]
 
 
 @dataclass
