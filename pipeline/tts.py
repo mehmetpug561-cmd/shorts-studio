@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import re
 import subprocess
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -95,6 +96,15 @@ def _merge_short(sentences: list[str]) -> list[str]:
     return merged
 
 
+SYNTH_ATTEMPTS = 4
+SYNTH_DELAYS = (2.0, 5.0, 10.0)
+# Servis bir sesi reddederse sırayla denenecek yedek sesler.
+VOICE_FALLBACKS = {
+    "tr-TR-EmelNeural": ["tr-TR-AhmetNeural", "en-US-AvaMultilingualNeural"],
+    "tr-TR-AhmetNeural": ["tr-TR-EmelNeural", "en-US-AndrewMultilingualNeural"],
+}
+
+
 async def _synthesize(
     text: str, voice: str, rate: str, pitch: str, mp3_path: Path
 ) -> list[Word]:
@@ -116,6 +126,26 @@ async def _synthesize(
     if not words:
         raise RuntimeError("edge-tts kelime zamanlaması döndürmedi.")
     return words
+
+
+def _synthesize_retry(
+    text: str, voice: str, rate: str, pitch: str, mp3_path: Path, log=print
+) -> list[Word]:
+    """Tek cümleyi dener; bağlantı kapanırsa bekleyip yeniden dener."""
+    last_error: Exception | None = None
+    for attempt in range(SYNTH_ATTEMPTS):
+        try:
+            return asyncio.run(_synthesize(text, voice, rate, pitch, mp3_path))
+        except Exception as error:  # noqa: BLE001 - bağlantı hataları çeşitli
+            last_error = error
+            log(
+                f"  TTS hatası ({voice}, deneme {attempt + 1}/{SYNTH_ATTEMPTS}): "
+                f"{error}"
+            )
+            if attempt < len(SYNTH_DELAYS):
+                time.sleep(SYNTH_DELAYS[attempt])
+    assert last_error is not None
+    raise last_error
 
 
 def align_to_text(words: list[Word], text: str) -> list[Word]:
@@ -185,6 +215,7 @@ def _render(
     voice: str,
     delta: int,
     out_mp3: Path,
+    log=print,
 ) -> tuple[list[Word], float]:
     parts_dir = out_mp3.parent / "tts_parts"
     parts_dir.mkdir(parents=True, exist_ok=True)
@@ -193,8 +224,8 @@ def _render(
     offset = 0.0
     for index, (sentence, rate, pitch) in enumerate(plan):
         raw = parts_dir / f"raw_{index:02d}.mp3"
-        spoken = asyncio.run(
-            _synthesize(sentence, voice, _rate(rate + delta), pitch, raw)
+        spoken = _synthesize_retry(
+            sentence, voice, _rate(rate + delta), pitch, raw, log=log
         )
         # Parça sonundaki sessizliği kırp; kelime zamanları yeni süreye kayar.
         part = parts_dir / f"part_{index:02d}.mp3"
@@ -234,24 +265,18 @@ def _render(
     return align_to_text(words, full_text), duration
 
 
-def narrate(
-    text: str,
+def _narrate_voice(
+    plan: list[tuple[str, int, str]],
+    voice: str,
     out_mp3: Path,
-    voice: str = config.DEFAULT_VOICE,
-    target: float = config.TARGET_DURATION,
+    target: float,
     log=print,
 ) -> Narration:
-    """Seslendirir ve konuşma hızını hedef süreye yaklaştırır."""
-    sentences = [s.strip() for s in _SENT_SPLIT.split(text.strip()) if s.strip()]
-    if not sentences:
-        sentences = [text.strip()]
-    sentences = _merge_short(sentences)
-    plan = _sentence_plan(sentences)
-
+    """Tek sesle hız denemelerini yapar ve en yakın süreyi seçer."""
     attempts: list[tuple[float, int, list[Word]]] = []
     delta = 0
     for attempt in range(3):
-        words, duration = _render(plan, voice, delta, out_mp3)
+        words, duration = _render(plan, voice, delta, out_mp3, log=log)
         attempts.append((duration, delta, words))
         log(f"  seslendirme denemesi {attempt + 1}: {duration:.1f} sn (hız {_rate(delta)})")
         if 32.0 <= duration <= 41.0:
@@ -266,6 +291,40 @@ def narrate(
     if duration > 43.5:
         log(f"  uyarı: seslendirme {duration:.1f} sn, hedefin üzerinde.")
     return Narration(audio_path=out_mp3, words=words, duration=duration, rate=delta)
+
+
+def narrate(
+    text: str,
+    out_mp3: Path,
+    voice: str = config.DEFAULT_VOICE,
+    target: float = config.TARGET_DURATION,
+    log=print,
+) -> Narration:
+    """Seslendirir; servis reddederse bekleyip yedek sesle yeniden dener."""
+    sentences = [s.strip() for s in _SENT_SPLIT.split(text.strip()) if s.strip()]
+    if not sentences:
+        sentences = [text.strip()]
+    sentences = _merge_short(sentences)
+    plan = _sentence_plan(sentences)
+
+    voices = [voice] + [
+        candidate for candidate in VOICE_FALLBACKS.get(voice, []) if candidate != voice
+    ]
+    last_error: Exception | None = None
+    for index, candidate in enumerate(voices):
+        try:
+            narration = _narrate_voice(plan, candidate, out_mp3, target, log=log)
+            if candidate != voice:
+                log(f"  yedek ses kullanıldı: {candidate}")
+            return narration
+        except Exception as error:  # noqa: BLE001 - sonraki ses denenir
+            last_error = error
+            log(f"  seslendirme başarısız ({candidate}): {error}")
+            if index + 1 < len(voices):
+                log(f"  yedek ses deneniyor: {voices[index + 1]}")
+                time.sleep(3.0)
+    assert last_error is not None
+    raise last_error
 
 
 def to_wav(mp3: Path, wav: Path) -> None:
