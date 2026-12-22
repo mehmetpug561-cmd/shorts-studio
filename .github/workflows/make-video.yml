@@ -59,7 +59,28 @@ jobs:
       - name: Produce video
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: python make_video.py --topic "${{ steps.topic.outputs.name }}"
+        run: |
+          set -uo pipefail
+          rc=1
+          for attempt in 1 2 3; do
+            echo "Üretim denemesi $attempt"
+            set +e
+            python make_video.py --topic "${{ steps.topic.outputs.name }}" 2>&1 | tee /tmp/produce.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" = 0 ] || [ "$rc" = 2 ]; then
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Üretim başarısız (çıkış $rc); 20 sn sonra yeniden denenecek."
+              sleep 20
+            fi
+          done
+          if [ "$rc" != 0 ]; then
+            mkdir -p hata-loglari
+            cp /tmp/produce.log hata-loglari/uretim-log.txt 2>/dev/null || true
+            exit "$rc"
+          fi
 
       - name: Mark topic as used
         if: steps.topic.outputs.auto == '1'
