@@ -59,6 +59,7 @@ jobs:
       - name: Produce video
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
           set -uo pipefail
           rc=1
@@ -68,7 +69,7 @@ jobs:
             python make_video.py --topic "${{ steps.topic.outputs.name }}" 2>&1 | tee /tmp/produce.log
             rc=${PIPESTATUS[0]}
             set -e
-            if [ "$rc" = 0 ] || [ "$rc" = 2 ]; then
+            if [ "$rc" = 0 ]; then
               break
             fi
             if [ "$attempt" -lt 3 ]; then
