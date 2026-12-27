@@ -2,7 +2,7 @@
 """Yayının kısmi klon sürümü.
 
 gh-pages dalı ~1,2 GB olduğu için yayın adımı mp4'leri indirmeden kısmi klon
-kullanır (blobless + sparse). Bu sürüm, mp4'ü indirilmemyş eski video ve klip
+kullanır (blobless + sparse). Bu sürüm, mp4'ü indirilmemiş eski video ve klip
 klasörlerini metadata.json ve info.json üzerinden listeler. Şablon, stil ve
 JS üretimi için publish.py'yi aynen kullanır.
 
@@ -129,7 +129,7 @@ def clip_entries(site: Path) -> list[dict]:
     return runs
 
 
-def video_cards(site: Path) -> str:
+def video_cards(entries: list[dict]) -> str:
     cards = []
     for item in entries:
         parts = [item["date_label"]]
