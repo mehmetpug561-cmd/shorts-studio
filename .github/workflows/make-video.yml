@@ -96,27 +96,59 @@ jobs:
           git push origin HEAD:main
 
       - name: Publish to GitHub Pages
+        # gh-pages ~1,2 GB; tam klon 30 dakikalık işi aşıyordu. En fazla 2 deneme.
+        timeout-minutes: 16
         env:
           REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         run: |
           set -euo pipefail
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads "$REPO_URL" gh-pages > /dev/null 2>&1; then
-            git clone --depth 1 --branch gh-pages "$REPO_URL" site
-          else
-            mkdir site
-            git -C site init -q -b gh-pages
-            git -C site remote add origin "$REPO_URL"
-          fi
+          export REPO_URL
           video_dir="$(ls -1dt videos/*/ | head -1)"
-          python3 publish.py --site site --kind video --source "${video_dir%/}"
-          python3 panel_patch.py site
-          cd site
-          git add -A
-          git commit -m "Yayın: ${video_dir%/}" || echo "değişiklik yok"
-          git pull --rebase origin gh-pages || true
-          git push origin gh-pages
+          export video_dir
+
+          publish_once() {
+            rm -rf site
+            if git ls-remote --exit-code --heads "$REPO_URL" gh-pages > /dev/null 2>&1; then
+              # mp4'leri indirmeyen kısmi klon: yalnız index, json, txt ve görseller iner.
+              git clone --depth 1 --filter=blob:none --no-checkout --branch gh-pages "$REPO_URL" site
+              git -C site sparse-checkout init --no-cone
+              git -C site sparse-checkout set '/*' '!/videos/*/video.mp4' '!/klipler/*/*.mp4'
+              git -C site checkout -q gh-pages
+            else
+              mkdir site
+              git -C site init -q -b gh-pages
+              git -C site remote add origin "$REPO_URL"
+            fi
+            python3 publish_sparse.py --site site --kind video --source "${video_dir%/}"
+            python3 panel_patch.py site
+            cd site
+            git add --sparse -A
+            git commit -m "Yayın: ${video_dir%/}" || echo "değişiklik yok"
+            git pull --rebase origin gh-pages || true
+            timeout --kill-after=15 180 git -c http.postBuffer=524288000 push origin gh-pages
+          }
+
+          rc=1
+          for attempt in 1 2; do
+            echo "Yayın denemesi $attempt"
+            set +e
+            timeout --kill-after=20 400 bash -c "set -euo pipefail; $(declare -f publish_once); publish_once"
+            rc=$?
+            set -e
+            if [ "$rc" = 0 ]; then
+              break
+            fi
+            echo "Yayın denemesi $attempt başarısız (çıkış $rc)."
+            if [ "$attempt" -lt 2 ]; then
+              sleep 15
+            fi
+          done
+          if [ "$rc" != 0 ]; then
+            echo "::error::Yayın 2 denemede de tamamlanamadı (çıkış $rc)."
+            exit "$rc"
+          fi
 
       - name: Upload video
         uses: actions/upload-artifact@v4
