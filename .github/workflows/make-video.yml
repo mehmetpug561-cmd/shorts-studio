@@ -47,12 +47,26 @@ jobs:
 
       - name: Choose topic
         id: topic
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}
         run: |
           if [ -n "${{ inputs.topic }}" ]; then
             echo "name=${{ inputs.topic }}" >> "$GITHUB_OUTPUT"
             echo "auto=0" >> "$GITHUB_OUTPUT"
           else
-            echo "name=$(python3 rotate_topic.py)" >> "$GITHUB_OUTPUT"
+            # Tekrar kontrolü için yayındaki video klasörleri ve metadata.json okunur (mp4 inmez).
+            rm -rf topic-site
+            if git ls-remote --exit-code --heads "$REPO_URL" gh-pages > /dev/null 2>&1; then
+              if git clone --depth 1 --filter=blob:none --no-checkout --branch gh-pages "$REPO_URL" topic-site; then
+                git -C topic-site sparse-checkout init --no-cone
+                git -C topic-site sparse-checkout set '/*' '!/videos/*/video.mp4' '!/klipler/*/*.mp4'
+                git -C topic-site checkout -q gh-pages
+              else
+                echo "::warning::gh-pages okunamadı; tekrar kontrolü yalnız used listesiyle yapılacak." >&2
+                rm -rf topic-site
+              fi
+            fi
+            echo "name=$(python3 rotate_topic.py --videos-dir topic-site/videos)" >> "$GITHUB_OUTPUT"
             echo "auto=1" >> "$GITHUB_OUTPUT"
           fi
 
@@ -87,7 +101,7 @@ jobs:
         if: steps.topic.outputs.auto == '1'
         run: |
           set -euo pipefail
-          python3 rotate_topic.py --commit --topic "${{ steps.topic.outputs.name }}"
+          python3 rotate_topic.py --commit --videos-dir topic-site/videos --topic "${{ steps.topic.outputs.name }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add topics.json

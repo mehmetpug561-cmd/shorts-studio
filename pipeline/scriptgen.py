@@ -16,7 +16,9 @@ from pathlib import Path
 from typing import Optional
 
 from . import config
+from . import topics as topic_history
 from .models import ModelError, generate
+from .topics import slugify
 
 
 class ScriptGenerationError(Exception):
@@ -84,21 +86,22 @@ Kurallar:
 """
 
 
-def slugify(text: str, max_len: int = 48) -> str:
-    text = text.replace("ı", "i").replace("İ", "I")
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    text = text.lower()
-    text = re.sub(r"[^a-z0-9]+", "-", text).strip("-")
-    return (text[:max_len].rstrip("-")) or "video"
-
-
 def _load_json_topics() -> list[dict]:
     if not config.TOPICS_JSON.is_file():
         return []
     with config.TOPICS_JSON.open(encoding="utf-8") as fh:
         data = json.load(fh)
     return data.get("topics", data if isinstance(data, list) else [])
+
+
+def _load_used_titles() -> list[str]:
+    if not config.TOPICS_JSON.is_file():
+        return []
+    with config.TOPICS_JSON.open(encoding="utf-8") as fh:
+        data = json.load(fh)
+    if not isinstance(data, dict):
+        return []
+    return [str(item).strip() for item in data.get("used", []) if str(item).strip()]
 
 
 def _load_txt_topics() -> list[str]:
@@ -198,15 +201,16 @@ def used_slugs() -> set[str]:
 
 
 def next_topic() -> str:
-    """Next topic that has no video folder yet."""
-    used = used_slugs()
-    for entry in _load_json_topics():
-        if slugify(entry.get("title", "")) not in used:
-            return entry["title"]
-    for name in _load_txt_topics():
-        if slugify(name) not in used:
-            return name
+    """Sıradaki konu: used listesi ve yayındaki/yerel video klasörleri atlanır."""
     curated = _load_json_topics()
+    data = {"topics": curated, "used": _load_used_titles()}
+    remaining = topic_history.remaining_titles(data, config.VIDEOS)
+    if remaining:
+        return remaining[0]
+    done = topic_history.used_keys(data["used"]) | topic_history.published_keys(config.VIDEOS)
+    for name in _load_txt_topics():
+        if not (topic_history.name_keys(name) & done):
+            return name
     if curated:
         return curated[0]["title"]
     if _load_txt_topics():

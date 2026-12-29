@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Konu sırası: her gün bir sonraki konu.
+"""Konu sırası: her gün bir sonraki konu; konular tekrar etmez.
 
-Sıra topics.json içindeki "used" listesinde tutulur.
+Sıra topics.json içindeki "used" listesinde kalıcı olarak tutulur.
+Seçimde ayrıca yayındaki videolara (videos/<tarih>-<slug>/ ve metadata.json)
+bakılır; slug veya başlık eşleşen konu atlanır.
 
-    python3 rotate_topic.py            # sıradaki konuyu yazar (dosyayı değiştirmez)
-    python3 rotate_topic.py --commit --topic "Arıların Dansı"   # konuyu kullanıldı sayar
+    python3 rotate_topic.py [--videos-dir site/videos]   # sıradaki konu
+    python3 rotate_topic.py --commit --topic "..."        # kullanıldı say
+    python3 rotate_topic.py --backfill [--videos-dir ...]  # used listesini doldur
 
-Listedeki tüm konular kullanıldıysa sıra baştan başlar.
+stdout yalnız konu adını içerir; uyarılar stderr'e yazılır.
 """
 from __future__ import annotations
 
@@ -15,7 +18,11 @@ import json
 import sys
 from pathlib import Path
 
+from pipeline import topics as topic_history
+
 TOPICS = Path(__file__).resolve().parent / "topics.json"
+
+LOW_POOL_LIMIT = 3
 
 
 def load() -> dict:
@@ -27,20 +34,27 @@ def save(data: dict) -> None:
     TOPICS.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def titles(data: dict) -> list[str]:
-    return [entry["title"] for entry in data.get("topics", []) if entry.get("title")]
+def warn(message: str) -> None:
+    print(f"::warning::{message}", file=sys.stderr)
 
 
-def pick(data: dict) -> str:
-    all_titles = titles(data)
-    if not all_titles:
-        raise SystemExit("HATA: topics.json boş.")
-    used = [t for t in data.get("used", []) if t in all_titles]
-    remaining = [t for t in all_titles if t not in used]
-    if not remaining:
-        # Liste bitti: baştan başla.
-        remaining = all_titles
-    return remaining[0]
+def warn_if_low(remaining: int, total: int, restarted: bool, title: str) -> None:
+    if restarted:
+        warn(
+            "Konu havuzu bitti: kullanılmamış yeni konu kalmadı. "
+            f"Sıra '{title}' ile baştan başlıyor. "
+            "topics.json dosyasına yeni konu ekleyin."
+        )
+    elif remaining == 0:
+        warn(
+            f"Havuzda kullanılmamış konu kalmadı (0/{total}). "
+            "Sıradaki seçim baştan başlayacak; topics.json dosyasına yeni konu ekleyin."
+        )
+    elif remaining < LOW_POOL_LIMIT:
+        warn(
+            f"Havuzda kullanılmamış sadece {remaining} konu kaldı ({total} konudan). "
+            "topics.json dosyasına yeni konu ekleyin."
+        )
 
 
 def main() -> int:
@@ -48,9 +62,20 @@ def main() -> int:
     parser.add_argument("--commit", action="store_true", help="Konuyu used listesine ekleyip dosyayı yazar.")
     parser.add_argument("--topic", help="Kullanıldı sayılacak konu (--commit ile).")
     parser.add_argument("--reset", action="store_true", help="Kullanılan konu listesini sıfırlar.")
+    parser.add_argument(
+        "--videos-dir",
+        help="Yayındaki video klasörleri (ör. site/videos); tekrar kontrolü için okunur.",
+    )
+    parser.add_argument(
+        "--backfill",
+        action="store_true",
+        help="Yayındaki videolardan used listesini geriye dönük doldurup dosyayı yazar.",
+    )
     args = parser.parse_args()
 
     data = load()
+    videos_dir = args.videos_dir
+    total = len(topic_history.entries(data))
 
     if args.reset:
         data["used"] = []
@@ -58,23 +83,43 @@ def main() -> int:
         print("Konu sırası sıfırlandı.")
         return 0
 
+    if args.backfill:
+        data["used"] = topic_history.backfill_used(data, videos_dir)
+        save(data)
+        remaining = len(topic_history.remaining_titles(data, videos_dir))
+        print(f"Kullanılan konu listesi: {len(data['used'])} kayıt", file=sys.stderr)
+        warn_if_low(remaining, total, False, "")
+        return 0
+
     if args.commit:
         topic = (args.topic or "").strip()
         if not topic:
             print("HATA: --commit için --topic gerekir.")
             return 1
-        all_titles = titles(data)
-        used = [t for t in data.get("used", []) if t in all_titles]
-        if len(used) >= len(all_titles):
-            used = []
-        if topic not in used:
-            used.append(topic)
-        data["used"] = used
+        data["used"] = topic_history.mark_used(data, topic, videos_dir)
         save(data)
-        print(f"Kullanıldı: {topic} ({len(used)}/{len(all_titles)})")
+        remaining = len(topic_history.remaining_titles(data, videos_dir))
+        print(
+            f"Kullanıldı: {topic} (havuzda kullanılmamış {remaining}/{total})",
+            file=sys.stderr,
+        )
+        warn_if_low(remaining, total, False, "")
         return 0
 
-    print(pick(data))
+    # Seçim: used listesi yayındaki videolarla birlikte değerlendirilir.
+    data["used"] = topic_history.backfill_used(data, videos_dir)
+    try:
+        title, remaining, restarted = topic_history.choose(data, videos_dir)
+    except LookupError as error:
+        print(f"HATA: {error}", file=sys.stderr)
+        return 1
+    print(
+        f"Kullanılmamış konu: {remaining}/{total}"
+        + (" (havuz baştan başlıyor)" if restarted else ""),
+        file=sys.stderr,
+    )
+    warn_if_low(remaining, total, restarted, title)
+    print(title)
     return 0
 
 
